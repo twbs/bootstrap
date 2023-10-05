@@ -29,19 +29,20 @@
 
   setTheme(getPreferredTheme())
 
-  const showActiveTheme = (theme, focus = false) => {
-    const themeSwitcher = document.querySelector('#bd-theme')
-
-    if (!themeSwitcher) {
+  const showActiveTheme = (theme, focus = false, themeSwitcher = document.querySelector('#bd-theme')) => {
+    const dropdown = themeSwitcher && themeSwitcher.closest('.dropdown')
+    const btnToActive = dropdown && dropdown.querySelector(`[data-bs-theme-value="${theme}"]`)
+    if (!btnToActive) {
       return
     }
 
-    const themeSwitcherText = document.querySelector('#bd-theme-text')
-    const activeThemeIcon = document.querySelector('.theme-icon-active use')
-    const btnToActive = document.querySelector(`[data-bs-theme-value="${theme}"]`)
+    const label = themeSwitcher.id === 'bd-theme' ?
+      document.querySelector('#bd-theme-text').textContent :
+      'Toggle example theme'
+    const activeThemeIcon = themeSwitcher.querySelector('.theme-icon-active use')
     const svgOfActiveBtn = btnToActive.querySelector('svg use').getAttribute('href')
 
-    document.querySelectorAll('[data-bs-theme-value]').forEach(element => {
+    dropdown.querySelectorAll('[data-bs-theme-value]').forEach(element => {
       element.classList.remove('active')
       element.setAttribute('aria-pressed', 'false')
     })
@@ -49,8 +50,7 @@
     btnToActive.classList.add('active')
     btnToActive.setAttribute('aria-pressed', 'true')
     activeThemeIcon.setAttribute('href', svgOfActiveBtn)
-    const themeSwitcherLabel = `${themeSwitcherText.textContent} (${btnToActive.dataset.bsThemeValue})`
-    themeSwitcher.setAttribute('aria-label', themeSwitcherLabel)
+    themeSwitcher.setAttribute('aria-label', `${label} (${theme})`)
 
     if (focus) {
       themeSwitcher.focus()
@@ -71,6 +71,22 @@
       .forEach(toggle => {
         toggle.addEventListener('click', () => {
           const theme = toggle.getAttribute('data-bs-theme-value')
+
+          const localDropdown = toggle.closest('.btn-theme')
+
+          if (localDropdown) {
+            const example = localDropdown.closest('.bd-code-snippet').querySelector(':scope > .bd-example')
+
+            if (theme === 'body') {
+              example.removeAttribute('data-bs-theme')
+            } else {
+              example.setAttribute('data-bs-theme', theme)
+            }
+
+            showActiveTheme(theme, true, localDropdown.querySelector('.dropdown-toggle'))
+            return
+          }
+
           setStoredTheme(theme)
           setTheme(theme)
           showActiveTheme(theme, true)

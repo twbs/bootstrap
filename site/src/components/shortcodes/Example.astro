@@ -1,6 +1,7 @@
 ---
 import { replacePlaceholdersInHtml } from '@libs/placeholder'
 import Code from '@components/shortcodes/Code.astro'
+import ThemeToggler from '@layouts/partials/ThemeToggler.astro'
 
 interface Props {
   /**
@@ -83,16 +84,21 @@ const simplifiedMarkup = markup
           <small class="font-monospace text-body-secondary text-uppercase">{lang}</small>
           <div class="d-flex ms-auto">
             {showPreview && (
-              <button
-                type="button"
-                class="btn-edit text-nowrap"
-                aria-label="Try it on StackBlitz"
-                data-sb-js-snippet={addStackblitzJs ? true : undefined}
-              >
-                <svg class="bi" aria-hidden="true">
-                  <use xlink:href="#lightning-charge-fill" />
-                </svg>
-              </button>
+              <>
+                <div class="btn-theme dropdown">
+                  <ThemeToggler layout="snippet" />
+                </div>
+                <button
+                  type="button"
+                  class="btn-edit text-nowrap"
+                  aria-label="Try it on StackBlitz"
+                  data-sb-js-snippet={addStackblitzJs ? true : undefined}
+                >
+                  <svg class="bi" aria-hidden="true">
+                    <use xlink:href="#lightning-charge-fill" />
+                  </svg>
+                </button>
+              </>
             )}
             <button type="button" class="btn-clipboard mt-0 me-0" aria-label="Copy to clipboard">
               <svg class="bi" aria-hidden="true">

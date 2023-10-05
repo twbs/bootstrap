@@ -38,6 +38,11 @@
   border-width: 1px 0;
   @include clearfix();
 
+  &[data-bs-theme] {
+    color: var(--bs-body-color);
+    background-color: var(--bs-body-bg);
+  }
+
   @include media-breakpoint-up(md) {
     --bd-example-padding: 1.5rem;
 

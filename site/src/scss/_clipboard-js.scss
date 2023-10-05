@@ -3,7 +3,8 @@
 // JS-based `Copy` buttons for code snippets.
 
 .btn-clipboard,
-.btn-edit {
+.btn-edit,
+.btn-theme > .dropdown-toggle {
   display: block;
   padding: .5em;
   line-height: 1;
