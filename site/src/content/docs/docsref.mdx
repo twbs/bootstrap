@@ -28,15 +28,29 @@ robots: noindex,follow
 
 ## Code example
 
+<div class="bd-example">
+  The <abbr title="HyperText Markup Language">HTML</abbr> abbreviation element.
+</div>
+
 ```scss
 .test {
   --color: blue;
 }
 ```
 
-<Example showMarkup={false} code={`The <abbr title="HyperText Markup Language">HTML</abbr> abbreviation element.`} />
+```html
+<div class="test">Code from a fenced code block.</div>
+```
+
+<Code code={`<div class="test">Code from the Code component.</div>`} lang="html" />
+
+<Example showPreview={false} code={`<div class="test">Code only.</div>`} />
+
+<Example showMarkup={false} code={`<div class="test">Preview only.</div>`} />
 
 <Example code={`<div class="test">This is a test.</div>`} />
+
+<Example class="bg-body-secondary" code={`<div class="test">Preview with a custom background.</div>`} />
 
 <ScssDocs name="variable-gradient" file="scss/_variables.scss" />
 

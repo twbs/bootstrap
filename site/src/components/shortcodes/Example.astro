@@ -27,6 +27,10 @@ interface Props {
    */
   lang?: string
   /**
+   * Optional HTML for the preview when it differs from the code snippet.
+   */
+  previewCode?: string
+  /**
    * Defines if the markup should be visible or not.
    * @default true
    */
@@ -44,6 +48,7 @@ const {
   class: className,
   id,
   lang = 'html',
+  previewCode,
   showMarkup = true,
   showPreview = true
 } = Astro.props
@@ -66,7 +71,7 @@ const simplifiedMarkup = markup
   {
     showPreview && (
       <div id={id} class:list={['bd-example m-0 border-0', className]}>
-        <Fragment set:html={markup} />
+        <Fragment set:html={previewCode ?? markup} />
       </div>
     )
   }
@@ -74,28 +79,28 @@ const simplifiedMarkup = markup
   {
     showMarkup && (
       <>
-        {showPreview && (
-          <div class="d-flex align-items-center highlight-toolbar ps-3 pe-2 py-1 border-0 border-top border-bottom">
-            <small class="font-monospace text-body-secondary text-uppercase">{lang}</small>
-            <div class="d-flex ms-auto">
+        <div class="d-flex align-items-center highlight-toolbar ps-3 pe-2 py-1">
+          <small class="font-monospace text-body-secondary text-uppercase">{lang}</small>
+          <div class="d-flex ms-auto">
+            {showPreview && (
               <button
                 type="button"
                 class="btn-edit text-nowrap"
-                title="Try it on StackBlitz"
+                aria-label="Try it on StackBlitz"
                 data-sb-js-snippet={addStackblitzJs ? true : undefined}
               >
                 <svg class="bi" aria-hidden="true">
                   <use xlink:href="#lightning-charge-fill" />
                 </svg>
               </button>
-              <button type="button" class="btn-clipboard mt-0 me-0" title="Copy to clipboard">
-                <svg class="bi" aria-hidden="true">
-                  <use xlink:href="#clipboard" />
-                </svg>
-              </button>
-            </div>
+            )}
+            <button type="button" class="btn-clipboard mt-0 me-0" aria-label="Copy to clipboard">
+              <svg class="bi" aria-hidden="true">
+                <use xlink:href="#clipboard" />
+              </svg>
+            </button>
           </div>
-        )}
+        </div>
         <Code code={simplifiedMarkup} lang={lang} nestedInExample={true} />
       </>
     )

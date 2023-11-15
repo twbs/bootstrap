@@ -42,6 +42,8 @@ interface Props {
 
 const { class: className, code, containerClass, fileMatch, filePath, lang, nestedInExample = false } = Astro.props
 
+const languageLabel = lang ?? className?.match(/(?:^|\s)language-(\S+)/)?.[1] ?? 'text'
+
 let codeToDisplay = filePath
   ? fs.readFileSync(path.join(process.cwd(), filePath), 'utf8')
   : Array.isArray(code)
@@ -144,12 +146,15 @@ if (filePath && fileMatch && codeToDisplay) {
           <slot name="pre" />
         )
         : (
-          <div class="bd-clipboard">
-            <button type="button" class="btn-clipboard">
-              <svg class="bi" role="img" aria-label="Copy">
-                <use xlink:href="#clipboard" />
-              </svg>
-            </button>
+          <div class="d-flex align-items-center highlight-toolbar ps-3 pe-2 py-1">
+            <small class="font-monospace text-body-secondary text-uppercase">{languageLabel}</small>
+            <div class="d-flex ms-auto">
+              <button type="button" class="btn-clipboard mt-0 me-0" aria-label="Copy to clipboard">
+                <svg class="bi" aria-hidden="true">
+                  <use xlink:href="#clipboard" />
+                </svg>
+              </button>
+            </div>
           </div>
         )
   }

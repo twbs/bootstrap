@@ -1,5 +1,4 @@
 ---
-import Code from '@shortcodes/Code.astro'
 import Example from '@shortcodes/Example.astro'
 import * as tableContent from '@shortcodes/TableContent.md'
 
@@ -27,6 +26,4 @@ ${await tableContent.compiledContent()}
 </table>`
 ---
 
-<Example showMarkup={false} code={exampleCode} />
-
-<Code code={tableCode} lang="html" />
+<Example code={tableCode} previewCode={exampleCode} />
