@@ -9,7 +9,7 @@ toc: true
 Things to know when using the tooltip plugin:
 
 - Tooltips rely on the third party library [Popper](https://github.com/floating-ui/popper-docs/blob/main/docs/v2/index.md) for positioning. You must include [popper.min.js]([[config:cdn.popper]]) before `bootstrap.js`, or use one `bootstrap.bundle.min.js` which contains Popper.
-- Tooltips are opt-in for performance reasons, so **you must initialize them yourself**.
+- **Initialize tooltips before using them.** Initialization sets up their trigger listeners. Bootstrap creates the Popper instance for positioning when the tooltip opens.
 - Tooltips with zero-length titles are never displayed.
 - Specify `container: 'body'` to avoid rendering problems in more complex components (like our input groups, button groups, etc).
 - Triggering tooltips on hidden elements will not work.

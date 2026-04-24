@@ -10,7 +10,7 @@ Toasts are lightweight notifications designed to mimic the push notifications th
 
 Things to know when using the toast plugin:
 
-- Toasts are opt-in for performance reasons, so **you must initialize them yourself**.
+- **Initialize a toast before showing it.** Initialization adds listeners for mouse and keyboard interaction. Bootstrap starts the automatic hide timer after the toast is shown if autohide is enabled.
 - Toasts will automatically hide if you do not specify `autohide: false`.
 
 <Callout type="warning">
