@@ -349,6 +349,10 @@ Call carousel manually with:
 const carousel = new bootstrap.Carousel('#myCarousel')
 ```
 
+<Callout type="info">
+`Carousel.getInstance('#myCarousel')` returns `null` until an instance exists. Bootstrap initializes carousels with `data-bs-ride="carousel"` on the window's `load` event. For other carousels, initialize them yourself or use `getOrCreateInstance` when you need the instance. Clicking a carousel control or indicator also creates the instance.
+</Callout>
+
 ### Options
 
 <JsDataAttributes />
@@ -410,6 +414,19 @@ All carousel events are fired at the carousel itself (i.e. at the `<div class="c
 | `slid.bs.carousel` | Fired when the carousel has completed its slide transition. |
 | `slide.bs.carousel` | Fires immediately when the `slide` instance method is invoked. |
 </BsTable>
+
+<Callout type="info">
+Call `event.preventDefault()` in a `slide.bs.carousel` handler to cancel that slide. To let a slide finish and then stop automatic cycling, call `pause()` after the `slid.bs.carousel` handlers return. This lets Bootstrap finish any restart of the timer triggered by the slide or its control.
+
+```js
+const carouselElement = document.getElementById('myCarousel')
+
+carouselElement.addEventListener('slid.bs.carousel', () => {
+  const carousel = bootstrap.Carousel.getInstance(carouselElement)
+  setTimeout(() => carousel.pause())
+})
+```
+</Callout>
 
 ```js
 const myCarousel = document.getElementById('myCarousel')
