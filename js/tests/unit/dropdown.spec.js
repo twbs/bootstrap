@@ -1960,6 +1960,61 @@ describe('Dropdown', () => {
       })
     })
 
+    it('should preserve arrow keys in inherited editable content and still close on Escape', () => {
+      fixtureEl.innerHTML = [
+        '<div class="dropdown">',
+        '  <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>',
+        '  <div class="dropdown-menu">',
+        '    <div contenteditable="true"><span tabindex="0">Editor</span></div>',
+        '    <button type="button" class="dropdown-item">Some Item</button>',
+        '  </div>',
+        '</div>'
+      ].join('')
+
+      const toggle = fixtureEl.querySelector('[data-bs-toggle="dropdown"]')
+      const editor = fixtureEl.querySelector('span')
+      const dropdown = new Dropdown(toggle)
+
+      dropdown.show()
+      editor.focus()
+
+      const arrowDown = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+      editor.dispatchEvent(arrowDown)
+
+      expect(arrowDown.defaultPrevented).toBeFalse()
+      expect(document.activeElement).toEqual(editor)
+
+      editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+      expect(toggle).not.toHaveClass('show')
+      expect(document.activeElement).toEqual(toggle)
+    })
+
+    it('should navigate from a dropdown item with contenteditable="false"', () => {
+      fixtureEl.innerHTML = [
+        '<div class="dropdown">',
+        '  <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>',
+        '  <div class="dropdown-menu">',
+        '    <button type="button" class="dropdown-item" contenteditable="false">First Item</button>',
+        '    <button type="button" class="dropdown-item">Second Item</button>',
+        '  </div>',
+        '</div>'
+      ].join('')
+
+      const toggle = fixtureEl.querySelector('[data-bs-toggle="dropdown"]')
+      const [firstItem, secondItem] = fixtureEl.querySelectorAll('.dropdown-item')
+      const dropdown = new Dropdown(toggle)
+
+      dropdown.show()
+      firstItem.focus()
+
+      const arrowDown = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+      firstItem.dispatchEvent(arrowDown)
+
+      expect(arrowDown.defaultPrevented).toBeTrue()
+      expect(document.activeElement).toEqual(secondItem)
+    })
+
     it('should not open dropdown if escape key was pressed on the toggle', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = [
