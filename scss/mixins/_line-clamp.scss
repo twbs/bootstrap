@@ -4,4 +4,5 @@
   overflow: hidden;
   -webkit-line-clamp: $lines;
   -webkit-box-orient: vertical;
+  line-clamp: $lines;
 }
