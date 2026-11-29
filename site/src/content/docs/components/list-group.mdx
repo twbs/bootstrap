@@ -116,7 +116,7 @@ These work great with custom content as well.
 
 Add `.list-group-horizontal` to change the layout of list group items from vertical to horizontal across all container sizes. Alternatively, choose a responsive variant `.{sm|md|lg|xl|2xl}:list-group-horizontal` to make a list group horizontal starting at that breakpoint’s width.
 
-The responsive variants use [container queries]([[docsref:/layout/breakpoints#container-queries]]), so wrap the list group in a query container—add the `.contains-inline` utility to a parent element—for them to take effect. Currently **horizontal list groups cannot be combined with flush list groups.**
+The responsive variants use [container queries]([[docsref:/layout/breakpoints#container-queries]]), so wrap the list group in a query container—add the `.contains-inline` utility to a parent element—for them to take effect.
 
 **ProTip:** Want equal-width list group items when horizontal? Add `.flex-fill` to each list group item.
 
@@ -139,6 +139,17 @@ Drag the handle to resize the container below and watch the list group switch be
       <li class="list-group-item">A third item</li>
     </ul>
   </div>`} />
+
+### Horizontal flush
+
+Combine `.list-group-horizontal` with `.list-group-flush` to remove the outer borders and rounded corners. Borders remain between items.
+You can also use the responsive horizontal variants inside a query container.
+
+<Example code={`<ul class="list-group list-group-horizontal list-group-flush">
+    <li class="list-group-item">An item</li>
+    <li class="list-group-item">A second item</li>
+    <li class="list-group-item">A third item</li>
+  </ul>`} />
 
 ## Variants
 
