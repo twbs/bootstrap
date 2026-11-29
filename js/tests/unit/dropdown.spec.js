@@ -2125,6 +2125,33 @@ describe('Dropdown', () => {
       })
     })
 
+    it('should keep focus on an item when the hidden event reopens the dropdown', () => {
+      fixtureEl.innerHTML = [
+        '<div class="dropdown">',
+        '  <button class="btn dropdown-toggle" data-bs-toggle="dropdown">Dropdown</button>',
+        '  <div class="dropdown-menu">',
+        '    <button type="button" class="dropdown-item">Some Item</button>',
+        '  </div>',
+        '</div>'
+      ].join('')
+
+      const toggle = fixtureEl.querySelector('[data-bs-toggle="dropdown"]')
+      const item = fixtureEl.querySelector('.dropdown-item')
+      const dropdown = new Dropdown(toggle)
+
+      dropdown.show()
+      item.focus()
+      toggle.addEventListener('hidden.bs.dropdown', () => {
+        dropdown.show()
+        item.focus()
+      }, { once: true })
+
+      dropdown.hide()
+
+      expect(toggle).toHaveClass('show')
+      expect(document.activeElement).toEqual(item)
+    })
+
     it('should not focus the dropdown trigger when an item is selected and something else is focused in the hidden event', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = [
