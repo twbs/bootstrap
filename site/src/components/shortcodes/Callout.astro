@@ -17,10 +17,10 @@ interface Props {
     | 'warning-data-bs-title-vs-title'
     | 'warning-input-support'
   /**
-   * The type of callout to display. One of `info`, `danger`, or `warning`.
+   * The type of callout to display. Use `info`, `danger`, `success`, or `warning`.
    * @default 'info'
    */
-  type?: 'danger' | 'info' | 'warning'
+  type?: 'danger' | 'info' | 'success' | 'warning'
 }
 
 const { name, type = 'info' } = Astro.props
