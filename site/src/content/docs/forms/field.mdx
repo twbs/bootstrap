@@ -82,8 +82,8 @@ Radios use the same two-column layout. Wrap each radio + label pair in its own `
 
 Wrap multiple `.form-field`s in a `.form-group` to group related controls under a shared label. The group provides consistent spacing while each inner `.form-field` keeps its own layout.
 
-<Example code={`<div class="form-group">
-    <label class="form-label">Shipping method</label>
+<Example code={`<fieldset class="form-group" aria-describedby="fieldGroupHelp">
+    <legend class="form-label">Shipping method</legend>
     <div class="form-field">
       <input type="radio" id="fieldGroupRadio1" class="radio" name="fieldGroupRadio" required />
       <label for="fieldGroupRadio1">Standard</label>
@@ -92,15 +92,15 @@ Wrap multiple `.form-field`s in a `.form-group` to group related controls under 
       <input type="radio" id="fieldGroupRadio2" class="radio" name="fieldGroupRadio" required />
       <label for="fieldGroupRadio2">Express</label>
     </div>
-    <small class="form-text">Choose your preferred shipping speed.</small>
-  </div>`} />
+    <small id="fieldGroupHelp" class="form-text">Choose your preferred shipping speed.</small>
+  </fieldset>`} />
 
 ### Group cards
 
 Add `.form-field-card` to each inner `.form-field` for a card-style treatment that highlights the selected option. Wrap the inner fields in a `.form-group` with tighter spacing for a more compact look.
 
-<Example code={`<div class="form-group">
-    <label class="form-label">Select a plan</label>
+<Example code={`<fieldset class="form-group">
+    <legend class="form-label">Select a plan</legend>
     <div class="vstack gap-1">
       <div class="form-field form-field-card">
         <input type="radio" id="fieldRadioGroup1" class="radio" name="fieldRadioGrouped" checked />
@@ -117,7 +117,7 @@ Add `.form-field-card` to each inner `.form-field` for a card-style treatment th
         </div>
       </div>
     </div>
-  </div>`} />
+  </fieldset>`} />
 
 ### Switch
 
