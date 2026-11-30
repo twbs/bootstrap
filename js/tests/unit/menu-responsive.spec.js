@@ -183,6 +183,87 @@ describe('Menu layout and focus', () => {
     }
   })
 
+  it('should size a fly-out submenu to its content width', async () => {
+    await page.viewport(800, 600)
+    fixture.innerHTML = `
+      <button type="button" data-bs-toggle="menu">Options</button>
+      <div class="menu">
+        <div class="submenu">
+          <button class="menu-item" type="button">Users</button>
+          <div class="menu">
+            <a class="menu-item" href="#">
+              <span class="menu-item-content">
+                Users
+                <span class="menu-item-description">Add, edit and (de)activate users</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>`
+
+    const menu = new Menu(fixture.firstElementChild)
+    const trigger = fixture.querySelector('.submenu > .menu-item')
+    const panel = fixture.querySelector('.submenu > .menu')
+    try {
+      await menu.show()
+      trigger.click()
+      expect(panel).toHaveClass('show')
+
+      // Reference width of the same content with no wrapping constraints.
+      const probe = panel.cloneNode(true)
+      probe.classList.add('show')
+      probe.setAttribute('style', 'position: absolute; visibility: hidden; width: max-content;')
+      fixture.append(probe)
+
+      // The fly-out uses its content width instead of wrapping inside the trigger.
+      await expect.poll(() => panel.getBoundingClientRect().width).toBeCloseTo(probe.getBoundingClientRect().width, 0)
+      expect(panel.getBoundingClientRect().width).toBeGreaterThan(trigger.getBoundingClientRect().width)
+
+      // The description stays on one line.
+      const description = panel.querySelector('.menu-item-description')
+      const fontSize = Number.parseFloat(getComputedStyle(description).fontSize)
+      expect(description.getBoundingClientRect().height).toBeLessThanOrEqual(fontSize * 2)
+
+      probe.remove()
+    } finally {
+      await menu.hide()
+      menu.dispose()
+    }
+  })
+
+  it('should keep a stacked submenu within its parent menu width', async () => {
+    await page.viewport(390, 700)
+    fixture.innerHTML = `
+      <button type="button" data-bs-toggle="menu">Options</button>
+      <div class="menu">
+        <div class="submenu">
+          <button class="menu-item" type="button">Users</button>
+          <div class="menu">
+            <a class="menu-item" href="#">
+              <span class="menu-item-content">
+                Users
+                <span class="menu-item-description">Add, edit and (de)activate users</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>`
+
+    const menu = new Menu(fixture.firstElementChild)
+    const rootPanel = fixture.querySelector('.menu')
+    const trigger = fixture.querySelector('.submenu > .menu-item')
+    const panel = fixture.querySelector('.submenu > .menu')
+    try {
+      await menu.show()
+      trigger.click()
+      expect(panel).toHaveClass('show')
+      expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(rootPanel.getBoundingClientRect().width)
+    } finally {
+      await menu.hide()
+      menu.dispose()
+    }
+  })
+
   it('should stack a submenu inside a scrollable desktop menu', async () => {
     await page.viewport(960, 650)
     fixture.innerHTML = `
