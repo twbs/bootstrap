@@ -33,26 +33,12 @@ const LOAD_PLUGINS = {
   Carousel: '[data-bs-autoplay="true"]'
 }
 
-// These ones start on `DOMContentLoaded`, which has also fired by then. Bootstrap
-// starts them at once when it loads after the page, but not 6.0.0-alpha.1, the
-// version the playground installs
-const READY_PLUGINS = {
-  Combobox: '[data-bs-toggle="combobox"]',
-  Datepicker: '[data-bs-toggle="datepicker"][data-bs-inline="true"], [data-bs-toggle="datepicker"][data-bs-selected-dates]',
-  NavOverflow: '[data-bs-toggle="nav-overflow"]',
-  OtpInput: '[data-bs-otp]',
-  Range: '.form-range',
-  Strength: '[data-bs-strength]'
-}
-
-const STARTED_PLUGINS = { ...LOAD_PLUGINS, ...READY_PLUGINS }
-
 const startLoadPlugins = (root, plugins) => plugins
-  .filter(plugin => root.querySelector(STARTED_PLUGINS[plugin]) !== null)
+  .filter(plugin => root.querySelector(LOAD_PLUGINS[plugin]) !== null)
   .map(plugin => `
 import { ${plugin} } from '${BOOTSTRAP_JS}'
 
-document.querySelectorAll('${STARTED_PLUGINS[plugin]}').forEach(element => {
+document.querySelectorAll('${LOAD_PLUGINS[plugin]}').forEach(element => {
   ${plugin}.getOrCreateInstance(element)
 })
 `)
@@ -71,7 +57,7 @@ export default () => {
       // Get extra classes for this example
       const classes = [...exampleEl.classList].join(' ')
       // The snippets start the docs' other carousels themselves
-      const loadPluginsJs = startLoadPlugins(exampleEl, ['ScrollSpy', ...Object.keys(READY_PLUGINS)])
+      const loadPluginsJs = startLoadPlugins(exampleEl, ['ScrollSpy'])
 
       openBootstrapSnippet(htmlSnippet, jsSnippet, classes, getDocsStyles(exampleEl), loadPluginsJs)
     })
@@ -451,7 +437,7 @@ const getExampleProject = async exampleUrl => {
   return {
     files: {
       'index.html': `<!doctype html>\n${formatHtml(doc.documentElement)}\n`,
-      'index.js': `${imports.map(path => `import '${path}'\n`).join('')}${startLoadPlugins(doc.body, Object.keys(STARTED_PLUGINS))}`,
+      'index.js': `${imports.map(path => `import '${path}'\n`).join('')}${startLoadPlugins(doc.body, Object.keys(LOAD_PLUGINS))}`,
       ...files
     },
     title: doc.title,
