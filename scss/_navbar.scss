@@ -295,6 +295,7 @@ $navbar-nav-tokens: defaults(
   .navbar-translucent {
     position: relative;
     background-color: transparent;
+    isolation: isolate;
 
     &::before {
       position: absolute;
