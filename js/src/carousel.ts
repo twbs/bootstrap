@@ -189,7 +189,7 @@ class Carousel extends BaseComponent {
 
   // Public
   next(): void {
-    this.to(this._navIndex() + 1)
+    this.to(this._nextIndex())
   }
 
   nextWhenVisible(): void {
@@ -428,6 +428,17 @@ class Carousel extends BaseComponent {
     }
 
     return index
+  }
+
+  protected _nextIndex(): number {
+    const viewport = this._viewport
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth
+    if (this._wrapsAround() && !this._isFade() && maxScroll > 0 &&
+        Math.abs(viewport.scrollLeft) >= maxScroll - Math.min(1, maxScroll / 2)) {
+      return this._getItems().length
+    }
+
+    return this._navIndex() + 1
   }
 
   protected _scrollToIndex(index: number): void {
@@ -815,7 +826,7 @@ class Carousel extends BaseComponent {
   // position (which still reflects the current slide when the timer fires).
   // Returns `null` when there's nowhere left to advance (`ends: stop` at the end).
   protected _upcomingIndex(): number | null {
-    return this._normalizeIndex(this._navIndex() + 1, this._getItems().length)
+    return this._normalizeIndex(this._nextIndex(), this._getItems().length)
   }
 
   protected _itemInterval(index = this._activeIndex): number {
