@@ -6,11 +6,11 @@
     }
 
     @if $state == "invalid" {
-      @at-root [data-bs-validate] #{&}:user-invalid {
+      [data-bs-validate] &:user-invalid {
         @content;
       }
     } @else if $state == "valid" {
-      @at-root [data-bs-validate~="valid"] #{&}:user-valid {
+      [data-bs-validate~="valid"] &:user-valid {
         @content;
       }
     }
