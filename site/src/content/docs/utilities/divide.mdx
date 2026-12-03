@@ -45,17 +45,32 @@ Use `.divide-y` to add horizontal border lines between vertically stacked childr
     <div class="px-4 py-3">Three</div>
   </div>`} />
 
-### Removing dividers
+
+## Removing dividers
 
 Use `.divide-x-0` or `.divide-y-0` to remove dividers, which is particularly useful at specific breakpoints:
 
 ```html
-<div class="divide-y divide-y-md-0 divide-x-md">
+<div class="divide-y md:divide-y-0 md:divide-x">
   ...
 </div>
 ```
 
-### How it works
+## Responsive
+
+Responsive variations exist for `.divide-x`, `.divide-x-0`, `.divide-y`, and `.divide-y-0`.
+Use the format `.{breakpoint}:divide-{axis}` to change the divider direction at a specific breakpoint.
+Available breakpoint abbreviations are `sm`, `md`, `lg`, `xl`, and `2xl`.
+For example, use `.divide-x md:divide-x-0 md:divide-y` to switch from vertical dividers to horizontal dividers at the `md` breakpoint.
+
+<Example class="d-flex align-items-center justify-content-center text-center" code={`
+  <div class="d-flex md:d-block mx-auto divide-x md:divide-x-0 md:divide-y">
+    <div class="px-4 py-3">One</div>
+    <div class="px-4 py-3">Two</div>
+    <div class="px-4 py-3">Three</div>
+  </div>`} />
+
+## How it works
 
 Divide utilities apply `border-inline-start` or `border-block-start` to every direct child except the first via the selector `:where(.divide-y > :not(:first-child))`. The `:where()` wrapper keeps specificity at zero. Border styling is controlled by the existing `--border-width`, `--border-style`, and `--border-color` CSS variables.
 
