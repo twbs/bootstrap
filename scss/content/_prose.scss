@@ -61,7 +61,6 @@ $prose-tokens: defaults(
 
     :where(h1, h2, h3, h4, h5, h6):not([class], :where(.not-prose, .not-prose *)) {
       margin-top: 0;
-      margin-bottom: calc(var(--content-gap) / -2);
       font-weight: var(--font-weight-medium);
       line-height: 1.25;
 
@@ -69,6 +68,11 @@ $prose-tokens: defaults(
         font-weight: var(--font-weight-semibold);
         color: inherit;
       }
+    }
+
+    // Only direct children have the flex gap that this margin reduces
+    > :where(h1, h2, h3, h4, h5, h6):not([class], :where(.not-prose, .not-prose *)) {
+      margin-bottom: calc(var(--content-gap) / -2);
     }
 
     :where(h1, h2):not(:first-child, :where(.not-prose, .not-prose *)) {
