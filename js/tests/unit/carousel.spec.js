@@ -1255,7 +1255,7 @@ describe('Carousel', () => {
         const carouselEl = fixtureEl.querySelector('#myCarousel')
         const carousel = new Carousel(carouselEl, { interval: 1000 })
         const slideSpy = jasmine.createSpy('slide').and.callFake(() => carousel.pause())
-        carouselEl.addEventListener('slide.bs.carousel', slideSpy)
+        EventHandler.on(carouselEl, 'slide.bs.carousel', slideSpy)
 
         jasmine.clock().tick(1001)
 
