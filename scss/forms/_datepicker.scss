@@ -123,10 +123,6 @@ $datepicker-tokens: defaults(
       var(--datepicker-transition-timing)
     );
 
-    [data-vc="column"] {
-      min-inline-size: min(240px, 100%);
-    }
-
     &:dir(rtl) {
       transform-origin: top right;
     }

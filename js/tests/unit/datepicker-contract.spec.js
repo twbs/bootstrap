@@ -1,4 +1,4 @@
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { vi } from 'vitest'
 import css from '../../../scss/bootstrap.scss?inline'
 import noEffects from '../fixtures/datepicker-no-effects.scss?inline'
@@ -165,6 +165,33 @@ describe('Datepicker rendered contract', () => {
       })
     }
   }
+
+  it('keeps popup months side by side on desktop and fits one month on mobile', async () => {
+    const viewport = [window.innerWidth, window.innerHeight]
+    try {
+      await page.viewport(1200, 900)
+      const picker = make({ displayMonthsCount: 2, selectedDates: ['2026-06-10'] }, host, 'input')
+      await picker.show()
+      const root = calendar(picker)
+      const columns = () => [...root.querySelectorAll('[data-vc="column"]')]
+      const sameRow = () => {
+        expect(columns()).toHaveLength(2)
+        const [first, second] = columns().map(element => element.getBoundingClientRect())
+        expect(Math.abs(first.top - second.top)).toBeLessThan(1)
+        expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
+      }
+
+      sameRow()
+      await page.viewport(280, 640)
+      await vi.waitFor(() => expect(root.querySelectorAll('[data-vc="dates"]')).toHaveLength(1))
+      expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(264)
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
+      await page.viewport(1200, 900)
+      await vi.waitFor(sameRow)
+    } finally {
+      await page.viewport(...viewport)
+    }
+  })
 
   it('PG324: preserves the original node, value, and listeners on disposal', () => {
     const picker = make({}, host, 'input')
