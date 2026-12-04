@@ -323,10 +323,6 @@ describe('NavOverflow', () => {
       const hiddenItems = wrapperEl.querySelectorAll('.nav-item[data-bs-nav-overflow="true"]')
       expect(hiddenItems.length).toBeGreaterThan(0)
 
-      for (const item of hiddenItems) {
-        expect(item).toHaveClass('d-none')
-      }
-
       navOverflow.dispose()
     })
 
@@ -654,34 +650,46 @@ describe('NavOverflow', () => {
       navOverflow.dispose()
     })
 
-    it('should keep items hidden by the author out of the nav and the menu', () => {
+    it('should leave items hidden with d-none out of the overflow', () => {
       fixtureEl.innerHTML = [
+        '<style>',
+        '  .d-none {',
+        '    display: none;',
+        '  }',
+        '</style>',
         '<div class="nav-overflow" style="width: 250px;" data-bs-toggle="nav-overflow">',
         '  <ul class="nav" style="display: flex;">',
         '    <li class="nav-item" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 1</a></li>',
-        '    <li class="nav-item d-none" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 2</a></li>',
+        '    <li id="hidden-item" class="nav-item d-none" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 2</a></li>',
         '    <li class="nav-item" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 3</a></li>',
-        '    <li class="nav-item" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 4</a></li>',
+        '    <li id="last-item" class="nav-item" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 4</a></li>',
         '  </ul>',
         '</div>'
       ].join('')
 
       const wrapperEl = fixtureEl.querySelector('[data-bs-toggle="nav-overflow"]')
       const navOverflow = new NavOverflow(wrapperEl)
-      const [, hiddenItem] = wrapperEl.querySelectorAll('.nav-item')
-      const menu = wrapperEl.querySelector('.nav-overflow-menu')
+      const hiddenItem = wrapperEl.querySelector('#hidden-item')
+      const lastItem = wrapperEl.querySelector('#last-item')
+      const overflowMenu = wrapperEl.querySelector('.nav-overflow-menu')
 
       expect(hiddenItem).toHaveClass('d-none')
-      expect(menu.textContent).not.toContain('Link 2')
+      expect(hiddenItem.getAttribute('data-bs-nav-overflow')).toBeNull()
+      expect(lastItem.getAttribute('data-bs-nav-overflow')).toEqual('true')
+      expect(overflowMenu.querySelectorAll('.menu-item').length).toEqual(1)
 
+      // Hide an item that is in the overflow menu, then widen the wrapper
+      lastItem.classList.add('d-none')
       wrapperEl.style.width = '5000px'
       navOverflow.update()
 
-      expect(hiddenItem).toHaveClass('d-none')
+      expect(lastItem).toHaveClass('d-none')
+      expect(lastItem.getAttribute('data-bs-nav-overflow')).toBeNull()
 
       navOverflow.dispose()
 
       expect(hiddenItem).toHaveClass('d-none')
+      expect(lastItem).toHaveClass('d-none')
     })
 
     it('should reuse existing overflow toggle and menu from markup', () => {
@@ -753,7 +761,7 @@ describe('NavOverflow', () => {
         threshold: 2
       })
 
-      const visibleItems = wrapperEl.querySelectorAll('.nav-item:not(.nav-overflow-item):not(.d-none)')
+      const visibleItems = wrapperEl.querySelectorAll('.nav-item:not(.nav-overflow-item):not([data-bs-nav-overflow])')
       expect(visibleItems.length).toBeGreaterThanOrEqual(2)
 
       navOverflow.dispose()
@@ -1288,7 +1296,7 @@ describe('NavOverflow', () => {
       const submenu = overflowMenu.querySelector(':scope > .submenu')
       const trigger = submenu?.querySelector(':scope > .menu-item')
 
-      expect(wrapperEl.querySelector('#products-item')).toHaveClass('d-none')
+      expect(wrapperEl.querySelector('#products-item').getAttribute('data-bs-nav-overflow')).toEqual('true')
       expect(submenu).not.toBeNull()
       expect(trigger.textContent).toEqual('Products')
       expect(trigger.getAttribute('data-bs-toggle')).toBeNull()
@@ -1335,7 +1343,7 @@ describe('NavOverflow', () => {
       navOverflow.dispose()
 
       expect(productsMenu.parentElement).toEqual(productsItem)
-      expect(productsItem).not.toHaveClass('d-none')
+      expect(productsItem.getAttribute('data-bs-nav-overflow')).toBeNull()
     })
 
     it('should reset an open menu when relocating it', async () => {
@@ -1476,7 +1484,7 @@ describe('NavOverflow', () => {
       const navOverflow = new NavOverflow(wrapperEl)
 
       // Verify some items are hidden
-      const hiddenBefore = wrapperEl.querySelectorAll('.nav-item.d-none:not(.nav-overflow-item)')
+      const hiddenBefore = wrapperEl.querySelectorAll('.nav-item[data-bs-nav-overflow="true"]')
       expect(hiddenBefore.length).toBeGreaterThan(0)
 
       navOverflow.dispose()
@@ -1484,7 +1492,7 @@ describe('NavOverflow', () => {
       // After dispose, original items should be visible
       const originalItems = wrapperEl.querySelectorAll('.nav-item:not(.nav-overflow-item)')
       for (const item of originalItems) {
-        expect(item).not.toHaveClass('d-none')
+        expect(item.getAttribute('data-bs-nav-overflow')).toBeNull()
       }
     })
   })
