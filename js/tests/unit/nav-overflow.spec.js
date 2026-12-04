@@ -654,6 +654,36 @@ describe('NavOverflow', () => {
       navOverflow.dispose()
     })
 
+    it('should keep items hidden by the author out of the nav and the menu', () => {
+      fixtureEl.innerHTML = [
+        '<div class="nav-overflow" style="width: 250px;" data-bs-toggle="nav-overflow">',
+        '  <ul class="nav" style="display: flex;">',
+        '    <li class="nav-item" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 1</a></li>',
+        '    <li class="nav-item d-none" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 2</a></li>',
+        '    <li class="nav-item" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 3</a></li>',
+        '    <li class="nav-item" style="flex: 0 0 100px; width: 100px;"><a class="nav-link" href="#">Link 4</a></li>',
+        '  </ul>',
+        '</div>'
+      ].join('')
+
+      const wrapperEl = fixtureEl.querySelector('[data-bs-toggle="nav-overflow"]')
+      const navOverflow = new NavOverflow(wrapperEl)
+      const [, hiddenItem] = wrapperEl.querySelectorAll('.nav-item')
+      const menu = wrapperEl.querySelector('.nav-overflow-menu')
+
+      expect(hiddenItem).toHaveClass('d-none')
+      expect(menu.textContent).not.toContain('Link 2')
+
+      wrapperEl.style.width = '5000px'
+      navOverflow.update()
+
+      expect(hiddenItem).toHaveClass('d-none')
+
+      navOverflow.dispose()
+
+      expect(hiddenItem).toHaveClass('d-none')
+    })
+
     it('should reuse existing overflow toggle and menu from markup', () => {
       fixtureEl.innerHTML = [
         '<div class="nav-overflow" data-bs-toggle="nav-overflow">',

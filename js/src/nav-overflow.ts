@@ -318,7 +318,8 @@ class NavOverflow extends BaseComponent {
 
     const availableWidth = this._availableWidth()
     const overflowItem = this._overflowToggle?.closest<HTMLElement>(SELECTOR_NAV_ITEM) ?? null
-    const candidates = this._items.filter(item => !item.classList.contains(CLASS_NAME_KEEP))
+    const items = this._items.filter(item => !item.classList.contains(CLASS_NAME_HIDDEN))
+    const candidates = items.filter(item => !item.classList.contains(CLASS_NAME_KEEP))
 
     // Below the collapseBelow threshold, everything goes into the menu
     if (this._collapseBelow > 0 && availableWidth < this._collapseBelow) {
@@ -334,7 +335,7 @@ class NavOverflow extends BaseComponent {
 
     // Keep items are always visible, so their widths come off the space left
     // for the rest
-    const keepWidth = widthOf(this._items.filter(item => item.classList.contains(CLASS_NAME_KEEP)))
+    const keepWidth = widthOf(items.filter(item => item.classList.contains(CLASS_NAME_KEEP)))
     const space = availableWidth - keepWidth + gap
 
     // When every item fits on its own, the toggle stays hidden and takes no
@@ -361,10 +362,10 @@ class NavOverflow extends BaseComponent {
     }
 
     // Check if we need threshold minimum visible
-    const visibleCount = this._items.length - itemsToOverflow.length
-    if (visibleCount < this._config.threshold && this._items.length > this._config.threshold) {
+    const visibleCount = items.length - itemsToOverflow.length
+    if (visibleCount < this._config.threshold && items.length > this._config.threshold) {
       // Move everything past the threshold instead, minus the keep items
-      itemsToOverflow = this._items
+      itemsToOverflow = items
         .slice(this._config.threshold)
         .filter(item => !item.classList.contains(CLASS_NAME_KEEP))
     }
@@ -380,7 +381,7 @@ class NavOverflow extends BaseComponent {
     if (items.length > 0) {
       EventHandler.trigger(this._element, EVENT_OVERFLOW, {
         overflowCount: items.length,
-        visibleCount: this._items.length - items.length
+        visibleCount: this._items.filter(item => !item.classList.contains(CLASS_NAME_HIDDEN)).length
       })
     }
   }
@@ -522,7 +523,7 @@ class NavOverflow extends BaseComponent {
 
     this._restoreRelocatedMenus()
 
-    for (const item of this._items) {
+    for (const item of this._overflowItems) {
       item.classList.remove(CLASS_NAME_HIDDEN)
       delete item.dataset.bsNavOverflow
     }
