@@ -105,4 +105,23 @@
       }
     }
   }
+
+  @include it("invalid: scopes each selector in a list") {
+    @include assert() {
+      @include output() {
+        .form-control,
+        .form-select {
+          @include form-validation-state-selector("invalid") {
+            border-color: #d00;
+          }
+        }
+      }
+      @include contains(false) {
+        [data-bs-validate] .test-output .form-control:user-invalid,
+        [data-bs-validate] .test-output .form-select:user-invalid {
+          border-color: #d00;
+        }
+      }
+    }
+  }
 }
