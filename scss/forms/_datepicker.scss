@@ -337,7 +337,7 @@ $datepicker-tokens: defaults(
     font-size: calc(var(--datepicker-font-size) * 6 / 7);
     font-weight: var(--font-weight-semibold);
     line-height: 1.333333;
-    color: var(--datepicker-weekday-color);
+    color: var(--fg-2);
     text-align: center;
     word-break: break-all;
     cursor: pointer;
@@ -348,7 +348,6 @@ $datepicker-tokens: defaults(
     &:disabled {
       color: var(--datepicker-day-disabled-color);
       pointer-events: none;
-      opacity: var(--control-disabled-opacity);
     }
 
     &:hover:not(:disabled) {
@@ -469,7 +468,6 @@ $datepicker-tokens: defaults(
   // Disabled
   [data-vc-date-disabled] [data-vc-date-btn] {
     color: var(--datepicker-day-disabled-color);
-    opacity: var(--control-disabled-opacity);
   }
 
   // Range selection styles
