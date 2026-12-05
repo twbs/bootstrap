@@ -275,13 +275,15 @@ const getDocsStyles = (exampleEl, sheets = [...document.styleSheets].filter(shee
   ].join('\n')
 }
 
+const getCurrentTheme = () => document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
+
 const openBootstrapSnippet = (htmlSnippet, jsSnippet, classes, docsStyles, loadPluginsJs) => {
   const styleTag = docsStyles ?
     `\n    <style>\n${docsStyles.replace(/^/gm, '      ')}\n    </style>` :
     ''
 
   const indexHtml = `<!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="${getCurrentTheme()}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -375,6 +377,7 @@ const isFromDocs = url => url.origin === window.location.origin
 
 const getExampleProject = async exampleUrl => {
   const doc = new DOMParser().parseFromString(await fetchText(exampleUrl), 'text/html')
+  doc.documentElement.setAttribute('data-bs-theme', getCurrentTheme())
   const exampleDir = new URL('./', exampleUrl).pathname
   const files = {}
   const imports = [BOOTSTRAP_JS]
