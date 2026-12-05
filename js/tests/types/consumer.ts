@@ -15,6 +15,7 @@
  */
 
 import {
+  Accordion,
   Alert,
   Button,
   Carousel,
@@ -39,6 +40,7 @@ import BaseComponent from 'bootstrap/js/src/base-component.js'
 import DeepTooltip, { type TooltipConfig } from 'bootstrap/js/src/tooltip.js'
 import EventHandler from 'bootstrap/js/src/dom/event-handler.js'
 import SelectorEngine from 'bootstrap/js/src/dom/selector-engine.js'
+import type { AccordionConfig } from 'bootstrap/js/src/accordion.js'
 import type { CarouselConfig } from 'bootstrap/js/src/carousel.js'
 import type { CollapseConfig } from 'bootstrap/js/src/collapse.js'
 import type { ComboboxConfig } from 'bootstrap/js/src/combobox.js'
@@ -53,6 +55,14 @@ import type { ToastConfig } from 'bootstrap/js/src/toast.js'
 import type { TogglerConfig } from 'bootstrap/js/src/toggler.js'
 
 declare const element: HTMLElement
+
+const accordionOptions: AccordionConfig = { disabled: true }
+const accordion: Accordion = new Accordion(element, accordionOptions)
+accordion.enable()
+accordion.disable()
+Accordion.getOrCreateInstance(element, { disabled: true })
+// @ts-expect-error — disabled must be a boolean
+new Accordion(element, { disabled: 'true' })
 
 // Constructors accept a selector, an element, or nothing, plus a partial config
 const tooltipFromSelector: Tooltip = new Tooltip('#tip', { animation: false })

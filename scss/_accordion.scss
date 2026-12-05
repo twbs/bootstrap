@@ -26,6 +26,7 @@ $accordion-tokens: defaults(
     --accordion-border-radius: var(--accordion-radius, var(--radius-7)),
     --accordion-gap: var(--spacer-2),
     --accordion-btn-color: var(--fg-2),
+    --accordion-btn-disabled-color: var(--fg-3),
     --accordion-btn-bg: var(--bg-body),
     --accordion-btn-icon-width: 1rem,
     --accordion-btn-icon-transform: rotate(-180deg),
@@ -163,6 +164,11 @@ $accordion-tokens: defaults(
         @include border-bottom-radius(0);
       }
     }
+  }
+
+  .accordion-item > .accordion-header[aria-disabled="true"] {
+    color: var(--accordion-btn-disabled-color);
+    cursor: not-allowed;
   }
 
   .accordion-body {
