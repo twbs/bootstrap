@@ -1,0 +1,56 @@
+@use "sass:meta";
+
+$true-terminal-output: false;
+
+@include describe("Form control select caret") {
+  @include it("keeps the default LTR caret position") {
+    @include assert() {
+      @include output(false) {
+        @include meta.load-css("../../forms/form-control");
+      }
+
+      @include contains-string("--control-select-bg-position: right 0.75rem center;");
+      @include contains-string("select.form-control,");
+      @include contains-string(".form-control-caret {");
+      @include contains-string("padding-inline-end: calc(var(--control-padding-x) * 3);");
+      @include contains-string("background-position: var(--control-select-bg-position);");
+    }
+  }
+
+  @include it("positions the caret on the left in RTL") {
+    @include assert() {
+      @include output(false) {
+        @include meta.load-css("../../forms/form-control");
+      }
+
+      @include contains-string("select.form-control:dir(rtl),");
+      @include contains-string(".form-control-caret:dir(rtl) {");
+      @include contains-string("--control-select-bg-position: left 0.75rem center;");
+    }
+  }
+
+  @include it("removes the caret for multiple and sized selects") {
+    @include assert() {
+      @include output(false) {
+        @include meta.load-css("../../forms/form-control");
+      }
+
+      @include contains-string("select.form-control[multiple],");
+      @include contains-string(".form-control-caret[size]:not([size=\"1\"]) {");
+      @include contains-string("padding-inline-end: var(--control-padding-x);");
+      @include contains-string("background-image: none;");
+    }
+  }
+
+  @include it("swaps only the caret image in dark mode") {
+    @include assert() {
+      @include output(false) {
+        @include meta.load-css("../../forms/form-control");
+      }
+
+      @include contains-string("[data-bs-theme=\"dark\"] select.form-control,");
+      @include contains-string("[data-bs-theme=\"dark\"] .form-control-caret {");
+      @include contains-string("background-image: var(--control-select-bg-dark);");
+    }
+  }
+}
