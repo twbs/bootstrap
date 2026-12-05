@@ -219,6 +219,7 @@ $accordion-tokens: defaults(
       @include border-radius(0);
 
       &::details-content {
+        overflow-x: visible;
         @include border-radius(0);
       }
 
