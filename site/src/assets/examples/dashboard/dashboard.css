@@ -15,6 +15,7 @@
   }
   .navbar-search {
     display: block;
+    block-size: auto;
   }
 }
 
