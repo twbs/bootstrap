@@ -218,7 +218,10 @@ $accordion-tokens: defaults(
       border-inline: 0;
       @include border-radius(0);
 
+      // No rounded corners to clip to, so only clip the panel vertically
+      // like the other items and let wide content overflow sideways.
       &::details-content {
+        overflow-x: visible;
         @include border-radius(0);
       }
 
