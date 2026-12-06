@@ -237,6 +237,9 @@ $navbar-nav-tokens: defaults(
       overflow: visible !important;
       visibility: visible !important;
       background-color: transparent !important;
+      // `.drawer-translucent` sets a backdrop filter. It makes a stacking
+      // context, which traps the menu z-index below later content.
+      backdrop-filter: none;
       border: 0 !important;
       transform: none !important;
       @include box-shadow(none);
