@@ -53,4 +53,16 @@
   .nav-overflow [data-bs-nav-overflow="true"] {
     display: none;
   }
+
+  // Show and wrap the nav when JavaScript is disabled.
+  @media (scripting: none) {
+    .nav-overflow:not(.nav-overflow-initialized) {
+      overflow: visible;
+
+      > .nav {
+        flex-wrap: wrap;
+        visibility: visible;
+      }
+    }
+  }
 }
