@@ -415,6 +415,10 @@ $utilities: map.merge(
     "justify-content": (
       responsive: true,
       property: justify-content,
+      // Let explicit alignment position the entire nav, including its overflow toggle.
+      variables: (
+        "nav-overflow-toggle-margin-start": 0,
+      ),
       values: (
         start: flex-start,
         end: flex-end,
