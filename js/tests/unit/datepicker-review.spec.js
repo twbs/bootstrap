@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import css from '../../../scss/bootstrap.scss?inline'
 import Datepicker from '../../src/datepicker.js'
 
@@ -53,6 +53,50 @@ describe('Datepicker review regressions', () => {
     picker.setSelectedDates([])
     expect(picker.getSelectedDates()).toEqual([])
     expect(button.textContent).toBe('MM/DD/YYYY – MM/DD/YYYY')
+  })
+
+  describe('multi-month popup layout', () => {
+    let viewport
+
+    beforeEach(() => {
+      viewport = { width: window.innerWidth, height: window.innerHeight }
+    })
+
+    afterEach(async () => {
+      await page.viewport(viewport.width, viewport.height)
+    })
+
+    const openMonths = async count => {
+      host.innerHTML = '<button type="button" style="inline-size: 17rem"><span data-bs-datepicker-display>Pick dates</span></button>'
+      picker = new Datepicker(host.firstElementChild, { selectionMode: 'multiple-ranged', displayMonthsCount: count })
+      await picker.show()
+      const popup = picker._popup
+      return { popup, box: popup.getBoundingClientRect(), columns: [...popup.querySelectorAll('[data-vc="column"]')].map(column => column.getBoundingClientRect()) }
+    }
+
+    it('shows two months side by side when the viewport has room', async () => {
+      await page.viewport(1024, 768)
+      const { popup, box, columns } = await openMonths(2)
+
+      expect(columns).toHaveSize(2)
+      expect(columns[1].top).toBe(columns[0].top)
+      expect(columns[1].left).toBeGreaterThan(columns[0].right)
+      expect(columns[1].right).toBeLessThanOrEqual(box.right)
+      expect(popup.scrollWidth).toBe(popup.clientWidth)
+    })
+
+    it('wraps months that do not fit without overflowing the popup', async () => {
+      await page.viewport(700, 768)
+      const { popup, box, columns } = await openMonths(3)
+
+      expect(columns).toHaveSize(3)
+      expect(columns[2].top).toBeGreaterThan(columns[0].top)
+      for (const column of columns) {
+        expect(column.right).toBeLessThanOrEqual(box.right)
+      }
+
+      expect(popup.scrollWidth).toBe(popup.clientWidth)
+    })
   })
 
   it('blocks a typed unavailable date and clears its error after correction', () => {
