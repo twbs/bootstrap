@@ -365,7 +365,7 @@ $reboot-mark-tokens: defaults(
 
   code {
     font-size: var(--code-font-size);
-    color: var(--code-color);
+    color: var(--theme-fg-emphasis, var(--code-color));
     word-wrap: break-word;
 
     // Streamline the style when inside anchors to avoid broken underline and more
