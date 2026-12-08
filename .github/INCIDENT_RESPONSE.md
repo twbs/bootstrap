@@ -64,7 +64,7 @@ In practice, Bootstrap’s core team fulfills these roles collectively, assignin
 
 Upon receiving a report:
 
-1. A maintainer acknowledges receipt within 3 business days (or sooner, when possible).  
+1. A maintainer acknowledges receipt within 3 business days (or sooner, when possible).
    Bootstrap is maintained by a small volunteer team; response times may vary slightly outside normal working hours.
 2. The IC assesses severity and impact:
    - **Critical:** immediate compromise of release infrastructure or code integrity.
