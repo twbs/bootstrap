@@ -13,6 +13,7 @@ module.exports = {
     '**/utilities/_api.test.scss',
     '**/modules/_configuration.test.scss',
     '**/modules/_config-maps.test.scss',
+    '**/modules/_escape-svg.test.scss',
     '**/modules/_root-tokens.test.scss',
     '**/modules/_theme-colors.test.scss',
     '**/modules/_theme-reset.test.scss',

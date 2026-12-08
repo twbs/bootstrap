@@ -1,0 +1,19 @@
+@use "../../functions";
+
+$true-terminal-output: false;
+
+@include describe("escape-svg") {
+  @include it("encodes raw percent signs in SVG data URLs") {
+    @include assert-equal(
+      functions.escape-svg(url("data:image/svg+xml,<svg fill='rgb(50%, 60%, 70%)'/>")),
+      url("data:image/svg+xml,%3csvg fill='rgb%2850%25, 60%25, 70%25%29'/%3e")
+    );
+  }
+
+  @include it("preserves existing percent escapes") {
+    @include assert-equal(
+      functions.escape-svg(url("data:image/svg+xml,<svg fill='%23fff'/>")),
+      url("data:image/svg+xml,%3csvg fill='%23fff'/%3e")
+    );
+  }
+}
