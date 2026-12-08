@@ -34,13 +34,14 @@ $btn-close-tokens: defaults(
     box-sizing: content-box;
     min-width: var(--btn-close-size);
     min-height: var(--btn-close-size);
-    padding: 0;
+    padding: .125rem;
     color: var(--btn-close-color);
     background-color: currentcolor;
     border: 0; // for button elements
     @include border-radius(var(--radius-4));
     opacity: var(--btn-close-opacity);
     @include mask-icon(var(--btn-close-icon));
+    mask-origin: content-box;
 
     // Forced colors mode removes the background color that paints the icon.
     @include forced-colors() {
