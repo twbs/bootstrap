@@ -374,7 +374,7 @@ The prefix syntax does not identify the query type. Utilities, grid columns, con
   - Events: `show.bs.offcanvas` &rarr; `show.bs.drawer`, `hidePrevented.bs.offcanvas` &rarr; `hidePrevented.bs.drawer`, etc.
   - CSS variables: `--offcanvas-*` &rarr; `--drawer-*`
   - Sass: `$zindex-offcanvas` &rarr; `$zindex-drawer`
-- **New `.drawer-sheet` variant** for flush-to-edge panels with no inset, border-radius, or shadow.
+- **New `.drawer-sheet` variant** for bottom sheets. Use it with `.drawer-bottom`: the sheet spans the viewport width on small screens and centers at the bottom of the viewport from the `lg` breakpoint up. For side panels, use `.drawer-start` or `.drawer-end` without `.drawer-sheet`. See [Drawer]([[docsref:/components/drawer#sheet]]).
 - **Swipe-to-dismiss** gesture support on touch devices for Drawer components. Drawers automatically detect their placement and dismiss on the appropriate swipe direction.
 - **Dialog and Drawer share `DialogBase`** — the show/hide/toggle lifecycle, keyboard handling, backdrop clicks, and static backdrop bounce are consolidated in a shared base class.
 - **Toast transitions moved to CSS.** The fade now uses `@starting-style` with a discrete `display` transition, so the component no longer toggles helper classes to drive the animation:
