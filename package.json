@@ -184,9 +184,6 @@
     "vnu-jar": "25.11.25",
     "zod": "^4.6.7"
   },
-  "overrides": {
-    "axios": "^1.20.0"
-  },
   "files": [
     "dist/{css,js}/*.{css,js,map}",
     "js/{src,dist}/**/*.{js,map}",
