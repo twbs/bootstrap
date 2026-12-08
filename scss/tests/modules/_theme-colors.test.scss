@@ -29,7 +29,7 @@ $true-terminal-output: false;
     @include it("should merge custom themes on top of the built-ins") {
       @include assert-true(
         map.has-key($theme-colors, "success"),
-        "Adding a theme must not drop the built-in primary theme"
+        "Adding a theme must not drop the built-in success theme"
       );
     }
 
