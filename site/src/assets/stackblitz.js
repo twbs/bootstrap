@@ -58,6 +58,13 @@ document.querySelectorAll('${STARTED_PLUGINS[plugin]}').forEach(element => {
 `)
   .join('')
 
+// The color mode the reader sees the docs in, which the playground opens in.
+// The docs' color mode script resolves `auto` to `light` or `dark` on `<html>`;
+// any other value falls back to `light`, so nothing else reaches the playground.
+// It goes on the playground's `<body>`: StackBlitz's preview replaces the
+// attributes of `<html>`
+const getColorMode = () => document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
+
 // Open in StackBlitz logic
 export default () => {
   document.querySelectorAll('.btn-edit').forEach(btn => {
@@ -288,7 +295,7 @@ const openBootstrapSnippet = (htmlSnippet, jsSnippet, classes, docsStyles, loadP
     <link href="${CONFIG.cssCdn}" rel="stylesheet">${styleTag}
     <title>Bootstrap Example</title>
   </head>
-  <body class="p-3 m-0 border-0 ${classes}">
+  <body class="p-3 m-0 border-0 ${classes}" data-bs-theme="${getColorMode()}">
     <!-- Example Code Start-->
 ${htmlSnippet.trimStart().replace(/^/gm, '    ').replace(/^ {4}$/gm, '').trimEnd()}
     <!-- Example Code End -->
@@ -427,9 +434,10 @@ const getExampleProject = async exampleUrl => {
   })
 
   // Without the docs' color mode script, `auto` means nothing: the playground
-  // is light, as a page without that script is
+  // opens in the color mode the reader sees the template in
   if (doc.documentElement.dataset.bsTheme === 'auto') {
     delete doc.documentElement.dataset.bsTheme
+    doc.body.dataset.bsTheme = getColorMode()
   }
 
   await Promise.all(fetches)
