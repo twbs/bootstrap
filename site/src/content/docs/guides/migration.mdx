@@ -709,11 +709,14 @@ The prefix syntax does not identify the query type. Utilities, grid columns, con
 | `.bg-dark` | `.bg-black`, or `data-bs-theme="dark"` + `.bg-body` (no exact shade match) |
 | `.bg-body` | `.bg-body` (unchanged) |
 </BsTable>
-- **Link utility renames.** Use [Link]([[docsref:/utilities/link]]) utilities for link text opacity. Use [Text decoration]([[docsref:/utilities/text-decoration]]) utilities for underlines.
+- **Link utility renames.** Use [Link]([[docsref:/utilities/link]]) utilities for link color and text opacity. Use [Text decoration]([[docsref:/utilities/text-decoration]]) utilities for underlines.
 
 <BsTable>
 | Category | Before (v5) | After (v6) |
 |---|---|---|
+| Link color | `.link-primary`, `.link-danger`, etc. | `.theme-primary`, `.theme-danger`, etc. on the link. The color changes on `:hover` only. v5 also changed it on `:focus`. See [Colored links]([[docsref:/utilities/link#colored-links]]) |
+| Link body emphasis | `.link-body-emphasis` | `.theme-inverse` on the link, or `.fg-body` for a link with no hover color |
+| Light and dark links | `.link-light`, `.link-dark` | `.fg-white`, `.fg-black`. v6 has no light or dark theme color, so these links have no hover color |
 | Link text opacity | `.link-opacity-*`, `.link-opacity-*-hover` | `.link-*`, `.hover:link-*` (10 through 100 in steps of 10) |
 | Underline offset | `.link-offset-1`, `.link-offset-2`, `.link-offset-3` | `.underline-offset-1`, `.underline-offset-2`, `.underline-offset-3` |
 | Underline color | `.link-underline-primary`, `.link-underline-secondary` | `.underline-primary`, `.underline-secondary` |

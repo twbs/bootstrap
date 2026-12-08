@@ -172,6 +172,9 @@ Use `.placeholder-wave` for the standard loading animation. Replace `.placeholde
 | `.has-validation` | Remove (no longer needed) |
 | `.lh-base` | `.lh-md` |
 | `.text-bg-primary` | `class="bg-primary fg-contrast-primary"` |
+| `.link-primary`, `.link-danger`, etc. | `.theme-primary`, `.theme-danger`, etc. on the link (`:hover` only: v5 also changed the color on `:focus`) |
+| `.link-body-emphasis` | `.theme-inverse` on the link, or `.fg-body` for no hover color |
+| `.link-light`, `.link-dark` | `.fg-white`, `.fg-black` (no hover color) |
 | `.link-offset-*`, `.link-underline-*` | `.underline-offset-*`, `.underline-*` |
 
 Remove `.display-1` through `.display-6` and `.lead`. Compose their styles with `.fs-*` and `.fw-*` utilities. Review `.bg-light`, `.bg-dark`, and `.bg-body-*`; use the v6 neutral surfaces and color modes described in the migration guide.
@@ -673,6 +676,7 @@ The `data-bs-spy="scroll"` markup and the `activate.bs.scrollspy` event are unch
    - `.carousel-control-prev/next`, `.carousel-caption`, `.carousel-dark`, `.carousel-stacked` (all removed)
    - `.fs-1`–`.fs-6` (should be `.fs-4xl` … `.fs-md`)
    - `.link-offset-*` / `.link-underline-*` (now `.underline-offset-*` / `.underline-*`)
+   - `.link-primary`, `.link-danger` and the other `.link-{color}` classes, `.link-body-emphasis`, `.link-light`, `.link-dark` (removed: see the link rows of the class table above)
    - ScrollSpy `offset` / `method` options (removed — use `topMargin`)
    - inline SVG inside `.check` (icon is a CSS mask on the input)
    - `$theme-colors` full-map replacements (v6 merges via `defaults()`)
