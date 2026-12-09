@@ -156,11 +156,11 @@ Comboboxes—as well as datepickers, OTPs, and any other form component—are su
 
 ## Overhead label
 
-When a check, radio, or switch needs a field title above it, add a `.form-label`. It automatically spans both columns and sits on its own row above the control.
+When a check, radio, or switch needs a field title above it, add a `.form-label`. It automatically spans both columns and sits on its own row above the control. Use a `<div>` for the title, not a `<label>`: the control already has its own `<label>`, and a second one is announced inconsistently by screen readers. Reference the title from the control’s `aria-describedby`, with its description.
 
 <Example code={`<div class="form-field">
-    <label class="form-label">Terms and conditions</label>
-    <input type="checkbox" id="fieldOverheadCheck" class="check" required aria-describedby="fieldOverheadCheckHelp" />
+    <div class="form-label" id="fieldOverheadCheckTitle">Terms and conditions</div>
+    <input type="checkbox" id="fieldOverheadCheck" class="check" required aria-describedby="fieldOverheadCheckTitle fieldOverheadCheckHelp" />
     <div class="form-field-content">
       <label for="fieldOverheadCheck">I agree to the terms</label>
       <small class="form-text" id="fieldOverheadCheckHelp">Please read before agreeing.</small>
