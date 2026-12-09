@@ -27,6 +27,16 @@
       grid-template-rows: repeat(var(--rows), 1fr);
       grid-template-columns: repeat(var(--columns), 1fr);
       gap: var(--gap);
+
+      // A query container cannot be a subgrid. Remove the container when
+      // `.grid-cols-subgrid` makes the grid use the column tracks of its parent.
+      @include loop-breakpoints-up() using ($breakpoint, $prefix) {
+        @include media-breakpoint-up($breakpoint) {
+          &.#{$prefix}grid-cols-subgrid {
+            container-type: normal;
+          }
+        }
+      }
     }
 
     @include make-cssgrid();
