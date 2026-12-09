@@ -26,7 +26,7 @@ The `.form-field` wrapper uses CSS grid to manage the layout of a form control a
 - **Default layout** is a single-column grid where everything stacks vertically. Use this for text inputs, selects, textareas, ranges, input groups, and adorned inputs.
 - **Two-column layout** activates automatically via `:has()` when a `.check`, `.radio`, or `.switch` is a direct child. The control pins to column 1 while the label, description, and feedback stack in column 2.
 - **Overhead label** — when a `.form-label` is present alongside a check, radio, or switch, it spans both columns and sits above the control row.
-- **Grouped controls** — nest multiple `.form-field`s inside an outer `.form-field` to group radios, checkboxes, or switches under a shared label with shared description and validation feedback.
+- **Grouped controls** — nest multiple `.form-field`s inside a `<fieldset class="form-group">` to group radios, checkboxes, or switches under a shared `<legend>` with a shared description and validation feedback.
 
 ## Examples
 
@@ -82,8 +82,10 @@ Radios use the same two-column layout. Wrap each radio + label pair in its own `
 
 Wrap multiple `.form-field`s in a `.form-group` to group related controls under a shared label. The group provides consistent spacing while each inner `.form-field` keeps its own layout.
 
-<Example code={`<div class="form-group">
-    <label class="form-label">Shipping method</label>
+Use a `<fieldset>` for the group and a `<legend>` for its label, so assistive technologies announce the group name with each control. A `<label>` names only the control it’s associated with. Link a shared description to the group with `aria-describedby` on the `<fieldset>`.
+
+<Example code={`<fieldset class="form-group" aria-describedby="fieldGroupHelp">
+    <legend class="form-label">Shipping method</legend>
     <div class="form-field">
       <input type="radio" id="fieldGroupRadio1" class="radio" name="fieldGroupRadio" required />
       <label for="fieldGroupRadio1">Standard</label>
@@ -92,15 +94,15 @@ Wrap multiple `.form-field`s in a `.form-group` to group related controls under 
       <input type="radio" id="fieldGroupRadio2" class="radio" name="fieldGroupRadio" required />
       <label for="fieldGroupRadio2">Express</label>
     </div>
-    <small class="form-text">Choose your preferred shipping speed.</small>
-  </div>`} />
+    <small class="form-text" id="fieldGroupHelp">Choose your preferred shipping speed.</small>
+  </fieldset>`} />
 
 ### Group cards
 
 Add `.form-field-card` to each inner `.form-field` for a card-style treatment that highlights the selected option. Wrap the inner fields in a `.form-group` with tighter spacing for a more compact look.
 
-<Example code={`<div class="form-group">
-    <label class="form-label">Select a plan</label>
+<Example code={`<fieldset class="form-group">
+    <legend class="form-label">Select a plan</legend>
     <div class="vstack gap-1">
       <div class="form-field form-field-card">
         <input type="radio" id="fieldRadioGroup1" class="radio" name="fieldRadioGrouped" checked />
@@ -117,7 +119,7 @@ Add `.form-field-card` to each inner `.form-field` for a card-style treatment th
         </div>
       </div>
     </div>
-  </div>`} />
+  </fieldset>`} />
 
 ### Switch
 
@@ -135,8 +137,8 @@ Switches also trigger the two-column grid.
 Comboboxes—as well as datepickers, OTPs, and any other form component—are supported as well.
 
 <Example code={`<div class="form-field">
-    <label>Combobox</label>
-    <button class="form-control combobox-toggle" type="button"
+    <label for="fieldCombobox">Combobox</label>
+    <button class="form-control combobox-toggle" type="button" id="fieldCombobox"
         data-bs-toggle="combobox"
         data-bs-name="option"
         data-bs-placeholder="Select an item…">
