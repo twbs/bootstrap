@@ -40,3 +40,6 @@ jobs:
 
       - name: Validate HTML
         run: npm run docs-html-validate
+
+      - name: Check links to fragments
+        run: npm run docs-check-fragments

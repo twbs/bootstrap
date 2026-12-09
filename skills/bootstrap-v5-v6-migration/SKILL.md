@@ -172,6 +172,9 @@ Use `.placeholder-wave` for the standard loading animation. Replace `.placeholde
 | `.has-validation` | Remove (no longer needed) |
 | `.lh-base` | `.lh-md` |
 | `.text-bg-primary` | `class="bg-primary fg-contrast-primary"` |
+| `.link-primary`, `.link-danger`, etc. | `.theme-primary`, `.theme-danger`, etc. on the link (`:hover` only: v5 also changed the color on `:focus`) |
+| `.link-body-emphasis` | `.theme-inverse` on the link, or `.fg-body` for no hover color |
+| `.link-light`, `.link-dark` | `.fg-white`, `.fg-black` (no hover color) |
 | `.link-offset-*`, `.link-underline-*` | `.underline-offset-*`, `.underline-*` |
 
 Remove `.display-1` through `.display-6` and `.lead`. Compose their styles with `.fs-*` and `.fw-*` utilities. Review `.bg-light`, `.bg-dark`, and `.bg-body-*`; use the v6 neutral surfaces and color modes described in the migration guide.
@@ -306,7 +309,7 @@ Review card markup and any custom card CSS. v6 changes card borders, layout, and
 - `.card` owns the background, outer border, radius, shadow, and height. Headers and footers draw only their divider border.
 - `.card-body` is optional. It is now a flex column that removes direct-child block margins and uses `--card-body-gap` for spacing. Add `.flex-row` for a horizontal body.
 - Keep `.list-group-flush` on list groups inside cards. Do not add `.card-list`; that class is not available.
-- `.card-title` and `.card-text` no longer add styles. Keep them only as project hooks. `.card-subtitle` still reduces the gap above the subtitle.
+- `.card-title` and `.card-text` no longer add styles, and `--card-title-spacer-y` and `--card-title-color` are gone. Use `--card-body-gap` for spacing and a color utility on the title. Remove the classes from card markup, unless the project's own CSS or JavaScript targets them. `.card-subtitle` still reduces the gap above the subtitle.
 - `.card-link` is removed. Use normal links and flex or gap utilities when you need a link row.
 - Use `.card-row` for horizontal cards. Use `.card-subtle` or `.card-translucent` for the new visual variants.
 - Card groups now use a container query. Add `.contains-inline` to a parent or the cards remain stacked.
@@ -675,6 +678,7 @@ The `data-bs-spy="scroll"` markup and the `activate.bs.scrollspy` event are unch
    - `.carousel-control-prev/next`, `.carousel-caption`, `.carousel-dark`, `.carousel-stacked` (all removed)
    - `.fs-1`–`.fs-6` (should be `.fs-4xl` … `.fs-md`)
    - `.link-offset-*` / `.link-underline-*` (now `.underline-offset-*` / `.underline-*`)
+   - `.link-primary`, `.link-danger` and the other `.link-{color}` classes, `.link-body-emphasis`, `.link-light`, `.link-dark` (removed: see the link rows of the class table above)
    - ScrollSpy `offset` / `method` options (removed — use `topMargin`)
    - inline SVG inside `.check` (icon is a CSS mask on the input)
    - `$theme-colors` full-map replacements (v6 merges via `defaults()`)
