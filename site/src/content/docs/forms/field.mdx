@@ -13,8 +13,8 @@ The Field component provides essential layout, spacing, and functionality for yo
 
 <Example code={`<div class="form-field">
     <label for="fieldText" class="form-label">Email address</label>
-    <input type="email" class="form-control" id="fieldText" placeholder="name@example.com">
-    <div class="form-text">
+    <input type="email" class="form-control" id="fieldText" placeholder="name@example.com" aria-describedby="fieldTextHelp">
+    <div class="form-text" id="fieldTextHelp">
       We’ll never share your email with anyone else.
     </div>
   </div>`} />
@@ -26,7 +26,7 @@ The `.form-field` wrapper uses CSS grid to manage the layout of a form control a
 - **Default layout** is a single-column grid where everything stacks vertically. Use this for text inputs, selects, textareas, ranges, input groups, and adorned inputs.
 - **Two-column layout** activates automatically via `:has()` when a `.check`, `.radio`, or `.switch` is a direct child. The control pins to column 1 while the label, description, and feedback stack in column 2.
 - **Overhead label** — when a `.form-label` is present alongside a check, radio, or switch, it spans both columns and sits above the control row.
-- **Grouped controls** — nest multiple `.form-field`s inside an outer `.form-field` to group radios, checkboxes, or switches under a shared label with shared description and validation feedback.
+- **Grouped controls** — nest multiple `.form-field`s inside a `<fieldset class="form-group">` to group radios, checkboxes, or switches under a shared `<legend>` with a shared description and validation feedback.
 
 ## Examples
 
@@ -50,8 +50,8 @@ Works the same way with `<textarea>` elements. Descriptions are optional.
 
 <Example code={`<div class="form-field">
     <label for="fieldTextarea" class="form-label">Message</label>
-    <textarea class="form-control" id="fieldTextarea" rows="3"></textarea>
-    <div class="form-text">
+    <textarea class="form-control" id="fieldTextarea" rows="3" aria-describedby="fieldTextareaHelp"></textarea>
+    <div class="form-text" id="fieldTextareaHelp">
       Be sure to include relevant details.
     </div>
   </div>`} />
@@ -82,8 +82,10 @@ Radios use the same two-column layout. Wrap each radio + label pair in its own `
 
 Wrap multiple `.form-field`s in a `.form-group` to group related controls under a shared label. The group provides consistent spacing while each inner `.form-field` keeps its own layout.
 
-<Example code={`<div class="form-group">
-    <label class="form-label">Shipping method</label>
+Use a `<fieldset>` for the group and a `<legend>` for its label, so assistive technologies announce the group name with each control. A `<label>` names only the control it’s associated with. Link a shared description to the group with `aria-describedby` on the `<fieldset>`.
+
+<Example code={`<fieldset class="form-group" aria-describedby="fieldGroupHelp">
+    <legend class="form-label">Shipping method</legend>
     <div class="form-field">
       <input type="radio" id="fieldGroupRadio1" class="radio" name="fieldGroupRadio" required />
       <label for="fieldGroupRadio1">Standard</label>
@@ -92,32 +94,32 @@ Wrap multiple `.form-field`s in a `.form-group` to group related controls under 
       <input type="radio" id="fieldGroupRadio2" class="radio" name="fieldGroupRadio" required />
       <label for="fieldGroupRadio2">Express</label>
     </div>
-    <small class="form-text">Choose your preferred shipping speed.</small>
-  </div>`} />
+    <small class="form-text" id="fieldGroupHelp">Choose your preferred shipping speed.</small>
+  </fieldset>`} />
 
 ### Group cards
 
 Add `.form-field-card` to each inner `.form-field` for a card-style treatment that highlights the selected option. Wrap the inner fields in a `.form-group` with tighter spacing for a more compact look.
 
-<Example code={`<div class="form-group">
-    <label class="form-label">Select a plan</label>
+<Example code={`<fieldset class="form-group">
+    <legend class="form-label">Select a plan</legend>
     <div class="vstack gap-1">
       <div class="form-field form-field-card">
-        <input type="radio" id="fieldRadioGroup1" class="radio" name="fieldRadioGrouped" checked />
+        <input type="radio" id="fieldRadioGroup1" class="radio" name="fieldRadioGrouped" checked aria-describedby="fieldRadioGroup1Help" />
         <div class="form-field-content">
           <label for="fieldRadioGroup1">Basic</label>
-          <small class="form-text">$9/month — For individuals.</small>
+          <small class="form-text" id="fieldRadioGroup1Help">$9/month — For individuals.</small>
         </div>
       </div>
       <div class="form-field form-field-card">
-        <input type="radio" id="fieldRadioGroup2" class="radio" name="fieldRadioGrouped" />
+        <input type="radio" id="fieldRadioGroup2" class="radio" name="fieldRadioGrouped" aria-describedby="fieldRadioGroup2Help" />
         <div class="form-field-content">
           <label for="fieldRadioGroup2">Pro</label>
-          <small class="form-text">$29/month — For teams.</small>
+          <small class="form-text" id="fieldRadioGroup2Help">$29/month — For teams.</small>
         </div>
       </div>
     </div>
-  </div>`} />
+  </fieldset>`} />
 
 ### Switch
 
@@ -135,11 +137,12 @@ Switches also trigger the two-column grid.
 Comboboxes—as well as datepickers, OTPs, and any other form component—are supported as well.
 
 <Example code={`<div class="form-field">
-    <label>Combobox</label>
-    <button class="form-control combobox-toggle" type="button"
+    <label for="fieldCombobox">Combobox</label>
+    <button class="form-control combobox-toggle" type="button" id="fieldCombobox"
         data-bs-toggle="combobox"
         data-bs-name="option"
-        data-bs-placeholder="Select an item…">
+        data-bs-placeholder="Select an item…"
+        aria-describedby="fieldComboboxHelp">
       <span class="combobox-value">Select an item…</span>
       <svg class="combobox-caret" width="10" height="16" viewBox="0 0 10 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.46967 5.46967C0.762563 5.17678 1.23744 5.17678 1.53033 5.46967L5 8.93934L8.46967 5.46967C8.76256 5.17678 9.23744 5.17678 9.53033 5.46967C9.82322 5.76256 9.82322 6.23744 9.53033 6.53033L5.53033 10.5303C5.23744 10.8232 4.76256 10.8232 4.46967 10.5303L0.46967 6.53033C0.176777 6.23744 0.176777 5.76256 0.46967 5.46967Z" fill="currentcolor"/></svg>
     </button>
@@ -148,44 +151,44 @@ Comboboxes—as well as datepickers, OTPs, and any other form component—are su
       <button class="menu-item" type="button" data-bs-value="2">Option two</button>
       <button class="menu-item" type="button" data-bs-value="3">Option three</button>
     </div>
-    <div class="form-text">Choose an item from the menu above.</div>
+    <div class="form-text" id="fieldComboboxHelp">Choose an item from the menu above.</div>
   </div>`} />
 
 ## Overhead label
 
-When a check, radio, or switch needs a field title above it, add a `.form-label`. It automatically spans both columns and sits on its own row above the control.
+When a check, radio, or switch needs a field title above it, add a `.form-label`. It automatically spans both columns and sits on its own row above the control. Use a `<div>` for the title, not a `<label>`: the control already has its own `<label>`, and a second one is announced inconsistently by screen readers. Reference the title from the control’s `aria-describedby`, with its description.
 
 <Example code={`<div class="form-field">
-    <label class="form-label">Terms and conditions</label>
-    <input type="checkbox" id="fieldOverheadCheck" class="check" required />
+    <div class="form-label" id="fieldOverheadCheckTitle">Terms and conditions</div>
+    <input type="checkbox" id="fieldOverheadCheck" class="check" required aria-describedby="fieldOverheadCheckTitle fieldOverheadCheckHelp" />
     <div class="form-field-content">
       <label for="fieldOverheadCheck">I agree to the terms</label>
-      <small class="form-text">Please read before agreeing.</small>
+      <small class="form-text" id="fieldOverheadCheckHelp">Please read before agreeing.</small>
     </div>
   </div>`} />
 
 ## Descriptions
 
-Add a `<small class="form-text">` after the label and wrap it in a `.form-field-content` to ensure appropriate spacing and alignment.
+Add a `<small class="form-text">` after the label and wrap it in a `.form-field-content` to ensure appropriate spacing and alignment. Give the description an `id` and reference it from the control’s `aria-describedby`, so assistive technologies announce it with the control.
 
 <Example class="d-flex flex-column gap-4" code={`<div class="form-field">
-    <input type="checkbox" id="fieldCheckDesc" class="check" />
+    <input type="checkbox" id="fieldCheckDesc" class="check" aria-describedby="fieldCheckDescHelp" />
     <div class="form-field-content">
       <label for="fieldCheckDesc">Subscribe to updates</label>
-      <small class="form-text">We’ll send you a weekly digest of what’s new.</small>
+      <small class="form-text" id="fieldCheckDescHelp">We’ll send you a weekly digest of what’s new.</small>
     </div>
   </div>
   <div class="form-field">
-    <input type="radio" id="fieldRadioDesc" class="radio" name="fieldRadioDesc" />
+    <input type="radio" id="fieldRadioDesc" class="radio" name="fieldRadioDesc" aria-describedby="fieldRadioDescHelp" />
     <div class="form-field-content">
       <label for="fieldRadioDesc">Standard shipping</label>
-      <small class="form-text">Arrives in 5-7 business days.</small>
+      <small class="form-text" id="fieldRadioDescHelp">Arrives in 5-7 business days.</small>
     </div>
   </div>
   <div class="form-field">
     <label for="fieldTextDesc" class="form-label">Username</label>
-    <input type="text" class="form-control" id="fieldTextDesc">
-    <small class="form-text">Must be 3-20 characters, letters and numbers only.</small>
+    <input type="text" class="form-control" id="fieldTextDesc" aria-describedby="fieldTextDescHelp">
+    <small class="form-text" id="fieldTextDescHelp">Must be 3-20 characters, letters and numbers only.</small>
   </div>`} />
 
 ## Validation

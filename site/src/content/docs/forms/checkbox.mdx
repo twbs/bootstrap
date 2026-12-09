@@ -41,10 +41,10 @@ Wrap the `.check` in a `.form-field` layout wrapper and add your label. The grid
 Add a description or other content after the label. We recommend wrapping the label and description in a `.form-field-content` to ensure appropriate spacing and alignment.
 
 <Example code={`<div class="form-field">
-    <input type="checkbox" id="checkDescription" class="check" />
+    <input type="checkbox" id="checkDescription" class="check" aria-describedby="checkDescriptionHelp" />
     <div class="form-field-content">
       <label for="checkDescription">Example new checkbox</label>
-      <small class="form-text">Supporting description for the above label.</small>
+      <small class="form-text" id="checkDescriptionHelp">Supporting description for the above label.</small>
     </div>
   </div>`} />
 

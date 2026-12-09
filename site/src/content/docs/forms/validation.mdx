@@ -76,23 +76,25 @@ For example, try to submit the form below; our JavaScript will intercept the sub
         <div id="validationCustom05Feedback" class="invalid-feedback">Required</div><!-- [!code highlight] -->
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">Shipping method</label>
+
+    <fieldset class="form-group">
+      <legend class="form-label">Shipping method</legend>
       <div class="form-field">
-        <input type="radio" id="validationCustomRadio1" class="radio" name="shipping" required><!-- [!code highlight] -->
+        <input type="radio" id="validationCustomRadio1" class="radio" name="shipping" required aria-describedby="validationCustomRadio1Help"><!-- [!code highlight] -->
         <div class="form-field-content">
           <label for="validationCustomRadio1">Standard</label>
-          <small class="form-text">Arrives in 5-7 business days.</small>
+          <small class="form-text" id="validationCustomRadio1Help">Arrives in 5-7 business days.</small>
         </div>
       </div>
       <div class="form-field">
-        <input type="radio" id="validationCustomRadio2" class="radio" name="shipping" required><!-- [!code highlight] -->
+        <input type="radio" id="validationCustomRadio2" class="radio" name="shipping" required aria-describedby="validationCustomRadio2Help"><!-- [!code highlight] -->
         <div class="form-field-content">
           <label for="validationCustomRadio2">Express</label>
-          <small class="form-text">Arrives in 2-3 business days.</small>
+          <small class="form-text" id="validationCustomRadio2Help">Arrives in 2-3 business days.</small>
         </div>
       </div>
-    </div>
+    </fieldset>
+
     <div class="form-field">
       <div class="switch">
         <input type="checkbox" id="validationCustomSwitch" role="switch" switch>
@@ -145,23 +147,25 @@ While these feedback styles cannot be styled with CSS, you can still customize t
         <input type="text" class="form-control" id="validationDefault05" required>
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">Shipping method</label>
+
+    <fieldset class="form-group">
+      <legend class="form-label">Shipping method</legend>
       <div class="form-field">
-        <input type="radio" id="validationDefaultRadio1" class="radio" name="shippingDefault" required>
+        <input type="radio" id="validationDefaultRadio1" class="radio" name="shippingDefault" required aria-describedby="validationDefaultRadio1Help">
         <div class="form-field-content">
           <label for="validationDefaultRadio1">Standard</label>
-          <small class="form-text">Arrives in 5-7 business days.</small>
+          <small class="form-text" id="validationDefaultRadio1Help">Arrives in 5-7 business days.</small>
         </div>
       </div>
       <div class="form-field">
-        <input type="radio" id="validationDefaultRadio2" class="radio" name="shippingDefault" required>
+        <input type="radio" id="validationDefaultRadio2" class="radio" name="shippingDefault" required aria-describedby="validationDefaultRadio2Help">
         <div class="form-field-content">
           <label for="validationDefaultRadio2">Express</label>
-          <small class="form-text">Arrives in 2-3 business days.</small>
+          <small class="form-text" id="validationDefaultRadio2Help">Arrives in 2-3 business days.</small>
         </div>
       </div>
-    </div>
+    </fieldset>
+
     <div class="form-field">
       <div class="switch">
         <input type="checkbox" id="validationDefaultSwitch" role="switch" switch>
@@ -221,23 +225,25 @@ For invalid fields, ensure that the invalid feedback/error message is associated
         <div id="validationServer05Feedback" class="invalid-feedback">Required</div>
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">Shipping method</label>
+
+    <fieldset class="form-group">
+      <legend class="form-label">Shipping method</legend>
       <div class="form-field">
-        <input type="radio" id="validationServerRadio1" class="radio is-invalid" name="shippingServer"><!-- [!code highlight] -->
+        <input type="radio" id="validationServerRadio1" class="radio is-invalid" name="shippingServer" aria-describedby="validationServerRadio1Help"><!-- [!code highlight] -->
         <div class="form-field-content">
           <label for="validationServerRadio1">Standard</label>
-          <small class="form-text">Arrives in 5-7 business days.</small>
+          <small class="form-text" id="validationServerRadio1Help">Arrives in 5-7 business days.</small>
         </div>
       </div>
       <div class="form-field">
-        <input type="radio" id="validationServerRadio2" class="radio is-invalid" name="shippingServer"><!-- [!code highlight] -->
+        <input type="radio" id="validationServerRadio2" class="radio is-invalid" name="shippingServer" aria-describedby="validationServerRadio2Help"><!-- [!code highlight] -->
         <div class="form-field-content">
           <label for="validationServerRadio2">Express</label>
-          <small class="form-text">Arrives in 2-3 business days.</small>
+          <small class="form-text" id="validationServerRadio2Help">Arrives in 2-3 business days.</small>
         </div>
       </div>
-    </div>
+    </fieldset>
+
     <div class="form-field">
       <div class="switch">
         <input type="checkbox" id="validationServerSwitch" role="switch" switch>
@@ -278,8 +284,9 @@ Choose a state and feedback style. Focus the adorned input to see its border and
         Please enter a message in the textarea.
       </div>
     </div>
-    <div class="form-group g-col-12 sm:g-col-6">
-      <label class="form-label">Checkbox</label>
+
+    <fieldset class="form-group g-col-12 sm:g-col-6">
+      <legend class="form-label">Checkbox</legend>
       <div class="form-field">
         <input type="checkbox" class="check is-invalid" id="validationFormCheck1" required aria-invalid="true" aria-describedby="validationFormCheck1Feedback">
         <div class="form-field-content">
@@ -287,9 +294,10 @@ Choose a state and feedback style. Focus the adorned input to see its border and
           <div id="validationFormCheck1Feedback" class="invalid-feedback">Check the box to continue.</div>
         </div>
       </div>
-    </div>
-    <div class="form-group g-col-12 sm:g-col-6">
-      <label class="form-label">Radio</label>
+    </fieldset>
+
+    <fieldset class="form-group g-col-12 sm:g-col-6">
+      <legend class="form-label">Radio</legend>
       <div class="form-field">
         <input type="radio" class="radio is-invalid" id="validationFormCheck2" name="radio-stacked" required aria-invalid="true" aria-describedby="validationFormRadioFeedback">
         <label for="validationFormCheck2">Toggle this radio</label>
@@ -301,9 +309,10 @@ Choose a state and feedback style. Focus the adorned input to see its border and
           <div id="validationFormRadioFeedback" class="invalid-feedback">Select one option.</div>
         </div>
       </div>
-    </div>
-    <div class="form-group g-col-12 sm:g-col-6">
-      <label class="form-label">Switch</label>
+    </fieldset>
+
+    <fieldset class="form-group g-col-12 sm:g-col-6">
+      <legend class="form-label">Switch</legend>
       <div class="form-field">
         <div class="switch">
           <input type="checkbox" id="validationFormSwitch" role="switch" switch class="is-invalid" aria-invalid="true" aria-describedby="validationFormSwitchFeedback">
@@ -313,7 +322,8 @@ Choose a state and feedback style. Focus the adorned input to see its border and
           <div id="validationFormSwitchFeedback" class="invalid-feedback">Turn on the switch to continue.</div>
         </div>
       </div>
-    </div>
+    </fieldset>
+
     <div class="form-field g-col-12 sm:g-col-6">
       <label for="validationSelect" class="form-label">Select</label>
       <select class="form-control is-invalid" id="validationSelect" required aria-invalid="true" aria-describedby="validationSelectFeedback">
@@ -433,24 +443,26 @@ This example functions the same as the [custom styles example](#custom-styles). 
         <div id="validationTooltip05Feedback" class="tooltip invalid-tooltip">Required</div><!-- [!code highlight] -->
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">Shipping method</label>
-      <div class="form-field">
-        <input type="radio" id="validationTooltipRadio1" class="radio" name="shippingTooltip" required>
+
+    <fieldset class="form-group">
+      <legend class="form-label">Shipping method</legend>
+      <div class="form-field mb-1">
+        <input type="radio" id="validationTooltipRadio1" class="radio" name="shippingTooltip" required aria-describedby="validationTooltipRadio1Help">
         <div class="form-field-content">
           <label for="validationTooltipRadio1">Standard</label>
-          <small class="form-text">Arrives in 5-7 business days.</small>
+          <small class="form-text" id="validationTooltipRadio1Help">Arrives in 5-7 business days.</small>
           <div class="invalid-feedback">Please select a shipping method</div><!-- [!code highlight] -->
         </div>
       </div>
       <div class="form-field">
-        <input type="radio" id="validationTooltipRadio2" class="radio" name="shippingTooltip" required>
+        <input type="radio" id="validationTooltipRadio2" class="radio" name="shippingTooltip" required aria-describedby="validationTooltipRadio2Help">
         <div class="form-field-content">
           <label for="validationTooltipRadio2">Express</label>
-          <small class="form-text">Arrives in 2-3 business days.</small>
+          <small class="form-text" id="validationTooltipRadio2Help">Arrives in 2-3 business days.</small>
         </div>
       </div>
-    </div>
+    </fieldset>
+
     <div class="form-field">
       <div class="switch">
         <input type="checkbox" id="validationTooltipSwitch" role="switch" switch>

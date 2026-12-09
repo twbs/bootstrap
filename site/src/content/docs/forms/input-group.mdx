@@ -28,9 +28,9 @@ Wrap an `.input-group` in a `.form-field` to pair it with a label and descriptio
     <label for="inputGroupField" class="form-label">Your vanity URL</label>
     <div class="input-group">
       <span class="input-group-text">https://example.com/</span>
-      <input type="text" class="form-control" id="inputGroupField" placeholder="username">
+      <input type="text" class="form-control" id="inputGroupField" placeholder="username" aria-describedby="inputGroupFieldHelp">
     </div>
-    <small class="form-text">Choose a unique URL for your profile.</small>
+    <small class="form-text" id="inputGroupFieldHelp">Choose a unique URL for your profile.</small>
   </div>`} />
 
 ### Buttons
