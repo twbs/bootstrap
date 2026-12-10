@@ -70,10 +70,18 @@
     gap: .5rem;
 
     > label,
-    > .form-label,
-    > legend {
+    > .form-label:not(legend) {
       justify-self: start;
       margin-bottom: 0;
+    }
+
+    // WebKit ignores Reboot's `float` on a legend in a grid fieldset, which makes it
+    // the fieldset's rendered legend, outside the grid and its `gap`. Make it the
+    // rendered legend in every browser, sized and spaced like a grid item label.
+    > legend {
+      float: none;
+      width: auto;
+      margin-bottom: .5rem;
     }
   }
 }
