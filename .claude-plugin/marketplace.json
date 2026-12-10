@@ -8,7 +8,6 @@
   "plugins": [
     {
       "name": "bootstrap",
-      "displayName": "Bootstrap",
       "description": "Agent skills for installing, customizing, and migrating Bootstrap 6. Use when setting up Bootstrap with CDN, npm, Vite, Webpack, or Parcel; authoring component CSS and JavaScript; working with the color system or utility API; or migrating from Bootstrap 4 or 5.",
       "source": "./skills",
       "strict": false,
