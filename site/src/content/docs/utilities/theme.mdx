@@ -99,6 +99,14 @@ Use `.theme-reset` when a nested subtree should drop the inherited theme and ret
     <span class="badge theme-reset">Default badge</span>
   </div>`} />
 
+## Opacity
+
+Add the [background]([[docsref:/utilities/background#opacity]]), [text]([[docsref:/utilities/colors#opacity]]), or [border]([[docsref:/utilities/border-color#opacity]]) opacity utilities to make a theme color translucent. The theme utilities set the same CSS variables as the color utilities, so the opacity utilities work the same way.
+
+<Example code={`<div class="theme-primary theme-contrast bg-opacity-50 p-3 mb-2">.theme-contrast .bg-opacity-50</div>
+  <div class="theme-primary theme-subtle fg-opacity-50 p-3 mb-2">.theme-subtle .fg-opacity-50</div>
+  <div class="theme-primary theme-subtle theme-border border-opacity-50 p-3">.theme-subtle .theme-border .border-opacity-50</div>`} />
+
 ## CSS
 
 ### Generated CSS
@@ -109,19 +117,25 @@ The theme style classes generate the following CSS:
 .theme-contrast {
   --theme-fg: var(--theme-contrast);
   --theme-fg-emphasis: var(--theme-contrast);
-  background-color: var(--theme-bg);
-  color: var(--theme-contrast);
+  --bg: var(--theme-bg);
+  --fg: var(--theme-contrast);
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 .theme-subtle {
-  background-color: var(--theme-bg-subtle);
-  color: var(--theme-fg);
+  --bg: var(--theme-bg-subtle);
+  --fg: var(--theme-fg);
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 .theme-muted {
   --theme-fg: var(--theme-fg-emphasis);
-  background-color: var(--theme-bg-muted);
-  color: var(--theme-fg-emphasis);
+  --bg: var(--theme-bg-muted);
+  --fg: var(--theme-fg-emphasis);
+  background-color: var(--bg);
+  color: var(--fg);
 }
 ```
 
