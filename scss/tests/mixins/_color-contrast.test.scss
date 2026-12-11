@@ -150,4 +150,11 @@
 
     @include assert-true($ratio > 3.9 and $ratio < 4, "Contrast ratio of half-transparent black on white should be approximately 3.95:1");
   }
+
+  @include it("should handle oklch colors") {
+    // Bootstrap's own `$colors` are `oklch()` colors, some of them outside the sRGB gamut
+    @include assert-equal(color-contrast($blue), $black, "Should return black for $blue (5.89:1 against black, 3.57:1 against white)");
+    @include assert-equal(color-contrast($indigo), $white, "Should return white for $indigo (5.27:1 against white)");
+    @include assert-equal(color-contrast($yellow), $black, "Should return black for $yellow, whose red channel is past 255 before gamut mapping");
+  }
 }
