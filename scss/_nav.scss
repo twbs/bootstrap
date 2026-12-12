@@ -39,6 +39,7 @@ $nav-tabs-tokens: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
 $nav-tabs-tokens: defaults(
   (
+    --nav-gap: .25rem .125rem,
     --nav-tabs-border-width: var(--border-width),
     --nav-tabs-border-color: var(--border-color),
     --nav-tabs-border-radius: var(--radius-5),
@@ -176,8 +177,8 @@ $tab-pane-tokens: defaults(
     box-shadow: inset 0 calc(-1 * var(--nav-tabs-border-width)) 0 var(--nav-tabs-border-color);
 
     .nav-link {
+      background-clip: padding-box;
       border: var(--nav-tabs-border-width) solid transparent;
-      border-bottom-color: var(--nav-tabs-border-color);
       @include border-radius(var(--nav-tabs-border-radius));
       @include border-bottom-radius(0);
 
@@ -185,7 +186,7 @@ $tab-pane-tokens: defaults(
         // Prevents active .nav-link tab overlapping focus outline of previous/next .nav-link
         isolation: isolate;
         border-color: var(--nav-tabs-link-hover-border-color);
-        border-bottom-color: var(--nav-tabs-border-color);
+        border-bottom-color: transparent;
       }
     }
 
@@ -193,6 +194,7 @@ $tab-pane-tokens: defaults(
     .nav-item.show .nav-link {
       color: var(--nav-tabs-link-active-color);
       background-color: var(--nav-tabs-link-active-bg);
+      background-clip: border-box;
       border-color: var(--nav-tabs-link-active-border-color);
       border-bottom-color: var(--nav-tabs-link-active-bg);
     }
