@@ -167,6 +167,25 @@ $list-group-tokens: defaults(
             }
           }
         }
+
+        &.list-group-flush > .list-group-item {
+          border-width: 0;
+          border-inline-end-width: var(--list-group-border-width);
+
+          &:first-child,
+          &:last-child {
+            @include border-radius(0);
+          }
+
+          &:last-child {
+            border-inline-end-width: 0;
+          }
+
+          &.active {
+            margin-inline-start: 0;
+            border-inline-start-width: 0;
+          }
+        }
       }
     }
   }
