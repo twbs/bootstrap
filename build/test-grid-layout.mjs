@@ -258,6 +258,21 @@ body{margin:0}
   near(layout.children[1].right, 1200, 'custom grid fills row')
   checks++
 
+  const cells = '<div class="cell"></div>'.repeat(3)
+  for (const subgrid of ['grid-cols-subgrid', 'md:grid-cols-subgrid']) {
+    await render(
+      `<div class="grid" style="grid-template-columns: 2fr 1fr 1fr">${cells}<div class="grid ${subgrid}" style="grid-column: 1 / -1">${cells}</div></div>`
+    )
+    const [parent] = await boxes('.fixture > .grid')
+    const [nested] = await boxes('.fixture > .grid > .grid')
+    for (const [index, child] of nested.children.entries()) {
+      near(child.x, parent.children[index].x, `${subgrid} cell ${index} x`)
+      near(child.width, parent.children[index].width, `${subgrid} cell ${index} width`)
+    }
+
+    checks++
+  }
+
   const gridOnly = sass.compile(path.join(root, 'scss/bootstrap-grid.scss')).css
   for (const styles of [css, gridOnly]) {
     for (const dir of ['ltr', 'rtl']) {
