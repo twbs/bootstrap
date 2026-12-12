@@ -1,3 +1,4 @@
+@use "sass:map";
 @use "functions" as *;
 @use "mixins/border-radius" as *;
 @use "mixins/tokens" as *;
@@ -43,6 +44,23 @@ $badge-variants: defaults(
 );
 // scss-docs-end badge-variants
 
+// scss-docs-start badge-variant-fallbacks
+$badge-variant-fallbacks: () !default;
+$badge-variant-fallbacks: defaults(
+  (
+    "subtle": (
+      "color": var(--fg-body),
+      "bg": var(--bg-1)
+    ),
+    "outline": (
+      "color": var(--fg-body),
+      "border-color": var(--border-color)
+    )
+  ),
+  $badge-variant-fallbacks
+);
+// scss-docs-end badge-variant-fallbacks
+
 // stylelint-enable custom-property-no-missing-var-function, scss/dollar-variable-default
 
 @layer components {
@@ -87,10 +105,11 @@ $badge-variants: defaults(
   @each $variant, $properties in $badge-variants {
     .badge-#{$variant} {
       @each $property, $value in $properties {
+        $fallback: map.get($badge-variant-fallbacks, $variant, $property);
         @if $value == "transparent" {
           --badge-#{$property}: transparent;
         } @else {
-          --badge-#{$property}: var(--theme-#{$value});
+          --badge-#{$property}: #{theme-var($value, $fallback)};
         }
       }
 

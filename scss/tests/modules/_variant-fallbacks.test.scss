@@ -1,0 +1,69 @@
+@use "sass:map";
+@use "../../functions" as *;
+@use "../../badge" as badge;
+@use "../../buttons/button" as button;
+
+$true-terminal-output: false;
+
+@include describe("theme-var") {
+  @include it("omits fallback when none is given") {
+    @include assert-equal(
+      theme-var("fg"),
+      var(--theme-fg)
+    );
+  }
+
+  @include it("includes fallback when provided") {
+    @include assert-equal(
+      theme-var("fg", var(--fg-body)),
+      var(--theme-fg, var(--fg-body))
+    );
+  }
+}
+
+@include describe("variant fallback maps") {
+  @include it("defines neutral fallbacks for subtle and outline badges") {
+    @include assert-equal(
+      map.get(badge.$badge-variant-fallbacks, "subtle"),
+      ("color": var(--fg-body), "bg": var(--bg-1))
+    );
+    @include assert-equal(
+      map.get(badge.$badge-variant-fallbacks, "outline"),
+      ("color": var(--fg-body), "border-color": var(--border-color))
+    );
+  }
+
+  @include it("keeps existing $badge-variants and $button-variants shapes") {
+    @include assert-equal(
+      map.get(badge.$badge-variants, "subtle"),
+      ("color": "fg", "bg": "bg-subtle", "border-color": "transparent")
+    );
+    @include assert-equal(
+      map.get(badge.$badge-variants, "outline"),
+      ("color": "fg", "bg": "transparent", "border-color": "border")
+    );
+    @include assert-equal(
+      map.get(button.$button-variants, "solid", "base"),
+      ("bg": "bg", "color": "contrast", "border-color": "bg")
+    );
+  }
+
+  @include it("defines neutral fallbacks for solid and outline buttons while leaving subtle and text without fallbacks") {
+    @include assert-equal(
+      map.get(button.$button-variant-fallbacks, "solid"),
+      ("color": var(--fg-body), "border-color": transparent)
+    );
+    @include assert-equal(
+      map.get(button.$button-variant-fallbacks, "outline"),
+      ("color": var(--fg-body), "border-color": var(--border-color))
+    );
+    @include assert-equal(
+      map.get(button.$button-variant-fallbacks, "subtle"),
+      null
+    );
+    @include assert-equal(
+      map.get(button.$button-variant-fallbacks, "text"),
+      null
+    );
+  }
+}

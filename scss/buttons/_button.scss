@@ -160,7 +160,41 @@ $button-variants: defaults(
   $button-variants
 );
 // scss-docs-end btn-variants
+
+// scss-docs-start btn-variant-fallbacks
+$button-variant-fallbacks: () !default;
+$button-variant-fallbacks: defaults(
+  (
+    "solid": (
+      "color": var(--fg-body),
+      "border-color": transparent
+    ),
+    "outline": (
+      "color": var(--fg-body),
+      "border-color": var(--border-color)
+    )
+  ),
+  $button-variant-fallbacks
+);
+// scss-docs-end btn-variant-fallbacks
 // stylelint-enable custom-property-no-missing-var-function, scss/dollar-variable-default
+
+@mixin _button-variant-properties($variant, $state, $prefix, $lightness: null, $chroma: null) {
+  @each $property, $value in map.get($button-variants, $variant, $state) {
+    $fallback: map.get($button-variant-fallbacks, $variant, $property);
+    @if $value == "transparent" {
+      #{$prefix}#{$property}: transparent;
+    } @else if meta.type-of($value) == "list" {
+      $first-value: list.nth($value, 1);
+      $second-value: list.nth($value, 2);
+      #{$prefix}#{$property}: color-mix(in oklch, #{theme-var($first-value, $fallback)} 50%, #{theme-var($second-value, $fallback)});
+    } @else if $lightness == null or $value == "bg-subtle" {
+      #{$prefix}#{$property}: #{theme-var($value, $fallback)};
+    } @else {
+      #{$prefix}#{$property}: oklch(from #{theme-var($value, $fallback)} calc(l * #{$lightness}) calc(c * #{$chroma}) h);
+    }
+  }
+}
 
 //
 // Base styles
@@ -242,45 +276,12 @@ $btn-variant-selectors: (string.unquote(".btn"), string.unquote(".btn-link"), st
   // scss-docs-start btn-variant-mixin
   @each $variant, $config in $button-variants {
     .btn-#{$variant} {
-      @each $property, $value in map.get($button-variants, $variant, "base") {
-        @if $value == "transparent" {
-          --btn-#{$property}: transparent;
-        } @else {
-          --btn-#{$property}: var(--theme-#{$value});
-        }
-      }
-
-      @each $property, $value in map.get($button-variants, $variant, "active") {
-        @if $value == "transparent" {
-          --btn-active-#{$property}: transparent;
-        } @else if $value == "bg-subtle" {
-          --btn-active-#{$property}: var(--theme-#{$value});
-        } @else {
-          --btn-active-#{$property}: oklch(from var(--theme-#{$value}) calc(l * .9) calc(c * 1.15) h);
-        }
-      }
-      @each $property, $value in map.get($button-variants, $variant, "base") {
-        @if $value == "transparent" {
-          --btn-disabled-#{$property}: transparent;
-        } @else {
-          --btn-disabled-#{$property}: var(--theme-#{$value});
-        }
-      }
+      @include _button-variant-properties($variant, "base", "--btn-");
+      @include _button-variant-properties($variant, "active", "--btn-active-", ".9", "1.15");
+      @include _button-variant-properties($variant, "base", "--btn-disabled-");
 
       &:hover {
-        @each $property, $value in map.get($button-variants, $variant, "hover") {
-          @if $value == "transparent" {
-            --btn-hover-#{$property}: transparent;
-          } @else if meta.type-of($value) == "list" {
-            $first-value: list.nth($value, 1);
-            $second-value: list.nth($value, 2);
-            --btn-hover-#{$property}: color-mix(in oklch, var(--theme-#{$first-value}) 50%, var(--theme-#{$second-value}));
-          } @else if $value == "bg-subtle" {
-            --btn-hover-#{$property}: var(--theme-#{$value});
-          } @else {
-            --btn-hover-#{$property}: oklch(from var(--theme-#{$value}) calc(l * .95) calc(c * 1.1) h);
-          }
-        }
+        @include _button-variant-properties($variant, "hover", "--btn-hover-", ".95", "1.1");
       }
 
       &:focus-visible {
@@ -290,28 +291,14 @@ $btn-variant-selectors: (string.unquote(".btn"), string.unquote(".btn-link"), st
       &:active,
       &.active,
       &.btn-check:has(input:checked) {
-        @each $property, $value in map.get($button-variants, $variant, "active") {
-          @if $value == "transparent" {
-            --btn-active-#{$property}: transparent;
-          } @else if $value == "bg-subtle" {
-            --btn-active-#{$property}: var(--theme-#{$value});
-          } @else {
-            --btn-active-#{$property}: oklch(from var(--theme-#{$value}) calc(l * .9) calc(c * 1.15) h);
-          }
-        }
+        @include _button-variant-properties($variant, "active", "--btn-active-", ".9", "1.15");
       }
 
       // Disabled state for toggle buttons
       &:disabled,
       &.disabled,
       &.btn-check:has(input:disabled) {
-        @each $property, $value in map.get($button-variants, $variant, "base") {
-          @if $value == "transparent" {
-            --btn-disabled-#{$property}: transparent;
-          } @else {
-            --btn-disabled-#{$property}: var(--theme-#{$value});
-          }
-        }
+        @include _button-variant-properties($variant, "base", "--btn-disabled-");
       }
     }
   }
