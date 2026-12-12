@@ -167,10 +167,10 @@ describe('Dialog and Drawer regressions', () => {
   it('should transition a responsive drawer to inline after a resize during entry', async () => {
     fixture.innerHTML = '<dialog class="lg:drawer drawer-start" aria-label="Navigation"><button>Close</button></dialog>'
     const element = fixture.querySelector('dialog')
-    element.style.setProperty('--drawer-inline', '0')
+    element.style.setProperty('--bs-drawer-inline', '0')
     const drawer = new Drawer(element)
     const opening = drawer.show()
-    element.style.setProperty('--drawer-inline', '1')
+    element.style.setProperty('--bs-drawer-inline', '1')
     const hidden = new Promise(resolve => {
       element.addEventListener('hidden.bs.drawer', resolve, { once: true })
     })
@@ -185,10 +185,32 @@ describe('Dialog and Drawer regressions', () => {
     expect(element.getAttribute('role')).toEqual('presentation')
     expect(element.hasAttribute('aria-label')).toBeFalse()
 
-    element.style.setProperty('--drawer-inline', '0')
+    element.style.setProperty('--bs-drawer-inline', '0')
     window.dispatchEvent(new Event('resize'))
     expect(element.getAttribute('aria-label')).toEqual('Navigation')
     expect(element.hasAttribute('role')).toBeFalse()
+  })
+
+  it('should not open a responsive drawer when --bs-drawer-inline is 1', async () => {
+    fixture.innerHTML = [
+      '<button type="button" data-bs-toggle="drawer" data-bs-target="#inline-drawer">Toggle</button>',
+      '<dialog class="lg:drawer drawer-start" id="inline-drawer" aria-label="Navigation"></dialog>'
+    ].join('')
+    const element = fixture.querySelector('dialog')
+    const toggle = fixture.querySelector('button')
+    element.style.setProperty('--bs-drawer-inline', '1')
+
+    window.dispatchEvent(new Event('resize'))
+    expect(element.getAttribute('role')).toEqual('presentation')
+    expect(element.hasAttribute('aria-label')).toBeFalse()
+
+    const drawer = new Drawer(element)
+    await drawer.show()
+    expect(element.open).toBeFalse()
+
+    toggle.click()
+    expect(element.open).toBeFalse()
+    expect(element.matches(':modal')).toBeFalse()
   })
 
   it('should keep a modal drawer without a visible backdrop', async () => {
