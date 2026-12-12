@@ -204,6 +204,12 @@ $card-tokens: defaults(
   .card-row {
     flex-direction: row;
 
+    // Let the body shrink below its content's width so that long words wrap
+    // instead of overflowing the card, as they do in a vertical card.
+    > .card-body {
+      min-width: 0;
+    }
+
     > :is(.card-img-start, .card-img-end, .card-body, .list-group) {
       + :is(.card-body, .card-img-end, .list-group) {
         border-block-start: 0;
