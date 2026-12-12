@@ -413,14 +413,17 @@ It accepts either a map or a list as the first argument. Lists are automatically
 
 In order to meet the [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/TR/WCAG/) contrast requirements, authors **must** provide a minimum [text color contrast of 4.5:1](https://www.w3.org/TR/WCAG/#contrast-minimum) and a minimum [non-text color contrast of 3:1](https://www.w3.org/TR/WCAG/#non-text-contrast), with very few exceptions.
 
-To help with this, we included the `color-contrast` function in Bootstrap. It uses the [WCAG contrast ratio algorithm](https://www.w3.org/TR/WCAG/#dfn-contrast-ratio) for calculating contrast thresholds based on [relative luminance](https://www.w3.org/TR/WCAG/#dfn-relative-luminance) in an `sRGB` color space to automatically return a light (`#fff`), dark (`#212529`) or black (`#000`) contrast color based on the specified base color. This function is especially useful for mixins or loops where you’re generating multiple classes.
+To help with this, we included the `color-contrast` function in Bootstrap. It uses the [WCAG contrast ratio algorithm](https://www.w3.org/TR/WCAG/#dfn-contrast-ratio) for calculating contrast thresholds based on [relative luminance](https://www.w3.org/TR/WCAG/#dfn-relative-luminance) in an `sRGB` color space to automatically return a light (`$color-contrast-light`, `#fff`) or dark (`$color-contrast-dark`, `#000`) contrast color based on the specified base color. This function is especially useful for mixins or loops where you’re generating multiple classes.
 
-For example, to generate color swatches from our `$theme-colors` map:
+The base color must be a Sass color, like the values of `$colors`. It can’t be a CSS variable, like the values of `$theme-colors`, because Sass can’t know its value at compile time.
+
+For example, to generate color swatches from our `$colors` map:
 
 ```scss
-@each $color, $value in $theme-colors {
+@each $color, $value in $colors {
   .swatch-#{$color} {
-    color: color-contrast(map.get($value, "base"));
+    color: color-contrast($value);
+    background-color: $value;
   }
 }
 ```
