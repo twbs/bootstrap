@@ -16,6 +16,7 @@ module.exports = {
     '**/modules/_root-tokens.test.scss',
     '**/modules/_theme-colors.test.scss',
     '**/modules/_theme-reset.test.scss',
+    '**/modules/_nav-overflow.test.scss',
     '**/forms/_validation.test.scss',
     '**/mixins/_color-mode-*.test.scss'
   ],
