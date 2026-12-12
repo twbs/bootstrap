@@ -44,6 +44,23 @@ describe('Hash targets', () => {
     expect(open).toHaveBeenCalledWith(fixture.firstElementChild, jasmine.any(Function))
   })
 
+  it('should report an error from the handler when initialized after load', () => {
+    fixture.innerHTML = '<div id="late-target" data-bs-hash></div>'
+    setHash('late-target')
+    const error = new TypeError('failed to open')
+    const reportSpy = spyOn(window, 'reportError')
+    spyOnProperty(document, 'readyState', 'get').and.returnValue('complete')
+
+    expect(() => enableHashTarget(namespace, {
+      matches: () => true,
+      open() {
+        throw error
+      }
+    })).not.toThrow()
+    expect(reportSpy).toHaveBeenCalledTimes(1)
+    expect(reportSpy).toHaveBeenCalledWith(error)
+  })
+
   it('should ignore a completed animation after navigation to another hash', () => {
     fixture.innerHTML = '<div id="first" data-bs-hash></div><div id="second" data-bs-hash></div>'
     const first = fixture.firstElementChild
