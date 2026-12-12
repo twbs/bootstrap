@@ -183,6 +183,58 @@ describe('Menu layout and focus', () => {
     }
   })
 
+  for (const stacked of [false, true]) {
+    it(`should size a ${stacked ? 'stacked' : 'side'} submenu to fit its content`, async () => {
+      await page.viewport(stacked ? 390 : 960, 650)
+      fixture.innerHTML = `
+        <button type="button" data-bs-toggle="menu">Options</button>
+        <div class="menu">
+          <div class="submenu">
+            <button class="menu-item" type="button">Users</button>
+            <div class="menu">
+              <a class="menu-item" href="#">
+                <span class="menu-item-content">
+                  Users
+                  <span class="menu-item-description">Add, edit, and deactivate the users, groups, and roles of an organization and its teams</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>`
+
+      const menu = new Menu(fixture.firstElementChild)
+      const rootMenu = fixture.querySelector('.menu')
+      const trigger = fixture.querySelector('.submenu > .menu-item')
+      const panel = trigger.nextElementSibling
+      const description = panel.querySelector('.menu-item-description')
+      const lineCount = () => {
+        const range = document.createRange()
+        range.selectNodeContents(description)
+        return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size
+      }
+
+      try {
+        await menu.show()
+        trigger.click()
+        await expect.poll(() => panel.style.opacity).toEqual('')
+
+        if (stacked) {
+          const bounds = rootMenu.getBoundingClientRect()
+          const { left, right } = panel.getBoundingClientRect()
+          expect(left).toBeGreaterThanOrEqual(bounds.left)
+          expect(right).toBeLessThanOrEqual(bounds.right)
+          expect(right).toBeLessThanOrEqual(390)
+        } else {
+          expect(lineCount()).toEqual(1)
+          expect(panel.getBoundingClientRect().width).toBeGreaterThan(rootMenu.getBoundingClientRect().width)
+        }
+      } finally {
+        await menu.hide()
+        menu.dispose()
+      }
+    })
+  }
+
   it('should stack a submenu inside a scrollable desktop menu', async () => {
     await page.viewport(960, 650)
     fixture.innerHTML = `

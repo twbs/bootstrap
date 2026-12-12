@@ -75,6 +75,7 @@ $menu-tokens: defaults(
 
     .submenu > .menu {
       position: static !important; // stylelint-disable-line declaration-no-important -- Override the inline position.
+      width: auto;
       min-width: 0;
       padding: 0;
       margin: 0;
@@ -339,6 +340,9 @@ $menu-tokens: defaults(
 
     > .menu {
       top: 0;
+      // `.submenu` is the containing block. Without a set width, the submenu
+      // shrinks to the width of its parent item and the labels wrap.
+      width: max-content;
       margin-top: calc(-1 * var(--menu-padding-y));
     }
 
