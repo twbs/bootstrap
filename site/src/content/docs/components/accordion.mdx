@@ -153,6 +153,33 @@ Add `.accordion-flush` to remove some borders and rounded corners to render acco
     <!-- Accordion items here -->
   </div>`} />
 
+
+  ## Instant
+
+Add `accordion-instant` to disable transitions when opening or closing accordion items.
+
+<Example code={`<div class="accordion accordion-instant" id="accordionInstantExample">
+  <details class="accordion-item" open>
+    <summary class="accordion-header">
+      Accordion Item #1
+      <svg class="accordion-icon" aria-hidden="true"><use href="#chevron-down"/></svg>
+    </summary>
+    <div class="accordion-body">
+      <strong>This is the first item's accordion body.</strong> It opens and closes without transition animations.
+    </div>
+  </details>
+  <details class="accordion-item">
+    <summary class="accordion-header">
+      Accordion Item #2
+      <svg class="accordion-icon" aria-hidden="true"><use href="#chevron-down"/></svg>
+    </summary>
+    <div class="accordion-body">
+      <strong>This is the second item's accordion body.</strong> It opens and closes without transition animations.
+    </div>
+  </details>
+</div>`} />
+
+
 ## Gap
 
 Add `.accordion-gap` to put space between accordion items. Each item is a separate rounded card.
