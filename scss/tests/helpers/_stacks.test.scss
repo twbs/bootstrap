@@ -1,0 +1,60 @@
+@use "sass:meta";
+@use "../../config" with (
+  $breakpoints: (
+    xs: 0,
+    md: 768px
+  )
+);
+
+$true-terminal-output: false;
+
+@include describe("stacks") {
+  @include it("centers .hstack items and stretches .vstack items at every breakpoint") {
+    @include assert() {
+      @include output() {
+        @include meta.load-css("../../helpers/stacks");
+      }
+
+      @include expect() {
+        @layer helpers {
+          .stack-container {
+            container-type: inline-size;
+          }
+
+          [class*="hstack"],
+          [class*="vstack"] {
+            display: flex;
+            flex: var(--stack-flex, 1 1 auto);
+            flex-direction: var(--stack-direction, row);
+            align-items: var(--stack-align-items, center);
+            align-self: var(--stack-align-self, stretch);
+          }
+
+          .vstack {
+            --stack-direction: column;
+            --stack-align-items: stretch;
+          }
+
+          .hstack {
+            --stack-direction: row;
+            --stack-align-items: center;
+          }
+
+          @container (width >= 768px) {
+            .md\:vstack {
+              --stack-direction: column;
+              --stack-align-items: stretch;
+            }
+          }
+
+          @container (width >= 768px) {
+            .md\:hstack {
+              --stack-direction: row;
+              --stack-align-items: center;
+            }
+          }
+        }
+      }
+    }
+  }
+}
