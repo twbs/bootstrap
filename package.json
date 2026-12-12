@@ -205,7 +205,8 @@
     "js/{src,dist}/**/*.{js,map,ts}",
     "scss/**/*.scss",
     "!scss/tests/**",
-    ".browserslistrc"
+    ".browserslistrc",
+    "skills/"
   ],
   "overrides": {
     "re2js": "^2.8.7"
