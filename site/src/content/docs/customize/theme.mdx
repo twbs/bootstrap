@@ -33,8 +33,8 @@ Theme colors include the following semantic colors:
 | `danger` | <Swatch size="inline" bg="red-500" /> `var(--bs-red-500)` | Destructive actions and error states |
 | `warning` | <Swatch size="inline" bg="yellow-500" /> `var(--bs-yellow-500)` | Cautionary messages and states |
 | `info` | <Swatch size="inline" bg="cyan-500" /> `var(--bs-cyan-500)` | Informational messages and neutral states |
-| `inverse` | <Swatch size="inline" bg="gray-900" /> `var(--bs-gray-900)` | High contrast by inverting foreground and background |
-| `secondary` | <Swatch size="inline" bg="gray-300" /> `var(--bs-gray-300)` | Less prominent actions and states |
+| `inverse` | <Swatch size="inline" bg="inverse-base" showVar={false} /> `light-dark(var(--bs-gray-900), var(--bs-gray-025))` | High contrast by inverting foreground and background |
+| `secondary` | <Swatch size="inline" bg="secondary-base" showVar={false} /> `light-dark(var(--bs-gray-200), var(--bs-gray-600))` | Less prominent actions and states |
 </BsTable>
 
 And within each semantic theme color, you’ll find the following keys, most of which are color-mode adaptive:
