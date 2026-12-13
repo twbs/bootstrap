@@ -317,11 +317,22 @@ describe('Combobox editor', () => {
     expect(values(x.form)).toEqual(['new tag'])
   })
 
+  it('should clear an unfinished search term on blur', () => {
+    const x = make({}, { selected: [0] })
+    type(x.input, 'Label 1')
+    expect(x.items[0].style.display).toEqual('none')
+    x.input.dispatchEvent(new FocusEvent('blur', { relatedTarget: x.form }))
+    expect(x.input.value).toEqual('')
+    expect(x.items[0].style.display).toEqual('')
+    expect(values(x.form)).toEqual(['design'])
+  })
+
   it('should ignore blur toward a chip removal control', () => {
     const x = make({ allowCustom: true, createOnBlur: true }, { selected: [0] })
     type(x.input, 'unfinished')
     x.input.dispatchEvent(new FocusEvent('blur', { relatedTarget: x.root.querySelector('.chip-dismiss') }))
     expect(values(x.form)).toEqual(['design'])
+    expect(x.input.value).toEqual('unfinished')
   })
 
   it('should block edits and removal when its wrapping field is disabled', () => {
