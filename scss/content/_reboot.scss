@@ -549,8 +549,11 @@ $reboot-mark-tokens: defaults(
 
   // 1. By using `float: inline-start`, the legend will behave like a block element.
   //    This way the border of a fieldset wraps around the legend if present.
-  // 2. Fix wrapping bug.
+  // 2. Fix wrapping bug: clear the float on all siblings after the legend.
+  //    A hidden next sibling (e.g. `.d-none` or `<input type="hidden">`) cannot clear it.
+  //    The `fieldset >` part lets browsers skip this rule outside fieldsets.
   //    See https://github.com/twbs/bootstrap/issues/29712
+  //    and https://github.com/twbs/bootstrap/issues/43661
 
   legend {
     float: inline-start; // 1
@@ -560,10 +563,10 @@ $reboot-mark-tokens: defaults(
     font-size: var(--legend-font-size);
     font-weight: var(--legend-font-weight);
     line-height: inherit;
+  }
 
-    + * {
-      clear: inline-start; // 2
-    }
+  fieldset > legend ~ * {
+    clear: inline-start; // 2
   }
 
   // Fix height of inputs with a type of datetime-local, date, month, week, or time
