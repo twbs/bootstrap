@@ -388,6 +388,18 @@ describe('Range', () => {
       `
     }
 
+    it('should use the input datalist in the same shadow root', () => {
+      fixtureEl.innerHTML = '<div></div><datalist id="ticksList"><option value="50" label="Outside"></option></datalist>'
+      const root = fixtureEl.querySelector('div').attachShadow({ mode: 'open' })
+      root.innerHTML = getTicksHtml()
+
+      const range = new Range(root.querySelector('.form-range'))
+
+      expect(root.querySelectorAll('.form-range-tick').length).toEqual(3)
+      expect(root.querySelector('.form-range-tick-label').textContent).toEqual('Low')
+      range.dispose()
+    })
+
     it('should render a tick for each datalist option', () => {
       fixtureEl.innerHTML = getTicksHtml()
 
