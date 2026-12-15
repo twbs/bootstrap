@@ -100,7 +100,7 @@ $avatar-sizes: defaults(
 
   .avatar-status {
     position: absolute;
-    right: calc(var(--avatar-status-border-width) * -1);
+    inset-inline-end: calc(var(--avatar-status-border-width) * -1);
     bottom: calc(var(--avatar-status-border-width) * -1);
     width: var(--avatar-status-size);
     height: var(--avatar-status-size);
@@ -138,13 +138,13 @@ $avatar-sizes: defaults(
 
     .avatar {
       // Stack spacing is calculated as a percentage of avatar size
-      margin-left: calc(var(--avatar-size) * var(--avatar-stack-spacing));
+      margin-inline-start: calc(var(--avatar-size) * var(--avatar-stack-spacing));
       border: var(--avatar-border-width) solid var(--avatar-border-color);
       mask-image: none;
       @include transition(var(--avatar-stack-transition));
 
       &:last-child {
-        margin-left: 0;
+        margin-inline-start: 0;
       }
 
       &:hover {
