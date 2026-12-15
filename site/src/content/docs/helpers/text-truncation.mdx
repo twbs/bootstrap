@@ -1,8 +1,10 @@
 ---
 title: Text truncation
 description: Truncate long strings of text with an ellipsis.
-toc: false
+toc: true
 ---
+
+## Single line
 
 For longer content, you can add a `.text-truncate` class to truncate the text with an ellipsis. **Requires `display: inline-block` or `display: block`.**
 
@@ -17,3 +19,12 @@ For longer content, you can add a `.text-truncate` class to truncate the text wi
   <span class="d-inline-block text-truncate" style="max-width: 150px;">
     This text is quite long, and will be truncated once displayed.
   </span>`} />
+
+
+## Multiple lines
+
+Use `.line-clamp-1` through `.line-clamp-5` to limit text to a set number of lines. Apply the class to a text wrapper inside your layout. The helper changes the wrapper's display and hides overflow.
+
+<Example code={`<p class="line-clamp-2 mb-0" style="max-width: 22rem;">
+    This summary has more text than two lines can hold at this width. The line clamp shows the beginning and adds an ellipsis where the remaining text is clipped.
+  </p>`} />
