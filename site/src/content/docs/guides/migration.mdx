@@ -180,6 +180,16 @@ Continue to use `.bg-2` and `.fg-2` for theme colors and `.border-2` for border 
 
 See the [programmatic API]([[docsref:/getting-started/javascript#component-instances]]) for instance lookup and disposal.
 
+## Alpha 3 changes
+
+Review these changes when you upgrade from v6.0.0-alpha.2 to alpha 3.
+
+### CSS customization
+
+Token names below use the unprefixed Sass source names. In Bootstrap’s compiled CSS, they use the `--bs-` prefix.
+
+- **Inverse and secondary base colors follow the color mode.** `--inverse-base` and `--secondary-base` now use `light-dark()`, like the other roles of these colors. In dark mode, `--inverse-base` is light and `--secondary-base` is dark. If you override `--inverse-bg` or `--secondary-bg` at run time, override `--inverse-base` or `--secondary-base` too. Otherwise `.shadow-inverse`, `.shadow-secondary`, and your own CSS that reads `--theme-base` keep the default color. See [Theme]([[docsref:/customize/theme]]).
+
 ## Changelog
 
 ### CSS
