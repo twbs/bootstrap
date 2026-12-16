@@ -26,8 +26,6 @@ $prose-tokens: defaults(
     display: flex;
     flex-direction: column;
     gap: var(--content-gap);
-    max-width: 1000px;
-    margin-inline: auto;
     font-size: var(--content-font-size);
     line-height: var(--content-line-height);
 
