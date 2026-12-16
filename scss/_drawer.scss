@@ -1,0 +1,330 @@
+@use "functions" as *;
+@use "config" as *;
+@use "layout/breakpoints" as *;
+@use "mixins/border-radius" as *;
+@use "mixins/box-shadow" as *;
+@use "mixins/dialog-shared" as *;
+@use "mixins/transition" as *;
+@use "mixins/tokens" as *;
+
+// stylelint-disable custom-property-no-missing-var-function
+$drawer-tokens: () !default;
+
+// scss-docs-start drawer-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$drawer-tokens: defaults(
+  (
+    --drawer-inset: var(--spacer),
+    --drawer-zindex: var(--z-drawer),
+    --drawer-width: 400px,
+    --drawer-height: 30vh,
+    --drawer-padding-x: var(--spacer),
+    --drawer-padding-y: var(--spacer),
+    --drawer-color: var(--fg-body),
+    --drawer-bg: var(--bg-body),
+    --drawer-border-width: var(--border-width),
+    --drawer-border-color: var(--border-color-translucent),
+    --drawer-border-radius: var(--radius-7),
+    --drawer-box-shadow: var(--box-shadow-xl),
+    --drawer-transition-property: "transform, visibility",
+    --drawer-transition-duration: .3s,
+    --drawer-transition-timing: var(--transition-timing-overlay),
+    --drawer-title-line-height: 1.5,
+  ),
+  $drawer-tokens
+);
+// scss-docs-end drawer-tokens
+// stylelint-enable custom-property-no-missing-var-function
+
+$drawer-backdrop-tokens: () !default;
+
+// scss-docs-start drawer-backdrop-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$drawer-backdrop-tokens: defaults(
+  (
+    --drawer-backdrop-bg: var(--bg-body),
+    --drawer-backdrop-opacity: 25%,
+    --drawer-backdrop-blur: 8px,
+  ),
+  $drawer-backdrop-tokens
+);
+// scss-docs-end drawer-backdrop-tokens
+
+@layer components {
+  %drawer-css-vars {
+    @include tokens(defaults($drawer-backdrop-tokens, $drawer-tokens));
+  }
+
+  // Apply CSS vars to all drawer responsive variants
+  @include loop-breakpoints-down() using ($breakpoint, $next, $prefix) {
+    .#{$prefix}drawer {
+      @extend %drawer-css-vars;
+    }
+  }
+
+  // Responsive drawer styles
+  @include loop-breakpoints-down() using ($breakpoint, $next, $prefix) {
+    .#{$prefix}drawer {
+      --drawer-inline: 0;
+
+      @include media-breakpoint-down($next) {
+        // Reset native <dialog> sizing, inset, and margins.
+        position: fixed;
+        inset: auto;
+        z-index: var(--drawer-zindex);
+        display: none;
+        flex-direction: column;
+        width: auto;
+        max-width: calc(100% - var(--drawer-inset) * 2);
+        height: auto;
+        max-height: calc(100% - var(--drawer-inset) * 2);
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        color: var(--drawer-color);
+        visibility: hidden;
+        background-color: var(--drawer-bg);
+        background-clip: padding-box;
+        border: var(--drawer-border-width) solid var(--drawer-border-color);
+        outline: 0;
+
+        @include border-radius(var(--drawer-border-radius));
+        @include box-shadow(var(--drawer-box-shadow));
+
+        // Placement positioning and sizing — always applied regardless of animation mode.
+        &:where(.drawer-start) {
+          inset-block: var(--drawer-inset);
+          inset-inline-start: var(--drawer-inset);
+          width: var(--drawer-width);
+        }
+
+        &:where(.drawer-end) {
+          inset-block: var(--drawer-inset);
+          inset-inline-end: var(--drawer-inset);
+          width: var(--drawer-width);
+        }
+
+        &:where(.drawer-top) {
+          inset: var(--drawer-inset) var(--drawer-inset) auto;
+          height: var(--drawer-height);
+        }
+
+        &:where(.drawer-bottom) {
+          inset: auto var(--drawer-inset) var(--drawer-inset);
+          height: var(--drawer-height);
+        }
+
+        &:where(.drawer-fullscreen) {
+          inset: var(--drawer-inset);
+          width: auto;
+          max-width: none;
+          height: auto;
+          max-height: none;
+        }
+
+        // Animated variant (default) — transitions + off-screen transforms.
+        // Adding .drawer-instant skips all animations.
+        &:not(.drawer-instant) {
+          --drawer-closed-transform: none;
+
+          // Keep visibility in the property list so the exit stays visible.
+          @include transition-props(
+            var(--drawer-transition-property),
+            var(--drawer-transition-duration),
+            var(--drawer-transition-timing)
+          );
+
+          transform: var(--drawer-closed-transform);
+
+          // Off-screen transforms per placement
+          &:where(.drawer-start) {
+            --drawer-closed-transform: translateX(calc(-100% - var(--drawer-inset)));
+
+            &:where(:dir(rtl)) {
+              --drawer-closed-transform: translateX(calc(100% + var(--drawer-inset)));
+            }
+          }
+
+          &:where(.drawer-end) {
+            --drawer-closed-transform: translateX(calc(100% + var(--drawer-inset)));
+
+            &:where(:dir(rtl)) {
+              --drawer-closed-transform: translateX(calc(-100% - var(--drawer-inset)));
+            }
+          }
+
+          &:where(.drawer-top) {
+            --drawer-closed-transform: translateY(calc(-100% - var(--drawer-inset)));
+          }
+
+          &:where(.drawer-bottom, .drawer-fullscreen) {
+            --drawer-closed-transform: translateY(calc(100% + var(--drawer-inset)));
+          }
+
+          // Start the slide without delaying native focus.
+          &[open]:not(.hiding) {
+            @starting-style {
+              visibility: visible;
+              transform: var(--drawer-closed-transform);
+            }
+          }
+        }
+
+        // Keep the drawer rendered until JavaScript finishes the exit.
+        &[open] {
+          display: flex;
+        }
+
+        &[open]:not(.hiding) {
+          visibility: visible;
+          transform: none;
+        }
+
+        &[open].drawer-static:not(.hiding, .drawer-instant) {
+          transform: scale(1.02);
+        }
+      }
+
+      // Above breakpoint - show content inline (for responsive drawer).
+      // Must fully reset all drawer styles so the element behaves as an
+      // inline flex container within its parent (e.g., a navbar).
+      @if not ($prefix == "") {
+        @include media-breakpoint-up($next) {
+          // stylelint-disable declaration-no-important
+          --drawer-inline: 1;
+          --drawer-height: auto;
+          --drawer-border-width: 0;
+          // Reset native <dialog> UA styles
+          position: static !important;
+          inset: auto;
+          z-index: auto;
+          display: flex !important;
+          flex-grow: 1;
+          width: auto !important;
+          max-width: none;
+          height: auto !important;
+          max-height: none;
+          padding: 0;
+          margin: 0;
+          visibility: visible !important;
+          background-color: transparent !important;
+          border: 0 !important;
+          transform: none !important;
+          @include transition(none !important);
+          // stylelint-enable declaration-no-important
+
+          &:not([open]) > .drawer-header {
+            display: none;
+          }
+
+          .drawer-body {
+            display: flex;
+            flex-grow: 0;
+            flex-direction: row;
+            width: 100%;
+            padding: 0;
+            overflow-y: visible;
+            // stylelint-disable-next-line declaration-no-important
+            background-color: transparent !important;
+          }
+          @include border-radius(0);
+          @include box-shadow(none);
+        }
+      }
+    }
+  }
+
+  @include loop-breakpoints-down() using ($breakpoint, $next, $prefix) {
+    .#{$prefix}drawer::backdrop {
+      background-color: color-mix(in oklch, var(--drawer-backdrop-bg) var(--drawer-backdrop-opacity), transparent);
+      backdrop-filter: blur(var(--drawer-backdrop-blur));
+      @include backdrop-transitions(var(--drawer-transition-duration), var(--drawer-transition-timing));
+    }
+
+    // Exit: fade the native backdrop out alongside the drawer. The drawer is
+    // kept in the top layer (and thus the ::backdrop is still rendered) for
+    // the duration of the exit transition.
+    .#{$prefix}drawer.hiding::backdrop {
+      background-color: transparent;
+      backdrop-filter: blur(0);
+    }
+  }
+
+  // Backdrop entry animation — ::backdrop can safely use @starting-style
+  // since it only exists when the dialog is in the top layer (no responsive issue).
+  @starting-style {
+    @include loop-breakpoints-down() using ($breakpoint, $next, $prefix) {
+      .#{$prefix}drawer::backdrop {
+        background-color: transparent;
+        backdrop-filter: blur(0);
+      }
+    }
+  }
+
+  .drawer-translucent {
+    background-color: color-mix(in oklch, var(--drawer-bg) 80%, transparent);
+    backdrop-filter: blur(5px) saturate(180%);
+  }
+
+  // Sheet variant: a bottom sheet, used with `.drawer-bottom` only. It spans the
+  // viewport width and sits flush against the bottom edge, then centers with a
+  // max width from `lg` up. Side panels use `.drawer-start` or `.drawer-end`.
+  .drawer-sheet {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    padding-block-end: env(safe-area-inset-bottom);
+    margin-inline: auto;
+    margin-bottom: calc(-1 * var(--drawer-border-width));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+
+    @include media-breakpoint-up(lg) {
+      max-width: var(--drawer-sheet-width, 760px);
+    }
+  }
+
+  // Header with close button
+  .drawer-header {
+    @include dialog-header(var(--drawer-padding-y) var(--drawer-padding-x));
+    touch-action: pan-y pinch-zoom;
+
+    .btn-close {
+      margin-block: calc(-.5 * var(--drawer-padding-y));
+      margin-inline-start: auto;
+    }
+  }
+
+  :where(.drawer-top, .drawer-bottom) > .drawer-header {
+    touch-action: pan-x pinch-zoom;
+  }
+
+  // Title
+  .drawer-title {
+    @include dialog-title(var(--drawer-title-line-height));
+  }
+
+  // Scrollable body
+  .drawer-body {
+    // Contain absolutely positioned children (e.g. menus) so they scroll with
+    // the body instead of being clipped by the drawer's overflow.
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--drawer-padding-y);
+    @include dialog-body(var(--drawer-padding-y) var(--drawer-padding-x));
+    min-height: 0; // allow the body to shrink for inner scrolling
+    overflow-y: auto;
+  }
+
+  // Optional footer
+  .drawer-footer {
+    @include dialog-footer(var(--drawer-padding-y) var(--drawer-padding-x), .5rem, var(--drawer-border-width), var(--drawer-border-color));
+  }
+
+  .drawer-fit-content {
+    inset-block-end: auto;
+  }
+}

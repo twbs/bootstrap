@@ -1,0 +1,455 @@
+---
+title: Datepicker
+description: A flexible calendar and date picker popover with support for input or button toggles, range selection, multiple months, and more.
+toc: true
+css_layer: components
+js: required
+deps:
+  - title: Floating UI
+    url: https://floating-ui.com/
+  - title: Vanilla Calendar Pro
+    url: https://vanilla-calendar.pro/
+---
+
+## Overview
+
+Use Datepicker for single dates, ranges, or multiple dates. It combines [Vanilla Calendar Pro](https://vanilla-calendar.pro/) with Bootstrap’s popup positioning, focus, and events.
+
+Start with a button to open the calendar without showing a mobile keyboard. Put the button label in a span with `data-bs-datepicker-display`. Datepicker updates that span and restores the label when you clear the selection.
+
+<Example code={`<button type="button" class="btn-solid theme-primary justify-content-start" id="datepicker1" aria-labelledby="datepicker1Label datepicker1Value" data-bs-locale="en-US" data-bs-date-format='{"month":"2-digit","day":"2-digit","year":"numeric"}' data-bs-toggle="datepicker">
+    <span class="visually-hidden" id="datepicker1Label">Appointment date</span>
+    <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+    <span id="datepicker1Value" data-bs-datepicker-display>Choose a date…</span>
+  </button>`} />
+
+## How it works
+
+- Add `data-bs-toggle="datepicker"` to a button or text input.
+- A single date or completed range closes the popup. Multiple-date selection keeps it open. Closing a popup with an unfinished range restores the previous selection.
+- Click outside or press <kbd>Escape</kbd> to close it.
+- Use an [input with a calendar button](#input-with-calendar-button) for typing. See [Form submission](#form-submission) for ISO values and reset behavior.
+
+## Examples
+
+### Date range
+
+Use `data-bs-selection-mode="multiple-ranged"` to choose a start and end date. Add `data-bs-selected-dates` to set an initial range. Set `data-bs-datepicker-end-placeholder` on the display span to show a hint while the end date is empty. Only completed ranges update the submitted value.
+
+<Example code={`<button type="button" class="btn-outline theme-secondary max-w-100 justify-content-start" style="inline-size: 17rem;" id="datepicker4" aria-labelledby="datepicker4Label datepicker4Value" data-bs-locale="en-US" data-bs-date-format='{"month":"2-digit","day":"2-digit","year":"numeric"}' data-bs-toggle="datepicker" data-bs-selection-mode="multiple-ranged" data-bs-selected-dates='["2026-06-10", "2026-06-18"]'>
+    <span class="visually-hidden" id="datepicker4Label">Date range</span>
+    <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+    <span id="datepicker4Value" data-bs-datepicker-display data-bs-datepicker-end-placeholder="MM/DD/YYYY">MM/DD/YYYY – MM/DD/YYYY</span>
+  </button>`} />
+
+### Multiple dates
+
+Use `data-bs-selection-mode="multiple"` to keep the calendar open while choosing separate dates.
+
+<Example code={`<button type="button" class="btn-outline theme-secondary max-w-100 justify-content-start" style="inline-size: 16rem;" id="datepicker3" aria-labelledby="datepicker3Label datepicker3Value" data-bs-locale="en-US" data-bs-date-format='{"month":"2-digit","day":"2-digit","year":"numeric"}' data-bs-toggle="datepicker" data-bs-selection-mode="multiple">
+    <span class="visually-hidden" id="datepicker3Label">Selected dates</span>
+    <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+    <span id="datepicker3Value" data-bs-datepicker-display>Choose dates</span>
+  </button>`} />
+
+### Multiple months
+
+Set `data-bs-display-months-count="2"` to show two months. The popup shows one month below 576px. Inline calendars can still wrap.
+
+<Example code={`<button type="button" class="btn-outline theme-secondary max-w-100 justify-content-start" style="inline-size: 17rem;" id="datepickerMultiMonth" aria-labelledby="datepickerMultiMonthLabel datepickerMultiMonthValue" data-bs-locale="en-US" data-bs-date-format='{"month":"2-digit","day":"2-digit","year":"numeric"}' data-bs-toggle="datepicker" data-bs-selection-mode="multiple-ranged" data-bs-display-months-count="2">
+    <span class="visually-hidden" id="datepickerMultiMonthLabel">Travel dates</span>
+    <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+    <span id="datepickerMultiMonthValue" data-bs-datepicker-display data-bs-datepicker-end-placeholder="MM/DD/YYYY">MM/DD/YYYY – MM/DD/YYYY</span>
+  </button>`} />
+
+### Date presets
+
+Use `setSelectedDates()` to apply common ranges. This example calculates dates in the local time zone.
+
+<Example addStackblitzJs code={`<div class="d-flex flex-column align-items-start gap-2" id="datepickerPresets">
+    <span class="form-label mb-0" id="datepickerPresetLabel">Report dates</span>
+    <button type="button" class="btn-outline theme-secondary max-w-100 justify-content-start" style="inline-size: 17rem;" id="datepickerPresetTrigger" data-bs-locale="en-US" data-bs-date-format='{"month":"2-digit","day":"2-digit","year":"numeric"}' data-bs-toggle="datepicker" data-bs-selection-mode="multiple-ranged" aria-labelledby="datepickerPresetLabel datepickerPresetDisplay">
+      <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+      <span id="datepickerPresetDisplay" data-bs-datepicker-display>MM/DD/YYYY – MM/DD/YYYY</span>
+    </button>
+    <div class="d-flex flex-wrap gap-2" role="group" aria-label="Report date presets">
+      <button type="button" class="btn-outline btn-sm theme-secondary" data-datepicker-preset="1">Today</button>
+      <button type="button" class="btn-outline btn-sm theme-secondary" data-datepicker-preset="7">Last 7 days</button>
+      <button type="button" class="btn-outline btn-sm theme-secondary" data-datepicker-preset="30">Last 30 days</button>
+    </div>
+  </div>`} />
+
+<JsDocs name="datepicker-presets" file="site/src/assets/partials/snippets.js" />
+
+### Input with calendar button
+
+Use [Form adorn]([[docsref:/forms/form-adorn]]) for an editable input with a calendar button inside its border. Set `data-bs-toggle-element` to the button’s selector. Add `data-bs-show-on-focus="false"` to keep typing separate from opening the calendar.
+
+<Example code={`<div class="form-field">
+    <label for="datepickerToggleInput" class="form-label">Departure date</label>
+    <div class="form-control form-adorn max-w-100" style="inline-size: 16rem;">
+      <input type="text" class="form-ghost" id="datepickerToggleInput" name="departure" data-bs-toggle="datepicker" data-bs-toggle-element="#datepickerToggleButton" data-bs-show-on-focus="false" data-bs-locale="en-GB" aria-describedby="datepickerToggleHelp" autocomplete="off" placeholder="DD/MM/YYYY">
+      <button type="button" class="btn-icon" id="datepickerToggleButton" aria-label="Choose departure date">
+        <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+      </button>
+    </div>
+    <div class="form-text" id="datepickerToggleHelp">Enter DD/MM/YYYY, or use the calendar button.</div>
+  </div>`} />
+
+Use a `<div>` for the wrapper when it contains a button. Keep the label outside. Selection and <kbd>Escape</kbd> return focus to the button.
+
+### Date of birth
+
+Use the calendar heading to choose a month or year. Set a minimum date and disable future dates.
+
+<Example code={`<div class="form-field">
+    <label for="datepickerBirthday" class="form-label">Date of birth</label>
+    <div class="form-control form-adorn max-w-100" style="inline-size: 16rem;">
+      <input type="text" class="form-ghost" id="datepickerBirthday" name="birthday" value="1990-06-15" data-bs-toggle="datepicker" data-bs-toggle-element="#datepickerBirthdayButton" data-bs-show-on-focus="false" data-bs-locale="en-GB" data-bs-date-min="1900-01-01" data-bs-vcp-options='{"disableDatesFuture": true}' aria-describedby="datepickerBirthdayHelp" autocomplete="bday" placeholder="DD/MM/YYYY">
+      <button type="button" class="btn-icon" id="datepickerBirthdayButton" aria-label="Choose date of birth">
+        <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+      </button>
+    </div>
+    <div class="form-text" id="datepickerBirthdayHelp">Enter DD/MM/YYYY. Use the calendar heading to move across years.</div>
+  </div>`} />
+
+### Input
+
+A text input can open the calendar on focus. Use [Form field]([[docsref:/forms/field]]) to group its label and help text. Use a native `<input type="date">` when the browser’s calendar meets your needs.
+
+<Example code={`<div class="form-field">
+    <label for="datepicker2" class="form-label">Appointment date</label>
+    <input type="text" class="form-control w-12" id="datepicker2" data-bs-locale="en-US" data-bs-date-format='{"month":"2-digit","day":"2-digit","year":"numeric"}' aria-describedby="datepicker2Help" data-bs-toggle="datepicker" autocomplete="off" placeholder="MM/DD/YYYY">
+    <div class="form-text" id="datepicker2Help">Enter a date or choose one from the calendar.</div>
+  </div>`} />
+
+## Sizing
+
+Use `.form-control-sm` or `.form-control-lg` to change the input size.
+
+<Example code={`<label for="datepickerSmall" class="form-label">Small</label>
+  <input type="text" class="form-control form-control-sm w-12" id="datepickerSmall" data-bs-toggle="datepicker" autocomplete="off" placeholder="Choose date…">
+
+  <label for="datepickerDefault" class="form-label mt-3">Default</label>
+  <input type="text" class="form-control w-12" id="datepickerDefault" data-bs-toggle="datepicker" autocomplete="off" placeholder="Choose date…">
+
+  <label for="datepickerLarge" class="form-label mt-3">Large</label>
+  <input type="text" class="form-control form-control-lg w-12" id="datepickerLarge" data-bs-toggle="datepicker" autocomplete="off" placeholder="Choose date…">`} />
+
+## Options
+
+### Min & Max dates
+
+Restrict the selectable range with `data-bs-date-min` and `data-bs-date-max`.
+
+<Example code={`<button type="button" class="btn-outline theme-secondary" id="datepickerMinMax" data-bs-toggle="datepicker" data-bs-date-min="2026-01-01" data-bs-date-max="2026-12-31">
+    <span data-bs-datepicker-display>Choose a date in 2026…</span>
+  </button>`} />
+
+### First day of week
+
+Set the first day of the week (0 = Sunday, 1 = Monday, etc.) with `data-bs-first-weekday`.
+
+<Example code={`<label for="datepicker6" class="form-label">Week starts on Sunday</label>
+  <input type="text" class="form-control w-12" id="datepicker6" data-bs-toggle="datepicker" autocomplete="off" data-bs-first-weekday="0" placeholder="Select a date…">`} />
+
+### Placement
+
+Use `data-bs-placement` for `left` (default), `center`, `right`, or `auto` alignment.
+
+<Example code={`<div class="d-flex flex-wrap gap-3">
+    <div>
+      <label for="datepickerLeft" class="form-label">Left aligned</label>
+      <input type="text" class="form-control" id="datepickerLeft" data-bs-toggle="datepicker" autocomplete="off" data-bs-placement="left" placeholder="Left">
+    </div>
+    <div>
+      <label for="datepickerCenter" class="form-label">Center aligned</label>
+      <input type="text" class="form-control" id="datepickerCenter" data-bs-toggle="datepicker" autocomplete="off" data-bs-placement="center" placeholder="Center">
+    </div>
+    <div>
+      <label for="datepickerRight" class="form-label">Right aligned</label>
+      <input type="text" class="form-control" id="datepickerRight" data-bs-toggle="datepicker" autocomplete="off" data-bs-placement="right" placeholder="Right">
+    </div>
+  </div>`} />
+
+### Inline mode
+
+Render the calendar inline (always visible, no popup) with `data-bs-inline="true"`. This is useful for embedding a calendar directly in the page.
+
+<Example code={`<div data-bs-toggle="datepicker" data-bs-inline="true"></div>`} />
+
+Inline datepickers with date range selection:
+
+<Example code={`<div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-selection-mode="multiple-ranged"></div>`} />
+
+Multiple months inline:
+
+<Example code={`<div data-bs-toggle="datepicker" data-bs-inline="true" data-bs-display-months-count="2"></div>`} />
+
+To bind to a form field, include a hidden input inside the container. Single dates use `YYYY-MM-DD`. Multiple dates and ranges use comma-separated ISO dates:
+
+<Example code={`<form>
+    <div data-bs-toggle="datepicker" data-bs-inline="true">
+      <input type="hidden" name="selected_date">
+    </div>
+    <button type="submit" class="btn-solid theme-primary mt-3">Submit</button>
+  </form>`} />
+
+### Custom date formatting
+
+Control how dates are displayed using the `dateFormat` option. Pass an [`Intl.DateTimeFormat` options object](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options) or a custom function.
+
+```js
+// Using Intl.DateTimeFormat options
+const datepicker = new bootstrap.Datepicker(element, {
+  dateFormat: { month: 'short', day: 'numeric', year: 'numeric' }
+  // Output: "Dec 23, 2026 – Dec 28, 2026"
+})
+
+// Using a custom function
+const customDatepicker = new bootstrap.Datepicker(element, {
+  dateFormat: (date, locale) => {
+    return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
+  }
+  // Output: "Dec 23 – Dec 28"
+})
+```
+
+Formatter results are inserted as text, including strings that contain HTML. Formatting changes the display, not the submitted ISO dates.
+
+## Dark mode
+
+The datepicker automatically adapts to Bootstrap’s color modes. When `data-bs-theme="dark"` is set on a parent element or the `<html>` tag, the calendar popup inherits that theme.
+
+### Inherited from parent
+
+When a parent element has a theme, both the input and calendar popup inherit it:
+
+<Example code={`<div data-bs-theme="dark" class="p-3 bg-body fg-body rounded">
+    <label for="datepickerDark" class="form-label">Dark mode datepicker</label>
+    <input type="text" class="form-control" id="datepickerDark" data-bs-toggle="datepicker" autocomplete="off" placeholder="Select a date">
+  </div>`} />
+
+### Datepicker-only theme
+
+Use `data-bs-datepicker-theme` to set the datepicker popup’s theme independently of the input. This is useful when you want a light input with a dark datepicker, or vice versa:
+
+<Example code={`<label for="datepickerTheme" class="form-label">Light input, dark datepicker</label>
+  <input type="text" class="form-control w-12" id="datepickerTheme" data-bs-toggle="datepicker" autocomplete="off" data-bs-datepicker-theme="dark" placeholder="Select a date">`} />
+
+## Shadow DOM
+
+When the trigger is inside a shadow root, the calendar stays in that root. Two things differ from normal use:
+
+- Initialize the datepicker with JavaScript. Delegated events re-target at the shadow boundary, so `data-bs-toggle="datepicker"` does not reach elements inside a shadow root.
+- Adopt Bootstrap’s stylesheet into the shadow root. Document styles do not cross the boundary, so the calendar renders unstyled without it.
+
+```js
+const sheet = new CSSStyleSheet()
+sheet.replaceSync(await (await fetch('/path/to/bootstrap.min.css')).text())
+
+const root = host.attachShadow({ mode: 'open' })
+root.adoptedStyleSheets = [sheet]
+root.innerHTML = '<input type="text" id="shadowDatepicker">'
+
+new bootstrap.Datepicker(root.getElementById('shadowDatepicker'))
+```
+
+## Accessibility
+
+Give each input an associated label. Give icon-only calendar buttons an accessible name. Button triggers focus the selected date or today. If neither is available, focus moves to an enabled calendar control.
+
+When an input opens the popup, <kbd>Tab</kbd> enters its controls. After the last control, <kbd>Tab</kbd> closes the popup and continues after the opening control. <kbd>Shift</kbd>+<kbd>Tab</kbd> from the first control returns to the opening control. <kbd>Escape</kbd> and date selection also return focus there. Hidden calendars do not receive keyboard focus.
+
+Use arrow keys to move by day or week. Use <kbd>Home</kbd> and <kbd>End</kbd> to go to the start or end of a week. <kbd>Page Up</kbd> and <kbd>Page Down</kbd> move by month. Hold <kbd>Shift</kbd> to move by year. The popup uses the field’s label, and the calendar announces when the next step is to choose an end date.
+
+The popup fades and scales like Menu. It skips motion when reduced motion is enabled.
+
+The popup uses the browser’s top layer, including inside dialogs. It stays within the viewport and scrolls its own content when needed. Opening it does not lock page scrolling or change the page width.
+
+## CSS
+
+### Variables
+
+<ScssDocs name="datepicker-tokens" file="scss/forms/_datepicker.scss" />
+
+## Usage
+
+### Form submission
+
+Give the input a `name` and an ISO initial value. Try typing an invalid date and submitting the form. The input displays a localized date and submits `YYYY-MM-DD`. Reset restores the initial selection.
+
+<Example code={`<form>
+    <div class="form-field w-12">
+      <label for="datepickerSubmit" class="form-label">Departure date</label>
+      <input type="text" class="form-control" id="datepickerSubmit" name="departure" value="2026-10-05" data-bs-toggle="datepicker" data-bs-locale="en-GB" autocomplete="off">
+    </div>
+    <div class="d-flex gap-2 mt-3">
+      <button type="submit" class="btn-solid theme-primary">Submit</button>
+      <button type="reset" class="btn-outline theme-secondary">Reset</button>
+    </div>
+  </form>`} />
+
+Multiple dates and ranges submit comma-separated ISO dates. An empty selection submits an empty string. Disabled fields are omitted. Always validate submitted dates on your server.
+
+Button triggers do not submit dates. Use a named input, or copy `getSelectedDates()` into your form.
+
+<details>
+  <summary>Input parsing and form behavior</summary>
+
+  Manual input accepts ISO dates and numeric dates that match the picker’s locale format, with ASCII digits and a four-digit year. Month names, custom formatter output, and multiple-date text are not parsed. Invalid input and unavailable dates clear the selection. The typed text stays visible and blocks form submission until you correct it. Datepicker shows an error when the field loses focus or fails form validation. Use a read-only field or button for ranges and multiple dates.
+
+  Prefilled inputs initialize on page load. Empty inputs initialize on focus, or on page load when they have a separate calendar button. Initialize an empty field explicitly if you need its form binding before focus.
+
+  Use `getSelectedDates()` to read ISO values. Form submission and `new FormData(form)` also use ISO values. Do not query the generated hidden input. If you move the input between forms, dispose and initialize the picker again.
+
+  `dispose()` preserves the input and its listeners, restores its name, and removes the picker’s form binding. The input then submits its visible value. A canceled reset leaves the selection unchanged and does not cancel an earlier completed reset.
+</details>
+
+### Via data attributes
+
+Add `data-bs-toggle="datepicker"` to a button or text input.
+
+<BsTable>
+| Attribute | Description |
+| --- | --- |
+| `data-bs-toggle="datepicker"` | Initializes the datepicker on the input (or button) element. |
+| `data-bs-toggle-element` | Selector for a separate calendar button. Initializes the field on page load. |
+| `data-bs-show-on-focus` | Set to `false` to open from the button instead of input focus. |
+| `data-bs-inline` | When `true`, renders the calendar inline instead of a popup. |
+| `data-bs-selected-dates` | JSON array of ISO dates. Initializes the field on page load. |
+| `data-bs-selection-mode` | `single`, `multiple`, or `multiple-ranged`. |
+| `data-bs-display-months-count` | Number of displayed months. |
+| `data-bs-first-weekday` | First weekday, from `0` (Sunday) to `6` (Saturday). |
+| `data-bs-date-min` | Minimum date in `YYYY-MM-DD` format. |
+| `data-bs-date-max` | Maximum date in `YYYY-MM-DD` format. |
+| `data-bs-invalid-date-message` | Error message for invalid or unavailable typed dates. |
+| `data-bs-range-end-message` | Screen reader announcement after choosing a range start. |
+| `data-bs-locale` | Locale used for displayed dates. |
+| `data-bs-date-format` | JSON object of `Intl.DateTimeFormat` options. Functions require JavaScript. |
+| `data-bs-display-element` | Display target selector, or `false` to disable it. |
+| `data-bs-position-element` | Position target selector. |
+| `data-bs-placement` | `left`, `center`, `right`, or `auto`. |
+| `data-bs-datepicker-theme` | `light`, `dark`, or `auto`. Omit it to inherit. |
+| `data-bs-vcp-options` | JSON object of supported Vanilla Calendar Pro settings. |
+</BsTable>
+
+```html
+<input type="text" class="form-control" data-bs-toggle="datepicker">
+```
+
+### Via JavaScript
+
+Initialize datepickers programmatically:
+
+```js
+const datepickerEl = document.getElementById('myDatepicker')
+const datepicker = new bootstrap.Datepicker(datepickerEl, {
+  selectionMode: 'single',
+  firstWeekday: 1
+})
+```
+
+### Dependencies
+
+<JsDependencies component="datepicker" />
+
+### Options
+
+<BsTable>
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dateMin` | string, number, Date | `null` | Minimum selectable date. Format: `YYYY-MM-DD` |
+| `dateMax` | string, number, Date | `null` | Maximum selectable date. Format: `YYYY-MM-DD` |
+| `invalidDateMessage` | string | `'Enter a valid date available in the calendar.'` | Error message for invalid or unavailable typed dates. |
+| `rangeEndMessage` | string | `'Choose an end date.'` | Screen reader announcement after choosing a range start. |
+| `dateFormat` | object, function | `null` | Date formatting. Pass `Intl.DateTimeFormat` options or a `function(date, locale)`. |
+| `displayElement` | string, element, boolean | `null` | Element to show formatted date. For buttons, defaults to the button itself. Set to `false` to disable. |
+| `displayMonthsCount` | number | `1` | Number of months to display. Popups show one month below 576px. |
+| `firstWeekday` | number | `1` | First day of week (0 = Sunday, 1 = Monday, etc.) |
+| `toggleElement` | string, element | `null` | Separate calendar button for an input Datepicker. |
+| `showOnFocus` | boolean | `true` | Open when the input receives focus or a click. Explicit `show()` calls still work. |
+| `inline` | boolean | `false` | Render calendar inline (always visible, no popup). |
+| `locale` | string | `'default'` | Locale for date formatting (e.g., `'en-US'`, `'de-DE'`) |
+| `positionElement` | string, element | `null` | Element to position calendar relative to. Auto-detects `.form-adorn` wrapper if present. |
+| `selectedDates` | array | `[]` | Pre-selected dates in `YYYY-MM-DD` format |
+| `selectionMode` | string | `'single'` | Selection mode: `'single'`, `'multiple'`, or `'multiple-ranged'` |
+| `placement` | string | `'left'` | Calendar position relative to input: `'left'`, `'center'`, `'right'`, `'auto'` |
+| `datepickerTheme` | string | `null` | Force datepicker popup theme: `'light'`, `'dark'`, `'auto'`, or `null` to inherit from ancestor `[data-bs-theme]` |
+| `vcpOptions` | object | `{}` | Pass-through object for supported [Vanilla Calendar Pro options](https://vanilla-calendar.pro/docs/reference/settings). JavaScript only. |
+</BsTable>
+
+### Advanced configuration
+
+Use `vcpOptions` for calendar settings that Bootstrap does not expose. Set `vcpOptions.locale` to customize the calendar labels. Bootstrap still uses its `locale` option to format dates.
+
+```js
+const datepicker = new bootstrap.Datepicker(element, {
+  vcpOptions: {
+    disableDatesPast: true,                     // Disable past dates
+    disableWeekdays: [0, 6],                    // Disable weekends
+    disableDates: ['2026-12-25', '2026-12-26'], // Disable specific dates
+    selectedHolidays: ['2026-01-01']            // Highlight holidays
+  }
+})
+```
+
+See the [Vanilla Calendar Pro documentation](https://vanilla-calendar.pro/docs/reference/settings) for available settings. Bootstrap overrides input mode, placement, themes, extensions, and its initialization, update, and date-click callbacks to keep its public behavior consistent.
+
+Vanilla Calendar Pro templates, including `layouts`, contain trusted HTML. Do not populate them with untrusted content or user-supplied JSON. Bootstrap does not sanitize these templates. Use formatter functions for plain text.
+
+`vcpOptions` is read from JavaScript only. Some Vanilla Calendar Pro options, like `layouts`, are rendered as HTML, so a `data-bs-vcp-options` attribute, or a `vcpOptions` key in `data-bs-config`, is ignored.
+
+Vanilla Calendar Pro ships its optional features as extensions. Bootstrap uses only the `months` extension, which `displayMonthsCount` needs. Options from other extensions are not supported, and Vanilla Calendar Pro throws an error when you set them. These include `animation`, `enableSwipe`, `selectionTimeMode`, `popups`, and the week view options.
+
+#### Calendar actions
+
+Add a row inside the calendar for actions such as **Today** and **Clear**. Both update the selection, close the popup, and return focus to the date button.
+
+<Example stackblitz={false} code={`<button type="button" class="btn-outline theme-secondary" id="datepickerActions" data-bs-toggle="datepicker" aria-labelledby="datepickerActionsLabel datepickerActionsValue">
+    <span class="visually-hidden" id="datepickerActionsLabel">Appointment date</span>
+    <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
+    <span id="datepickerActionsValue" data-bs-datepicker-display>Choose a date…</span>
+  </button>
+  <template id="datepickerActionsTemplate">
+    <div class="d-grid grid-cols-2 gap-2 mt-3">
+      <button type="button" class="btn-solid theme-secondary btn-sm" data-datepicker-action="today">Today</button>
+      <button type="button" class="btn-text theme-secondary btn-sm" data-datepicker-action="clear">Clear</button>
+    </div>
+  </template>`} />
+
+<JsDocs name="datepicker-actions" file="site/src/assets/partials/snippets.js" />
+
+### Methods
+
+<BsTable>
+| Method | Description |
+| --- | --- |
+| `show()` | Opens the calendar. Returns a promise that resolves after the opening transition. |
+| `hide()` | Closes the calendar. Returns a promise that resolves after the closing transition. |
+| `toggle()` | Opens or closes the calendar. Returns a promise that resolves after the transition. |
+| `getSelectedDates()` | Returns an array of selected dates in `YYYY-MM-DD` format |
+| `setSelectedDates(dates)` | Sets the selected dates and updates the display. Accepts an array of ISO date strings. Does not fire `change.bs.datepicker`. |
+| `dispose()` | Destroys the datepicker instance |
+| `getInstance(element)` | Static method to get the datepicker instance from a DOM element |
+| `getOrCreateInstance(element)` | Static method to get or create a datepicker instance |
+</BsTable>
+
+### Events
+
+<BsTable>
+| Event | Description |
+| --- | --- |
+| `show.bs.datepicker` | Fires immediately when the `show` method is called |
+| `shown.bs.datepicker` | Fires after the opening transition. |
+| `hide.bs.datepicker` | Fires immediately when the `hide` method is called |
+| `hidden.bs.datepicker` | Fires after the closing transition. |
+| `change.bs.datepicker` | Fires after calendar selection changes. Includes `dates` (ISO date array) and `event` (the original click). Typing and `setSelectedDates()` do not fire it. |
+</BsTable>
+
+```js
+const datepickerEl = document.getElementById('myDatepicker')
+datepickerEl.addEventListener('change.bs.datepicker', event => {
+  console.log('Selected dates:', event.dates)
+})
+```

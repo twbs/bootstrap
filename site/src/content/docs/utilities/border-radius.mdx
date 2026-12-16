@@ -1,0 +1,83 @@
+---
+title: Border radius
+description: Use border radius…
+toc: true
+mdn: https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius
+utility:
+  - border-radius
+  - rounded-top
+  - rounded-end
+  - rounded-bottom
+  - rounded-start
+---
+
+## Radius
+
+Add classes to an element to easily round its corners.
+
+<Example class="bd-example-rounded-utils" stackblitz={false} code={`<div class="rounded">rounded</div>
+  <div class="rounded-top">rounded-top</div>
+  <div class="rounded-end">rounded-end</div>
+  <div class="rounded-bottom">rounded-bottom</div>
+  <div class="rounded-start">rounded-start</div>`} />
+
+### Sizes
+
+Use the scaling classes for larger or smaller rounded corners. Numeric sizes range from `0` to `9`. The `circle` and `pill` values are also available. Modify the utilities API to change these values.
+
+<Example class="bd-example-rounded-utils" stackblitz={false} code={`<div class="rounded-0">rounded-0</div>
+  <div class="rounded-1">rounded-1</div>
+  <div class="rounded-2">rounded-2</div>
+  <div class="rounded-3">rounded-3</div>
+  <div class="rounded-4">rounded-4</div>
+  <div class="rounded-5">rounded-5</div>
+  <div class="rounded-6">rounded-6</div>
+  <div class="rounded-7">rounded-7</div>
+  <div class="rounded-8">rounded-8</div>
+  <div class="rounded-9">rounded-9</div>
+  <div class="rounded-circle">rounded-circle</div>
+  <div class="rounded-pill">rounded-pill</div>`} />
+
+<Example class="bd-example-rounded-utils" stackblitz={false} code={`<div class="rounded-bottom-1">rounded-bottom-1</div>
+  <div class="rounded-start-2">rounded-start-2</div>
+  <div class="rounded-end-circle">rounded-end-circle</div>
+  <div class="rounded-start-pill">rounded-start-pill</div>
+  <div class="rounded-5 rounded-top-0">rounded-5 rounded-top-0</div>`} />
+
+## Mixing
+
+Use `.rounded-size-{n}` to set the radius size without rounding all corners. Combine it with side classes like `.rounded-top` or `.rounded-end` to round only specific sides at that size. Because these use CSS variables for sizing, you may need to apply additional classes to nested elements to prevent inheritance.
+
+<Example class="bd-example-rounded-utils" stackblitz={false} code={`<div class="rounded-size-6 rounded-top">rounded-size-6 rounded-top</div>
+  <div class="rounded-size-6 rounded-top rounded-end">rounded-size-6 rounded-top rounded-end</div>
+  <div class="rounded-size-3 rounded-top rounded-bottom">rounded-size-3 rounded-top rounded-bottom</div>
+  <div class="rounded-size-pill rounded-top">rounded-size-pill rounded-top</div>`} />
+
+When `.rounded-{n}` is used alongside a side class, the number sets the `--rounded-size` variable that the side class inherits.
+
+<Example class="bd-example-rounded-utils" stackblitz={false} code={`<div class="rounded-6 rounded-bottom-0">rounded-6 rounded-bottom-0</div>
+  <div class="rounded-3 rounded-top">rounded-3 rounded-top</div>`} />
+
+## CSS
+
+### Variables
+
+Radius tokens are generated from the `$radii` map in `scss/_config.scss` and emitted as `--radius-*` custom properties in `scss/_root.scss`. [Learn how to use the root tokens.]([[docsref:/getting-started/css-variables#root-variables]])
+
+<ScssDocs name="root-radius-loop" file="scss/_root.scss" />
+
+The `--rounded-size` local CSS variable is set by `.rounded-{n}` and `.rounded-size-{n}` and consumed by the side utilities (`.rounded-top`, `.rounded-end`, `.rounded-bottom`, `.rounded-start`) as their default radius. You can also set it directly in your own CSS or via an inline style to control the side utilities from a single point.
+
+### Sass maps
+
+<ScssDocs name="radius-variables-maps" file="scss/_config.scss" />
+
+### Sass mixins
+
+<ScssDocs name="border-radius-mixins" file="scss/mixins/_border-radius.scss" />
+
+### Sass utilities API
+
+Border utilities are declared in our utilities API in `scss/_utilities.scss`. [Learn how to use the utilities API.]([[docsref:/utilities/api#using-the-api]])
+
+<ScssDocs name="utils-border-radius" file="scss/_utilities.scss" />

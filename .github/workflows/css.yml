@@ -1,0 +1,48 @@
+name: CSS
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_COLOR: 2
+
+permissions:
+  contents: read
+
+jobs:
+  css:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build CSS
+        run: npm run css
+
+      - name: Run CSS tests
+        run: npm run css-test
+
+      - name: Install grid test browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Test grid layout in Chromium, Firefox, and WebKit
+        run: |
+          npm run css-test-grid
+          GRID_TEST_BROWSER=firefox npm run css-test-grid
+          GRID_TEST_BROWSER=webkit npm run css-test-grid

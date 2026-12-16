@@ -1,0 +1,214 @@
+@use "../functions" as *;
+@use "../mixins/border-radius" as *;
+@use "../mixins/forced-colors" as *;
+@use "../mixins/tokens" as *;
+@use "../mixins/transition" as *;
+
+$form-floating-tokens: () !default;
+
+// scss-docs-start form-floating-tokens
+// stylelint-disable-next-line scss/dollar-variable-default
+$form-floating-tokens: defaults(
+  (
+    --form-floating-height: calc(3.75rem + (var(--border-width) * 2)),
+    --form-floating-line-height: 1.25,
+    --form-floating-padding-x: calc(var(--btn-input-padding-x) * 1.25),
+    --form-floating-padding-y: 1rem,
+    --form-floating-input-padding-t: 1.625rem,
+    --form-floating-input-padding-b: .625rem,
+    --form-floating-label-height: 1.5em,
+    // Backgrounds for the textarea label's masking pseudo-element. Mirrors
+    // `.form-control` here because the label is a sibling of the control, so it
+    // can't inherit the control's own `--control-bg`/`--control-disabled-bg`.
+    --form-floating-label-bg: var(--btn-input-bg),
+    --form-floating-label-disabled-bg: var(--bg-2),
+    --form-floating-label-opacity: .65,
+    --form-floating-label-transform: scale(.85) translateY(-.5rem) translateX(.15rem),
+    --form-floating-label-disabled-color: var(--fg-3),
+    --form-floating-transition-property: "opacity, transform",
+    --form-floating-transition-duration: .1s,
+    --form-floating-transition-timing: ease-in-out,
+  ),
+  $form-floating-tokens
+);
+// scss-docs-end form-floating-tokens
+
+@layer forms {
+  .form-floating {
+    @include tokens($form-floating-tokens);
+
+    position: relative;
+
+    > label {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      max-width: 100%;
+      height: 100%; // allow textareas
+      padding: var(--form-floating-padding-y) var(--form-floating-padding-x);
+      overflow: hidden;
+      color: color-mix(in oklch, var(--fg-body) var(--form-floating-label-opacity), transparent);
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+      border: var(--border-width) solid transparent; // Required for aligning label's text with the input as it affects inner box model
+      transform-origin: 0 0;
+      @include transition-props(
+        var(--form-floating-transition-property),
+        var(--form-floating-transition-duration),
+        var(--form-floating-transition-timing)
+      );
+
+      // Forced colors mode paints the transparent border around the label. Remove
+      // the border and add its width to the padding, so the text stays aligned.
+      @include forced-colors() {
+        padding: calc(var(--form-floating-padding-y) + var(--border-width)) calc(var(--form-floating-padding-x) + var(--border-width));
+        border: 0;
+      }
+    }
+
+    // Anchor the label to the top for textareas so it floats correctly at any height
+    > label:has(~ textarea) {
+      align-items: flex-start;
+    }
+
+    > .form-control,
+    > .form-control-plaintext {
+      height: var(--form-floating-height);
+      min-height: var(--form-floating-height);
+      padding: var(--form-floating-padding-y) var(--form-floating-padding-x);
+      line-height: var(--form-floating-line-height);
+
+      &::placeholder {
+        color: transparent;
+
+        // Forced colors mode ignores the transparent color, so the placeholder shows under the label.
+        @include forced-colors() {
+          opacity: 0;
+        }
+      }
+
+      // Show the placeholder once focused so the floated label has a hint.
+      &:focus::placeholder {
+        color: var(--control-placeholder-color);
+
+        @include forced-colors() {
+          opacity: 1;
+        }
+      }
+
+      &:focus,
+      &:not(:placeholder-shown) {
+        padding-top: var(--form-floating-input-padding-t);
+        padding-bottom: var(--form-floating-input-padding-b);
+      }
+      // Duplicated because `:-webkit-autofill` invalidates other selectors when grouped
+      &:-webkit-autofill {
+        padding-top: var(--form-floating-input-padding-t);
+        padding-bottom: var(--form-floating-input-padding-b);
+      }
+    }
+
+    // Date and time inputs (and `<select>`) do not support `:placeholder-shown`
+    // the way textual inputs do, so keep their padding in the floated state.
+    // See https://github.com/twbs/bootstrap/issues/39257.
+    > .form-control[type="date"],
+    > .form-control[type="month"],
+    > .form-control[type="week"],
+    > .form-control[type="time"],
+    > .form-control[type="datetime-local"],
+    > .form-control:is(select) {
+      padding-top: var(--form-floating-input-padding-t);
+      padding-bottom: var(--form-floating-input-padding-b);
+    }
+
+    // The label precedes the control in the DOM so screen readers announce it
+    // before the field's value, so we look forward with `:has()` to react to the
+    // control's state (focus, value, disabled, etc.).
+    > label:has(~ .form-control:focus),
+    > label:has(~ .form-control:not(:placeholder-shown)),
+    > label:has(~ .form-control-plaintext),
+    > label:has(~ .form-control[type="date"]),
+    > label:has(~ .form-control[type="month"]),
+    > label:has(~ .form-control[type="week"]),
+    > label:has(~ .form-control[type="time"]),
+    > label:has(~ .form-control[type="datetime-local"]),
+    > label:has(~ .form-control:is(select)) {
+      transform: var(--form-floating-label-transform);
+    }
+
+    // Duplicated because `:-webkit-autofill` invalidates other selectors when grouped
+    > label:has(~ .form-control:-webkit-autofill) {
+      transform: var(--form-floating-label-transform);
+    }
+
+    > label:has(~ textarea:focus),
+    > label:has(~ textarea:not(:placeholder-shown)) {
+      &::after {
+        position: absolute;
+        inset: var(--form-floating-padding-y) calc(var(--form-floating-padding-x) * .5);
+        z-index: -1;
+        height: var(--form-floating-label-height);
+        content: "";
+        background-color: var(--form-floating-label-bg);
+        @include border-radius(var(--btn-input-border-radius));
+      }
+    }
+    > label:has(~ textarea:disabled)::after {
+      background-color: var(--form-floating-label-disabled-bg);
+    }
+
+    > label:has(~ .form-control-plaintext) {
+      border-width: var(--border-width) 0; // Required to properly position label text - as explained above
+
+      @include forced-colors() {
+        padding: calc(var(--form-floating-padding-y) + var(--border-width)) var(--form-floating-padding-x);
+        border: 0;
+      }
+    }
+
+    > label:has(~ :disabled),
+    > label:has(~ .form-control:disabled) { // Required for `.form-control`s because of specificity
+      color: var(--form-floating-label-disabled-color);
+    }
+  }
+
+  // Opt in to an always-floated label with a visible placeholder. Works on the
+  // `.form-floating` itself or as a wrapper around one.
+  .form-floating-always {
+    &.form-floating,
+    .form-floating {
+      > .form-control {
+        padding-top: var(--form-floating-input-padding-t);
+        padding-bottom: var(--form-floating-input-padding-b);
+
+        &::placeholder,
+        &:focus::placeholder {
+          color: var(--control-placeholder-color);
+        }
+      }
+
+      > label {
+        transform: var(--form-floating-label-transform);
+      }
+
+      > label:has(~ textarea)::after {
+        position: absolute;
+        inset: var(--form-floating-padding-y) calc(var(--form-floating-padding-x) * .5);
+        z-index: -1;
+        height: var(--form-floating-label-height);
+        content: "";
+        background-color: var(--form-floating-label-bg);
+        @include border-radius(var(--btn-input-border-radius));
+      }
+
+      > label:has(~ textarea:disabled)::after {
+        background-color: var(--form-floating-label-disabled-bg);
+      }
+    }
+  }
+}
