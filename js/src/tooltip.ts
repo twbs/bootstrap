@@ -279,7 +279,8 @@ class Tooltip extends BaseComponent {
 
     const tip = this._getTipElement()
 
-    this._element.setAttribute('aria-describedby', tip.getAttribute('id')!)
+    const describedBy = this._element.getAttribute('aria-describedby')?.trim()
+    this._element.setAttribute('aria-describedby', describedBy ? `${describedBy} ${tip.id}` : tip.id)
 
     let { container } = this._config as TooltipConfig & { container: Element }
     const closestDialog = this._element.closest('dialog[open]')
@@ -358,11 +359,12 @@ class Tooltip extends BaseComponent {
         return
       }
 
-      if (!this._isHovered) {
+      if (this._isHovered) {
+        this._removeTipDescription(tip)
+      } else {
         this._disposeFloating()
       }
 
-      this._element.removeAttribute('aria-describedby')
       EventHandler.trigger(this._element, this.constructor.eventName(EVENT_HIDDEN))
     }
 
@@ -987,6 +989,20 @@ class Tooltip extends BaseComponent {
     return config
   }
 
+  protected _removeTipDescription(tip: HTMLElement): void {
+    const ids = this._element.getAttribute('aria-describedby')?.trim().split(/\s+/)
+    if (!ids?.includes(tip.id)) {
+      return
+    }
+
+    const remainingIds = ids.filter(id => id !== tip.id)
+    if (remainingIds.length > 0) {
+      this._element.setAttribute('aria-describedby', remainingIds.join(' '))
+    } else {
+      this._element.removeAttribute('aria-describedby')
+    }
+  }
+
   protected _disposeFloating(): void {
     if (this._floatingCleanup) {
       this._floatingCleanup()
@@ -994,6 +1010,7 @@ class Tooltip extends BaseComponent {
     }
 
     if (this.tip) {
+      this._removeTipDescription(this.tip)
       this._removeTipListeners(this.tip)
       EventHandler.off(this.tip, this.constructor.EVENT_KEY)
       this.tip.remove()

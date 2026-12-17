@@ -517,6 +517,43 @@ describe('Tooltip', () => {
     })
   })
 
+  describe('aria-describedby', () => {
+    it('keeps existing descriptions before, during, and after showing a tooltip', async () => {
+      fixtureEl.innerHTML = [
+        '<button type="button" aria-describedby="help error" title="More information">Details</button>',
+        '<span id="help">Instructions</span>',
+        '<span id="error">A validation message</span>'
+      ].join('')
+
+      const target = fixtureEl.querySelector('button')
+      const tooltip = new Tooltip(target, { animation: false })
+
+      await tooltip.show()
+      expect(target.getAttribute('aria-describedby')).toBe(`help error ${tooltip.tip.id}`)
+
+      target.setAttribute('aria-describedby', `help ${tooltip.tip.id} error new-message`)
+      await tooltip.hide()
+      expect(target.getAttribute('aria-describedby')).toBe('help error new-message')
+
+      await tooltip.show()
+      expect(target.getAttribute('aria-describedby')).toBe(`help error new-message ${tooltip.tip.id}`)
+      tooltip.dispose()
+      expect(target.getAttribute('aria-describedby')).toBe('help error new-message')
+    })
+
+    it('removes the temporary description when disposed without an existing one', async () => {
+      fixtureEl.innerHTML = '<button type="button" title="More information">Details</button>'
+      const target = fixtureEl.querySelector('button')
+      const tooltip = new Tooltip(target, { animation: false })
+
+      await tooltip.show()
+      expect(target.getAttribute('aria-describedby')).toBe(tooltip.tip.id)
+
+      tooltip.dispose()
+      expect(target.hasAttribute('aria-describedby')).toBe(false)
+    })
+  })
+
   describe('show', () => {
     it('should show a tooltip', () => {
       return new Promise(resolve => {
