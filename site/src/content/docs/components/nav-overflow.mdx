@@ -111,7 +111,7 @@ The overflow pattern works seamlessly with tabbed navigation:
 
 ### Keep items visible
 
-Use the `.nav-overflow-keep` class on items that should never be moved to the overflow menu. These items will remain visible regardless of available space—useful for high-priority items like "Home" or action buttons.
+Use the `.nav-overflow-keep` class to prioritize items such as "Home" or action buttons. Ordinary items move into the overflow menu first. If there is still not enough room for these prioritized items and the overflow toggle, prioritized items also move into the menu to keep the toggle accessible.
 
 <ResizableExample code={`<div class="nav-overflow" data-bs-toggle="nav-overflow">
     <ul class="nav nav-pills">

@@ -319,12 +319,8 @@ class NavOverflow extends BaseComponent {
     const availableWidth = this._availableWidth()
     const overflowItem = this._overflowToggle?.closest<HTMLElement>(SELECTOR_NAV_ITEM) ?? null
     const candidates = this._items.filter(item => !item.classList.contains(CLASS_NAME_KEEP))
-
-    // Below the collapseBelow threshold, everything goes into the menu
-    if (this._collapseBelow > 0 && availableWidth < this._collapseBelow) {
-      this._applyOverflow(candidates, overflowItem)
-      return
-    }
+    const keepItems = this._items.filter(item => item.classList.contains(CLASS_NAME_KEEP))
+    const collapseAll = this._collapseBelow > 0 && availableWidth < this._collapseBelow
 
     const gap = this._navGap()
 
@@ -332,14 +328,11 @@ class NavOverflow extends BaseComponent {
     // has no gap after it, so the space gets that one gap back.
     const widthOf = (items: HTMLElement[]): number => items.reduce((sum, item) => sum + item.offsetWidth + gap, 0)
 
-    // Keep items are always visible, so their widths come off the space left
-    // for the rest
-    const keepWidth = widthOf(this._items.filter(item => item.classList.contains(CLASS_NAME_KEEP)))
-    const space = availableWidth - keepWidth + gap
+    const space = availableWidth - widthOf(keepItems) + gap
 
     // When every item fits on its own, the toggle stays hidden and takes no
     // space. Allow a pixel of slack for sub-pixel layout rounding.
-    if (widthOf(candidates) <= space + 1) {
+    if ((!collapseAll || candidates.length === 0) && widthOf(candidates) <= space + 1) {
       this._applyOverflow([], overflowItem)
       return
     }
@@ -347,6 +340,26 @@ class NavOverflow extends BaseComponent {
     // Some items must move, so the toggle shows and its width comes off too
     const overflowWidth = overflowItem ? overflowItem.offsetWidth + gap : 0
     const limit = space - overflowWidth
+
+    // Prioritized items should not crowd out the only way to reach hidden links.
+    // Move them only after ordinary items, and preserve their order in the menu.
+    if (overflowItem && keepItems.length > 0 && limit < -1) {
+      let remaining = limit
+      let index = keepItems.length
+      while (index > 0 && remaining < -1) {
+        remaining += keepItems[--index].offsetWidth + gap
+      }
+
+      const movedItems = new Set([...candidates, ...keepItems.slice(index)])
+      this._applyOverflow(this._items.filter(item => movedItems.has(item)), overflowItem)
+      return
+    }
+
+    // Below collapseBelow, show prioritized items when they fit with the toggle.
+    if (collapseAll) {
+      this._applyOverflow(candidates, overflowItem)
+      return
+    }
 
     let usedWidth = 0
     let itemsToOverflow = []
