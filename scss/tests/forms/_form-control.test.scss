@@ -1,0 +1,56 @@
+@use "sass:meta";
+
+$true-terminal-output: false;
+
+// The select chevron is an image, so it can't use a `light-dark()` color token.
+// It must still follow the control's own color scheme, not a dark ancestor.
+@include describe("form-control select chevron") {
+  @include it("picks the image from the color-scheme switches") {
+    @include assert() {
+      @include output($selector: false) {
+        @include meta.load-css("../../forms/form-control");
+      }
+
+      // The output is pretty-printed, so long values wrap: match each image on its own.
+      @include contains-string("background-image: var(--color-scheme-light, var(--control-select-bg))");
+      @include contains-string("var(--color-scheme-dark, var(--control-select-bg-dark));");
+    }
+  }
+
+  @include it("uses light-dark() where it accepts images") {
+    @include assert() {
+      @include output($selector: false) {
+        @include meta.load-css("../../forms/form-control");
+      }
+
+      @include contains-string("@supports (background-image: light-dark(none, none))");
+      @include contains-string("background-image: light-dark(");
+    }
+  }
+}
+
+@include describe("root color-scheme switches") {
+  @include it("are set next to --shadow-strength by each color mode") {
+    @include assert() {
+      @include output($selector: false) {
+        @include meta.load-css("../../root");
+      }
+
+      @include contains($selector: false) {
+        [data-bs-theme="dark"] {
+          --shadow-strength: 2.4;
+          --color-scheme-light: #{" "};
+          --color-scheme-dark: initial;
+          color-scheme: dark;
+        }
+
+        [data-bs-theme="light"] {
+          --shadow-strength: 1;
+          --color-scheme-light: initial;
+          --color-scheme-dark: #{" "};
+          color-scheme: light;
+        }
+      }
+    }
+  }
+}
