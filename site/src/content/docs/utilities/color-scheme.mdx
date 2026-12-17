@@ -25,7 +25,7 @@ Add `.color-scheme-light` or `.color-scheme-dark` to set the scheme of one eleme
 Add the class to the element that needs it. Do not add it to a wrapper.
 
 <Callout type="warning">
-These utilities also change the Bootstrap colors of an element and its children. We resolve our color tokens with `light-dark()`, which reads the used `color-scheme`. A `.color-scheme-light` wrapper inside a dark theme therefore gives its children dark text on the dark background. The utilities also leave `--shadow-strength` unchanged, so the shadows keep the strength of the parent theme.
+These utilities also change the Bootstrap colors of an element and its children. We resolve our color tokens with `light-dark()`, which reads the used `color-scheme`. A `.color-scheme-light` wrapper inside a dark theme therefore gives its children dark text on the dark background. The utilities also leave `--shadow-strength` unchanged, so the shadows keep the strength of the parent theme. In browsers that don’t accept images in `light-dark()`, select chevrons also keep the parent theme’s color.
 
 Use `data-bs-theme` to switch a whole subtree, because it sets both the color scheme and the shadow strength. Read [Color modes]([[docsref:/customize/color-modes]]) for more information.
 </Callout>

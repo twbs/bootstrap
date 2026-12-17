@@ -184,22 +184,19 @@ $form-control-sizes: defaults(
   select.form-control,
   .form-control-caret {
     padding-inline-end: calc(var(--control-padding-x) * 3);
-    background-image: var(--control-select-bg);
+    background-image: var(--color-scheme-light, var(--control-select-bg)) var(--color-scheme-dark, var(--control-select-bg-dark));
     background-repeat: no-repeat;
     background-position: var(--control-select-bg-position);
     background-size: var(--control-select-bg-size);
+
+    @supports (background-image: light-dark(none, none)) {
+      background-image: light-dark(var(--control-select-bg), var(--control-select-bg-dark));
+    }
 
     &[multiple],
     &[size]:not([size="1"]) {
       padding-inline-end: var(--control-padding-x);
       background-image: none;
-    }
-  }
-
-  [data-bs-theme="dark"] {
-    select.form-control,
-    .form-control-caret {
-      background-image: var(--control-select-bg-dark);
     }
   }
   // stylelint-enable selector-no-qualifying-type
