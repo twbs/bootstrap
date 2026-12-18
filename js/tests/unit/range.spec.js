@@ -534,5 +534,19 @@ describe('Range', () => {
 
       expect(rangeEl.style.getPropertyValue('--bs-range-fill')).toEqual('0.8')
     })
+
+    it('should load when a range fails to start', async () => {
+      fixtureEl.innerHTML = getRangeHtml() + getRangeHtml('data-bs-bubble="maybe"')
+
+      const rangeEl = fixtureEl.querySelector('.form-range')
+      const reportSpy = spyOn(window, 'reportError')
+
+      // `bubble` has the wrong type, so the second range throws while the module loads
+      await import('../../src/range.js?failing')
+
+      expect(Range.getInstance(rangeEl)).not.toBeNull()
+      expect(reportSpy).toHaveBeenCalledTimes(1)
+      expect(reportSpy.calls.argsFor(0)[0]).toBeInstanceOf(TypeError)
+    })
   })
 })

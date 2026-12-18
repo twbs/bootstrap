@@ -266,9 +266,9 @@ $drawer-backdrop-tokens: defaults(
     backdrop-filter: blur(5px) saturate(180%);
   }
 
-  // Sheet variant: flush-to-edge panel with no inset, border-radius, or shadow.
-  // Overrides tokens so placement transforms (which use calc() with --drawer-inset)
-  // automatically position the drawer at the viewport edge.
+  // Sheet variant: a bottom sheet, used with `.drawer-bottom` only. It spans the
+  // viewport width and sits flush against the bottom edge, then centers with a
+  // max width from `lg` up. Side panels use `.drawer-start` or `.drawer-end`.
   .drawer-sheet {
     right: 0;
     bottom: 0;

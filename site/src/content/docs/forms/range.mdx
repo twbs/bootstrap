@@ -97,9 +97,9 @@ Wrap the `.form-range` in a `.form-field` to pair it with a label and descriptio
 <Example code={`<div class="form-field">
     <label for="rangeField" class="form-label">Volume</label>
     <div class="form-range" data-bs-bubble>
-      <input type="range" class="form-range-input" id="rangeField">
+      <input type="range" class="form-range-input" id="rangeField" aria-describedby="rangeFieldHelp">
     </div>
-    <small class="form-text">Adjust the volume level.</small>
+    <small class="form-text" id="rangeFieldHelp">Adjust the volume level.</small>
   </div>`} />
 
 ## Usage
