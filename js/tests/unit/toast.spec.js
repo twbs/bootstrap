@@ -1,3 +1,4 @@
+import css from '../../../scss/bootstrap.scss?inline'
 import Toast from '../../src/toast.js'
 import {
   clearFixture, createEvent, getFixture
@@ -12,6 +13,45 @@ describe('Toast', () => {
 
   afterEach(() => {
     clearFixture()
+  })
+
+  describe('header contrast', () => {
+    for (const mode of ['light', 'dark']) {
+      it(`should keep the header text and close icon readable in ${mode} mode`, () => {
+        fixtureEl.innerHTML = `
+          <style>${css}</style>
+          <div class="toast toast-instant show" data-bs-theme="${mode}">
+            <div class="toast-header">
+              <strong>Bootstrap</strong>
+              <button type="button" class="btn-close" aria-label="Close"></button>
+            </div>
+          </div>`
+
+        const header = getComputedStyle(fixtureEl.querySelector('.toast-header'))
+        const title = getComputedStyle(fixtureEl.querySelector('strong'))
+        const button = getComputedStyle(fixtureEl.querySelector('.btn-close'))
+        // The close icon uses a mask. Paint its background over the header at the button's opacity.
+        const context = document.createElement('canvas').getContext('2d')
+        const luminance = (color, opacity = 1) => {
+          context.globalAlpha = 1
+          context.fillStyle = header.backgroundColor
+          context.fillRect(0, 0, 1, 1)
+          context.globalAlpha = opacity
+          context.fillStyle = color
+          context.fillRect(0, 0, 1, 1)
+          const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data, channel => {
+            const value = channel / 255
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+          })
+          return (0.2126 * r) + (0.7152 * g) + (0.0722 * b)
+        }
+
+        const background = luminance(header.backgroundColor)
+        const contrast = value => (Math.max(value, background) + 0.05) / (Math.min(value, background) + 0.05)
+        expect(contrast(luminance(title.color))).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(luminance(button.backgroundColor, Number(button.opacity)))).toBeGreaterThanOrEqual(3)
+      })
+    }
   })
 
   describe('VERSION', () => {
