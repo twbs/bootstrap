@@ -304,6 +304,44 @@ describe('NavOverflow', () => {
       navOverflow.dispose()
     })
 
+    for (const collapseBelow of [0, 250]) {
+      it(`should keep More accessible when prioritized items do not fit (collapseBelow: ${collapseBelow})`, () => {
+        fixtureEl.innerHTML = [
+          '<style>.nav-overflow-regression .d-none { display: none }</style>',
+          '<div class="nav-overflow nav-overflow-regression" style="width: 165px;" data-bs-toggle="nav-overflow">',
+          '  <ul class="nav" style="display: flex; column-gap: 5px; padding: 0;">',
+          '    <li class="nav-item nav-overflow-keep" style="flex: 0 0 90px;"><a class="nav-link" href="#">Home</a></li>',
+          '    <li class="nav-item" style="flex: 0 0 90px;"><a class="nav-link" href="#">Archive</a></li>',
+          '    <li class="nav-item nav-overflow-keep" style="flex: 0 0 90px;"><a class="nav-link" href="#">Profile</a></li>',
+          '    <li class="nav-item nav-overflow-item" style="flex: 0 0 60px;">',
+          '      <button class="nav-link nav-overflow-toggle" type="button" data-bs-toggle="menu">More</button>',
+          '      <div class="nav-overflow-menu menu"></div>',
+          '    </li>',
+          '  </ul>',
+          '</div>'
+        ].join('')
+
+        const wrapper = fixtureEl.querySelector('.nav-overflow')
+        const navOverflow = new NavOverflow(wrapper, { collapseBelow })
+        const [home, archive, profile, more] = wrapper.querySelector('.nav').children
+        const menuLabels = () => [...wrapper.querySelectorAll('.nav-overflow-menu > .menu-item')].map(item => item.textContent)
+
+        expect(home).not.toHaveClass('d-none')
+        expect(archive).toHaveClass('d-none')
+        expect(profile).toHaveClass('d-none')
+        expect(more).not.toHaveClass('d-none')
+        expect(more.getBoundingClientRect().right).toBeLessThanOrEqual(wrapper.getBoundingClientRect().right)
+        expect(menuLabels()).toEqual(['Archive', 'Profile'])
+
+        wrapper.style.width = '260px'
+        navOverflow._calculateOverflow()
+
+        expect(profile).not.toHaveClass('d-none')
+        expect(menuLabels()).toEqual(['Archive'])
+        navOverflow.dispose()
+      })
+    }
+
     it('should hide items that overflow the wrapper width', () => {
       fixtureEl.innerHTML = [
         '<div class="nav-overflow" style="width: 250px;" data-bs-toggle="nav-overflow">',
