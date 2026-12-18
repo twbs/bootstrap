@@ -205,24 +205,34 @@ $root-tokens: defaults(
 :host {
   @include tokens($root-tokens);
 
+  --color-scheme-light: initial;
+  --color-scheme-dark: #{" "};
   color-scheme: light dark;
 }
 
 // Deepen shadows in dark mode. The shadow-strength token is a plain number, so it
 // can't use light-dark() (colors only); vary it alongside color-scheme instead.
+// The same goes for the color-scheme switches, for images where light-dark() isn't
+// supported: the `initial` one selects its var() fallback, the blank one adds nothing.
 @media (prefers-color-scheme: dark) {
   :root,
   :host {
     --shadow-strength: 2.4;
+    --color-scheme-light: #{" "};
+    --color-scheme-dark: initial;
   }
 }
 
 [data-bs-theme="dark"] {
   --shadow-strength: 2.4;
+  --color-scheme-light: #{" "};
+  --color-scheme-dark: initial;
   color-scheme: dark;
 }
 
 [data-bs-theme="light"] {
   --shadow-strength: 1;
+  --color-scheme-light: initial;
+  --color-scheme-dark: #{" "};
   color-scheme: light;
 }

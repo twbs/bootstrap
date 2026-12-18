@@ -178,6 +178,9 @@
     --bs-bg-3: var(--bs-blue-600);
     --bs-hr-border-color: var(--bs-blue-400);
     --bs-shadow-strength: 2.4;
+    // Select chevrons in browsers without `light-dark()` images
+    --bs-color-scheme-light: #{" "};
+    --bs-color-scheme-dark: initial;
     color-scheme: dark;
 
     .menu {
