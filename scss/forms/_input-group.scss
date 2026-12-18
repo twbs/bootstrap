@@ -47,7 +47,7 @@ $input-group-sizes: defaults(
     }
 
     // Bring the "active" form control to the top of surrounding elements
-    > .form-control:focus,
+    > .form-control:focus-within,
     > .form-floating:focus-within {
       z-index: 5;
     }
