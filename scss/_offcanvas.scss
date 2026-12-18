@@ -81,6 +81,10 @@
         transform: translateY(100%);
       }
 
+      &.offcanvas-preparing {
+        @include transition(none);
+      }
+
       &.showing,
       &.show:not(.hiding) {
         transform: none;

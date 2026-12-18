@@ -14,7 +14,8 @@ import FocusTrap from './util/focustrap.js'
 import {
   defineJQueryPlugin,
   isDisabled,
-  isVisible
+  isVisible,
+  reflow
 } from './util/index.js'
 import ScrollBarHelper from './util/scrollbar.js'
 
@@ -32,6 +33,7 @@ const ESCAPE_KEY = 'Escape'
 const CLASS_NAME_SHOW = 'show'
 const CLASS_NAME_SHOWING = 'showing'
 const CLASS_NAME_HIDING = 'hiding'
+const CLASS_NAME_PREPARING = 'offcanvas-preparing'
 const CLASS_NAME_BACKDROP = 'offcanvas-backdrop'
 const OPEN_SELECTOR = '.offcanvas.show'
 
@@ -44,6 +46,7 @@ const EVENT_RESIZE = `resize${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 const EVENT_KEYDOWN_DISMISS = `keydown.dismiss${EVENT_KEY}`
 
+const SELECTOR_VISIBLE = `.${CLASS_NAME_SHOW}, .${CLASS_NAME_SHOWING}, .${CLASS_NAME_HIDING}`
 const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="offcanvas"]'
 
 const Default = {
@@ -105,6 +108,14 @@ class Offcanvas extends BaseComponent {
     }
 
     this._isShown = true
+
+    if (!this._element.matches(SELECTOR_VISIBLE)) {
+      // Settle a placement that may have just changed without animating it.
+      this._element.classList.add(CLASS_NAME_PREPARING)
+      reflow(this._element)
+      this._element.classList.remove(CLASS_NAME_PREPARING)
+    }
+
     this._backdrop.show()
 
     if (!this._config.scroll && !this._scrollBar) {
