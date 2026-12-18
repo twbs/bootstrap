@@ -102,10 +102,6 @@ $spinner-grow-tokens: defaults(
     }
   }
 
-  //
-  // Sizes
-  //
-
   // Keep after both spinners, so it overrides the size tokens each one declares.
   .spinner-sm {
     // scss-docs-start spinner-border-sm-css-vars
