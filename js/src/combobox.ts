@@ -746,9 +746,23 @@ class Combobox extends BaseComponent {
       }
     })
     EventHandler.on(editor, `blur${EVENT_KEY}`, event => {
-      if (!this._composing && this._config.allowCustom && this._config.createOnBlur && !(event.relatedTarget as Element | null)?.closest('.chip, .menu')) {
+      if (this._composing || (event.relatedTarget as Element | null)?.closest('.chip, .menu')) {
+        return
+      }
+
+      if (this._config.allowCustom && this._config.createOnBlur) {
         this.add(editor.value.trim())
       }
+
+      if (!this._element) {
+        return
+      }
+
+      // Unfinished text is not a value. Restore the editor to the selection.
+      this._query = null
+      this._setActiveItem(null)
+      this._filterItems('')
+      this._renderEditor()
     })
     EventHandler.on(editor, `focus${EVENT_KEY}`, () => this.clearSelection())
     EventHandler.on(this._element, `mousedown${EVENT_KEY}`, '.chip', event => {
