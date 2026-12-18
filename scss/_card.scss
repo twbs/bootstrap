@@ -118,7 +118,7 @@ $card-tokens: defaults(
 
   .card-footer {
     padding: var(--card-cap-padding-y) var(--card-cap-padding-x);
-    color: var(--card-cap-color);
+    color: var(--theme-contrast, var(--card-cap-color));
     background-color: var(--theme-bg, var(--card-cap-bg));
     border-top: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
 
@@ -133,6 +133,7 @@ $card-tokens: defaults(
 
     .card-header,
     .card-footer {
+      color: var(--card-cap-color);
       background-color: color-mix(in oklch, var(--card-cap-bg) 60%, transparent);
     }
   }
