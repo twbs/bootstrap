@@ -236,4 +236,24 @@ $accordion-tokens: defaults(
       }
     }
   }
+
+
+  // Instant accordion
+  //
+  // Disable transitions when opening or closing accordion items.
+
+  .accordion-instant {
+    --accordion-transition-duration: 0s;
+    --accordion-panel-transition-duration: 0s;
+    --accordion-btn-icon-transition: none;
+
+    .accordion-header,
+    .accordion-item::details-content {
+      transition: none;
+    }
+
+    .accordion-icon {
+      transition: none;
+    }
+  }
 }
