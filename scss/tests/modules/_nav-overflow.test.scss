@@ -1,0 +1,66 @@
+// check-unused-imports-disable — test infrastructure imports.
+
+@use "sass:meta";
+
+$true-terminal-output: false;
+
+@include describe("nav-overflow") {
+  @include it("keeps uninitialized nav visible and wrapping when scripting is disabled") {
+    @include assert() {
+      @include output($selector: false) {
+        @include meta.load-css("../../nav-overflow");
+      }
+
+      @include expect($selector: false) {
+        @layer components {
+          .nav-overflow {
+            container-type: inline-size;
+            flex: 1 1 0;
+            min-width: 0;
+          }
+
+          .nav-overflow:not(.nav-overflow-initialized) {
+            overflow: clip;
+          }
+
+          .nav-overflow:not(.nav-overflow-initialized) > .nav {
+            visibility: hidden;
+          }
+
+          .nav-overflow > .nav {
+            display: flex;
+            flex-wrap: nowrap;
+            min-width: 0;
+          }
+
+          .nav-overflow > .nav > .nav-item {
+            flex-shrink: 0;
+          }
+
+          .nav-overflow-item {
+            margin-inline-start: auto;
+          }
+
+          .nav-overflow-icon {
+            display: flex;
+          }
+
+          .nav-overflow [data-bs-nav-overflow="true"] {
+            display: none;
+          }
+
+          @media (scripting: none) {
+            .nav-overflow:not(.nav-overflow-initialized) {
+              overflow: visible;
+            }
+
+            .nav-overflow:not(.nav-overflow-initialized) > .nav {
+              flex-wrap: wrap;
+              visibility: visible;
+            }
+          }
+        }
+      }
+    }
+  }
+}
