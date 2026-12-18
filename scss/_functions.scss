@@ -109,6 +109,33 @@
   @return $string;
 }
 
+// stylelint-disable-next-line scss/at-function-pattern -- Keep this helper private to the Sass module.
+@function _escape-svg-character($string, $char, $encoded) {
+  @if $char != "%" {
+    @return str-replace($string, $char, $encoded);
+  }
+
+  $hex-digits: "0123456789abcdef";
+  $result: string.slice($string, 1, 0);
+  $index: string.index($string, "%");
+
+  @while $index {
+    $result: $result + string.slice($string, 1, $index - 1);
+    $string: string.slice($string, $index + 1);
+    $pair: string.to-lower-case(string.slice($string, 1, 2));
+
+    @if string.length($pair) == 2 and string.index($hex-digits, string.slice($pair, 1, 1)) and string.index($hex-digits, string.slice($pair, 2, 2)) {
+      $result: $result + "%";
+    } @else {
+      $result: $result + $encoded;
+    }
+
+    $index: string.index($string, "%");
+  }
+
+  @return $result + $string;
+}
+
 // See https://codepen.io/kevinweber/pen/dXWoRw
 //
 // Requires the use of quotes around data URIs.
@@ -118,9 +145,9 @@
     @each $char, $encoded in $escaped-characters {
       // Do not escape the url brackets
       @if string.index($string, "url(") == 1 {
-        $string: url("#{str-replace(string.slice($string, 6, -3), $char, $encoded)}");
+        $string: url("#{_escape-svg-character(string.slice($string, 6, -3), $char, $encoded)}");
       } @else {
-        $string: str-replace($string, $char, $encoded);
+        $string: _escape-svg-character($string, $char, $encoded);
       }
     }
   }
