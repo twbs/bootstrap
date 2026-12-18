@@ -59,6 +59,7 @@ $carousel-tokens: defaults(
   .carousel-inner {
     display: flex;
     gap: var(--carousel-items-gap);
+    align-items: start;
     width: 100%;
     padding-inline: var(--carousel-items-peek);
     overflow-x: auto;
