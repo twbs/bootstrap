@@ -100,15 +100,15 @@ $prose-tokens: defaults(
     }
 
     :where(a:not([class])):not(:where(.not-prose, .not-prose *)) {
-      color: var(--link-color);
+      color: var(--theme-fg, var(--link-color));
       text-decoration: underline;
-      text-decoration-color: color-mix(in srgb, var(--link-color) 25%, transparent);
+      text-decoration-color: color-mix(in srgb, var(--theme-fg, var(--link-color)) 25%, transparent);
       text-underline-offset: 4px;
       @include transition(.1s text-decoration-color ease-in-out);
 
       &:hover {
-        color: var(--link-hover-color);
-        text-decoration-color: var(--link-hover-color);
+        color: var(--theme-fg-emphasis, var(--link-hover-color));
+        text-decoration-color: currentcolor;
       }
     }
 
