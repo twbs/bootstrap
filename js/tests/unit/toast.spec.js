@@ -509,6 +509,19 @@ describe('Toast', () => {
   })
 
   describe('dispose', () => {
+    it('should finish showing when a shown listener disposes the toast', async () => {
+      fixtureEl.innerHTML = '<div class="toast toast-instant"></div>'
+
+      const toastEl = fixtureEl.querySelector('.toast')
+      const toast = new Toast(toastEl)
+
+      toastEl.addEventListener('shown.bs.toast', () => toast.dispose())
+      await toast.show()
+
+      expect(Toast.getInstance(toastEl)).toBeNull()
+      expect(toastEl).not.toHaveClass('show')
+    })
+
     it('should allow to destroy toast', () => {
       fixtureEl.innerHTML = '<div></div>'
 
