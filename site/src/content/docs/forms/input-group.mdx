@@ -250,6 +250,10 @@ Multiple add-ons are supported and can be mixed with checkbox and radio input ve
 
 ### Segmented buttons
 
+<Callout>
+The split toggle icons use [Bootstrap Icons]([[config:icons]]), which isn’t included with Bootstrap. The icon font CSS alone will not fill in a `<use>` reference; include the icons sprite or replace the `<svg>` elements with your own icons so the chevrons render.
+</Callout>
+
 <Example code={`<div class="input-group mb-3">
     <button type="button" class="btn-outline theme-secondary input-group-btn">Action</button>
     <button type="button" class="btn-outline theme-secondary input-group-btn menu-toggle-split" data-bs-toggle="menu" aria-expanded="false">
