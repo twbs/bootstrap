@@ -24,6 +24,7 @@
   // later on to override this initial width.
   flex-shrink: 0;
   width: 100%;
+  min-width: 0px;
   max-width: 100%; // Prevent `.col-auto`, `.col` (& responsive variants) from breaking out the grid
 }
 
