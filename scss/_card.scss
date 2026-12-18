@@ -104,7 +104,7 @@ $card-tokens: defaults(
 
   .card-header {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     padding: var(--card-cap-padding-y) var(--card-cap-padding-x);
     margin-bottom: 0; // Removes the default margin-bottom of <hN>
     color: var(--theme-contrast, var(--card-cap-color));
