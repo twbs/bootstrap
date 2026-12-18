@@ -231,6 +231,10 @@ $table-striped-columns-order: even !default;
 
     @include container-breakpoint-down($breakpoint) {
       .#{$prefix}table-stacked {
+        > .table-group-divider {
+          border-block-start: 0;
+        }
+
         > thead {
           position: absolute;
           width: 1px;
