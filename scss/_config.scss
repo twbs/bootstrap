@@ -5,7 +5,7 @@
 //
 // Variables and settings not related to theme, components, and more go here. It does include layout.
 
-// Merge overrides on top of defaults, stripping null entries.
+// Merge overrides on top of defaults, nested maps included, stripping null entries.
 // Null values let users remove map keys via @use ... with().
 // Accepts a list as $defaults (converted to a map with `true` values).
 @function defaults($defaults, $overrides) {
@@ -16,10 +16,12 @@
     }
     $defaults: $map;
   }
-  $merged: map.merge($defaults, $overrides);
+  $merged: map.deep-merge($defaults, $overrides);
   @each $key, $value in $merged {
     @if $value == null {
       $merged: map.remove($merged, $key);
+    } @else if meta.type-of($value) == "map" {
+      $merged: map.set($merged, $key, defaults($value, ()));
     }
   }
   @return $merged;
