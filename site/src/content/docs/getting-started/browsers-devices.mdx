@@ -18,8 +18,8 @@ Browserslist joins these lines with OR, not AND. The `>=` lines do not narrow `l
 | Chrome | 138 |
 | Edge | 138 |
 | Firefox | 147 |
-| Safari (macOS) | 26 |
-| Safari (iOS and iPadOS) | 26 |
+| Safari (macOS) | 18.6 |
+| Safari (iOS and iPadOS) | 18.7 |
 </BsTable>
 
 Alternative browsers built on these engines (Chromium-based browsers like Brave, Opera, or Vivaldi, and browsers using WebKit on iOS) are not explicitly tested, but should be fully supported at equivalent engine versions.
@@ -28,7 +28,7 @@ To measure coverage yourself, run `npx browserslist --coverage` in a clone of th
 
 ### Why these versions?
 
-Bootstrap’s CSS is written against the modern platform baseline: [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark) for [color modes]([[docsref:/customize/color-modes]]), `oklch()` and `color-mix()` for the [color system]([[docsref:/customize/color]]), native CSS nesting, container queries, and `:has()`. Together these targets cover about 86% of global browser usage. The share moves as Can I Use updates its data.
+Bootstrap’s CSS is written against the modern platform baseline: [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark) for [color modes]([[docsref:/customize/color-modes]]), `oklch()` and `color-mix()` for the [color system]([[docsref:/customize/color]]), native CSS nesting, container queries, and `:has()`. Together these targets cover about 89% of global browser usage. Browserslist reports Safari 18.5 through 18.7 as a group. Its estimate includes the whole group.
 
 Unlike previous major versions, Bootstrap 6 does not ship fallbacks, prefixes, or polyfills for browsers below this floor. Pages will not render correctly in unsupported browsers—most visibly, colors depending on `light-dark()` will not resolve.
 
@@ -57,7 +57,7 @@ The floors clear more of the platform than the components currently use. All of 
 - `@layer`, which our [layer order]([[docsref:/getting-started/approach]]) depends on
 - `:focus-visible` for keyboard-only focus styling
 - Container query units and `subgrid`
-- `content-visibility`, `transition-behavior: allow-discrete`, and `@starting-style`, which together animate `<details>` and `<dialog>` open and closed
+- `content-visibility`, `transition-behavior: allow-discrete`, and `@starting-style` for progressive animation. Support for individual transitions varies.
 - Unprefixed `backdrop-filter`
 - `text-wrap: balance`
 - Range syntax in media queries, such as `@media (width >= 1024px)`
@@ -79,8 +79,9 @@ We'll look for more ways to incorporate these features into Bootstrap as we cont
 
 These features are not fully supported across our browser targets:
 
-- **Anchor positioning** is incomplete in Firefox 147 and Safari 26.
+- **CSS anchor positioning** requires Safari 26 or later. Bootstrap uses Floating UI for placement.
 - **Invoker Commands API** (`command` / `commandfor`) requires Safari 26.2.
+- **The `scrollend` event** requires Safari 26.2. Scrollspy uses a timer where this event is unavailable.
 - **Customizable `<select>`** (`appearance: base-select`) is unavailable in Firefox.
 - **`text-box`** (`text-box-trim`) requires Firefox 154.
 
@@ -100,8 +101,8 @@ Generally speaking, Bootstrap supports the latest versions of each major platfor
 | Platform | Supported browsers |
 | --- | --- |
 | Android | Chrome (last two major versions) |
-| iOS and iPadOS | Safari 26+, Chrome (uses WebKit on iOS) |
-| Windows, macOS, Linux | Chrome 138+, Edge 138+, Firefox 147+; Safari 26+ on macOS |
+| iOS and iPadOS | Safari 18.7+, Chrome (uses WebKit on iOS) |
+| Windows, macOS, Linux | Chrome 138+, Edge 138+, Firefox 147+; Safari 18.6+ on macOS |
 </BsTable>
 
 As with v5, make sure you include the responsive viewport meta tag in your `<head>` for proper rendering on mobile devices:

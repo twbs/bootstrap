@@ -18,8 +18,8 @@ not dead
 Chrome >= 138
 Edge >= 138
 Firefox >= 147
-iOS >= 26
-Safari >= 26
+iOS >= 18.7
+Safari >= 18.6
 
 not and_uc > 0
 not and_qq > 0
