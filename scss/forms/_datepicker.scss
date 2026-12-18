@@ -337,7 +337,7 @@ $datepicker-tokens: defaults(
     font-size: calc(var(--datepicker-font-size) * 6 / 7);
     font-weight: var(--font-weight-semibold);
     line-height: 1.333333;
-    color: var(--datepicker-weekday-color);
+    color: var(--fg-2);
     text-align: center;
     word-break: break-all;
     cursor: pointer;
