@@ -108,6 +108,33 @@ describe('Combobox', () => {
       expect(valueEl).not.toHaveClass('combobox-placeholder')
       expect(fixtureEl.querySelector('input[type="hidden"]').value).toEqual('ca')
     })
+
+    it('should keep the editor value for a pre-selected item without label text', () => {
+      fixtureEl.innerHTML = [
+        '<div class="combobox" data-bs-toggle="combobox">',
+        '  <input class="form-control combobox-input" name="date_format" type="text" value="EEEE, d. MMMM yyyy">',
+        '</div>',
+        '<div class="menu">',
+        '  <button class="menu-item selected" type="button" data-bs-value="EEEE, d. MMMM yyyy" aria-selected="true"></button>',
+        '  <button class="menu-item" type="button" data-bs-value="dd.MM.yyyy" aria-selected="false"></button>',
+        '</div>'
+      ].join('')
+      const toggleEl = fixtureEl.querySelector('[data-bs-toggle="combobox"]')
+      const editorEl = fixtureEl.querySelector('.combobox-input')
+
+      const combobox = new Combobox(toggleEl, { allowCustom: true })
+
+      expect(editorEl.value).toEqual('EEEE, d. MMMM yyyy')
+      expect(combobox.getValues()).toEqual(['EEEE, d. MMMM yyyy'])
+    })
+
+    it('should show the value of a pre-selected item without label text', () => {
+      const preSelected = '<button class="menu-item selected" type="button" data-bs-value="ca"></button>'
+      const { valueEl } = makeCombobox({ name: 'country' }, markup({ items: preSelected }))
+
+      expect(valueEl.textContent).toEqual('ca')
+      expect(fixtureEl.querySelector('input[type="hidden"]').value).toEqual('ca')
+    })
   })
 
   describe('show', () => {
