@@ -189,6 +189,10 @@ $form-control-sizes: defaults(
     background-position: var(--control-select-bg-position);
     background-size: var(--control-select-bg-size);
 
+    &:dir(rtl) {
+      --control-select-bg-position: left .75rem center;
+    }
+
     &[multiple],
     &[size]:not([size="1"]) {
       padding-inline-end: var(--control-padding-x);
