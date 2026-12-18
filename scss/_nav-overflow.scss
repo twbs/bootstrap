@@ -1,3 +1,6 @@
+@use "sass:list";
+@use "layout/breakpoints" as *;
+
 // Nav Overflow (Priority+ Pattern)
 //
 // A responsive navigation pattern that automatically moves items
@@ -42,6 +45,21 @@
   // Container item for overflow
   .nav-overflow-item {
     margin-inline-start: auto;
+  }
+
+  // An active alignment utility positions the visible items and toggle together.
+  @include loop-breakpoints-up() using ($breakpoint, $prefix) {
+    $alignment-classes: ();
+
+    @each $alignment in start, end, center, between, around, evenly {
+      $alignment-classes: list.append($alignment-classes, ".#{$prefix}justify-content-#{$alignment}", comma);
+    }
+
+    @include media-breakpoint-up($breakpoint) {
+      .nav-overflow > .nav:is(#{$alignment-classes}) > .nav-overflow-item {
+        margin-inline-start: 0;
+      }
+    }
   }
 
   // Remove the inline line box so an icon-only toggle centers its icon.
