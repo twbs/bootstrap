@@ -84,6 +84,8 @@ Use `grid-cols-subgrid` to have a nested `.grid` adopt the column tracks of its 
 
 In the example below, the parent grid’s three columns are unevenly sized (`2fr 1fr 1fr`). The nested grid in the last row uses `grid-cols-subgrid` to line up with those same column tracks rather than splitting into three equal columns of its own.
 
+A query container cannot be a subgrid, so a `.grid` with `grid-cols-subgrid` is not a query container. Responsive `.g-col-*` and `.g-start-*` classes on its items respond to the width of the closest ancestor query container, usually the parent `.grid`.
+
 <Example class="bd-example-cssgrid" code={`<div class="grid text-center" style="grid-template-columns: 2fr 1fr 1fr;">
     <div>Column (2fr)</div>
     <div>Column (1fr)</div>
