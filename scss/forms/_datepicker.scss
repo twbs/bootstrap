@@ -123,8 +123,11 @@ $datepicker-tokens: defaults(
       var(--datepicker-transition-timing)
     );
 
+    // Cap by the viewport, not by 100%: the popup is sized to its content, and
+    // a percentage there counts as 0, so the popup came out too narrow to fit
+    // several months side by side.
     [data-vc="column"] {
-      min-inline-size: min(240px, 100%);
+      min-inline-size: min(240px, calc(100dvw - 1rem - 2 * (var(--datepicker-padding) + var(--datepicker-border-width))));
     }
 
     &:dir(rtl) {
