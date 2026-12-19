@@ -159,6 +159,8 @@ For transparency into our release cycle and in striving to maintain backward com
 
 See [the Releases section of our GitHub project](https://github.com/twbs/bootstrap/releases) for changelogs for each release version of Bootstrap. Release announcement posts on [the official Bootstrap blog](https://blog.getbootstrap.com/) contain summaries of the most noteworthy changes made in each release.
 
+<a href="https://world.zeroshot.sh/?style=world#replay/f655278d5cfa47998825beda"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/EivMeyer/bootstrap/f9d834f3971f99697ac5dbceadb6a28a48e2633b/bootstrap-history.jpg"><img src="https://raw.githubusercontent.com/EivMeyer/bootstrap/f9d834f3971f99697ac5dbceadb6a28a48e2633b/bootstrap-history.gif" width="416" alt="Bootstrap’s source tree from Less to Sass, 2011 to 2026"></picture><br>Explore Bootstrap’s history on an interactive map</a>
+
 ## Creators
 
 ### Mark Otto
