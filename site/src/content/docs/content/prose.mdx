@@ -10,6 +10,7 @@ css_layer: content
 Wrap your content in the `.prose` class to get modified font-size, line-height, and spacing specifically designed for long form content that originates from source Markdown files or WYSIWYG editors. Here’s what we do with that class:
 
 - Set a base `font-size`, `line-height`, and some local CSS variables on the parent element.
+- Fill the width of the parent. The layout around `.prose` decides its width and alignment. See [Width and alignment](#width-and-alignment).
 - Normalize the spacing of lists
 - Set a default `margin-bottom` for headings.
 - Some headings get an additional `margin-top` to ensure proper spacing between headings and other content.
@@ -20,6 +21,31 @@ Wrap your content in the `.prose` class to get modified font-size, line-height, 
 <Callout>
   The `.not-prose` utility class can be used to opt out of `.prose` typography styles in specific elements. This is useful for components that have their own styling, such as code snippets or examples. Adding a `.prose` within a `.not-prose` won’t work.
 </Callout>
+
+## Width and alignment
+
+`.prose` doesn’t set a width or center itself. It fills its parent, like a paragraph does, so the layout around it decides how wide the content is: a container, a grid column, a card, or a flex or grid item.
+
+Long lines are harder to read, and for people with some reading or vision disabilities they can become a barrier. WCAG’s [Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html) success criterion (1.4.8, level AAA) asks that people can get blocks of text no wider than 80 characters (40 for Chinese, Japanese and Korean). Treat this as a guide rather than a fixed value: the right width depends on your font, your language and your content. The examples below use `65ch`, a common choice for running text.
+
+For an article on a wide page, limit the content width and center it:
+
+```html
+<article class="prose mx-auto" style="max-width: 65ch">
+  …
+</article>
+```
+
+The `ch` unit is the width of the “0” character, so `65ch` holds about 65 characters of text, depending on the font. It follows the font size, so the line length stays the same when `--bs-content-font-size` changes. To set the limit once for every article, use your own CSS:
+
+```css
+.article {
+  max-width: 65ch;
+  margin-inline: auto;
+}
+```
+
+The limit applies to everything inside the element, tables and code blocks too. When a page mixes running text with wide tables, put the limit on a wrapper around the text and leave the tables outside it.
 
 ## Example
 

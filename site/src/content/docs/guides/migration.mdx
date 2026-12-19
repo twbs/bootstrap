@@ -184,6 +184,10 @@ See the [programmatic API]([[docsref:/getting-started/javascript#component-insta
 
 Review these changes when you upgrade from v6.0.0-alpha.2 to alpha 3.
 
+### Prose
+
+- **`.prose` no longer limits its width or centers itself.** It drops `max-width: 1000px` and `margin-inline: auto` and fills its parent. As a flex or grid item, it no longer shrinks to its content and moves to the middle. To keep the previous look, add `.mx-auto` and a `max-width` to the `.prose` element. Consider a width in `ch`, which follows the font size, instead of `1000px`. See [Prose]([[docsref:/content/prose#width-and-alignment]]).
+
 ### CSS customization
 
 Token names below use the unprefixed Sass source names. In Bootstrap’s compiled CSS, they use the `--bs-` prefix.
