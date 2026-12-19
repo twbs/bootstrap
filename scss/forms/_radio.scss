@@ -35,7 +35,7 @@ $radio-tokens: defaults(
     height: var(--radio-size);
     margin-block: var(--radio-margin-block);
     appearance: none;
-    background-color: var(--theme-bg, var(--radio-bg));
+    background-color: var(--radio-bg);
     border: 1px solid var(--theme-bg, var(--radio-border-color));
     // stylelint-disable-next-line property-disallowed-list
     border-radius: 50%;
