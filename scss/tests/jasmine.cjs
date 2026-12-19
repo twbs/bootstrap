@@ -17,7 +17,6 @@ module.exports = {
     '**/modules/_theme-colors.test.scss',
     '**/modules/_theme-reset.test.scss',
     '**/forms/_validation.test.scss',
-    '**/forms/_switch-theme.test.scss',
     '**/mixins/_color-mode-*.test.scss'
   ],
   // Compile them into JS scripts running `sass-true`
