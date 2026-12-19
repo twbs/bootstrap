@@ -60,7 +60,7 @@ $switch-tokens: defaults(
       width: var(--switch-indicator-width);
       height: var(--switch-indicator-height);
       content: "";
-      background-color: var(--theme-contrast, var(--switch-indicator-bg));
+      background-color: var(--switch-indicator-bg);
       // stylelint-disable-next-line property-disallowed-list
       border-radius: 10rem;
       box-shadow: 0 1px 2px rgb(0 0 0 / .1);
