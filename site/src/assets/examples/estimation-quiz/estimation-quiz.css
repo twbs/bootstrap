@@ -1,0 +1,30 @@
+.quiz-header,
+.quiz-main {
+  max-width: 720px;
+}
+
+.quiz-answers .btn-check {
+  justify-content: flex-start;
+  text-align: start;
+  white-space: normal;
+}
+
+.quiz-answers .answer-correct {
+  border-color: var(--bs-success);
+  box-shadow: 0 0 0 .2rem rgb(var(--bs-success-rgb) / .25);
+}
+
+.quiz-answers .answer-incorrect {
+  border-color: var(--bs-danger);
+  box-shadow: 0 0 0 .2rem rgb(var(--bs-danger-rgb) / .25);
+}
+
+.quiz-progress-bar {
+  transition: width .3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-progress-bar {
+    transition: none;
+  }
+}

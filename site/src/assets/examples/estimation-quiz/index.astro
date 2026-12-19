@@ -1,0 +1,82 @@
+---
+export const title = 'Estimation quiz example'
+export const extra_css = ['estimation-quiz.css']
+export const extra_js = [{ src: 'estimation-quiz.js' }]
+export const body_class = 'bg-1'
+---
+
+<div class="container py-5">
+  <header class="quiz-header mx-auto text-center mb-4">
+    <h1 class="fs-5xl fw-normal">Estimation quiz</h1>
+    <p class="fs-lg fg-2">How well can you estimate sizes, weights, and distances? Pick the closest answer for each of the 10 questions. The quiz uses cards, toggle buttons, a progress bar, badges, toasts, a list group, and a results dialog.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3" aria-label="Quiz status">
+      <span class="badge badge-subtle theme-primary fs-base" id="questionBadge">Question 1 of 10</span>
+      <span class="badge badge-subtle theme-success fs-base" id="scoreBadge">Score: 0</span>
+      <span class="badge badge-subtle theme-warning fs-base" id="streakBadge">Streak: 0</span>
+    </div>
+    <div class="progress mt-3" role="progressbar" aria-label="Quiz progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="quizProgress">
+      <div class="progress-bar quiz-progress-bar" id="quizProgressBar" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main class="quiz-main mx-auto">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold" id="questionLabel">Question 1</span>
+        <span class="badge theme-secondary" id="questionCategory">Estimation</span>
+      </div>
+      <div class="card-body">
+        <h2 class="h4 card-title" id="questionText">Loading question</h2>
+        <form id="quizForm">
+          <fieldset>
+            <legend class="visually-hidden">Choose the closest answer</legend>
+            <div class="d-grid gap-2 mt-3 quiz-answers" id="answerGroup" role="group" aria-label="Answer choices"></div>
+          </fieldset>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn-solid theme-primary" id="checkButton">Check answer</button>
+            <button type="button" class="btn-outline theme-secondary" id="nextButton" hidden>Next question</button>
+            <button type="button" class="btn-outline theme-secondary" id="restartButton">Restart quiz</button>
+          </div>
+        </form>
+        <div class="mt-4" id="feedbackRegion" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <section aria-labelledby="historyHeading">
+      <h2 class="h5" id="historyHeading">Answer history</h2>
+      <ol class="list-group list-group-numbered" id="historyList">
+        <li class="list-group-item fg-2" id="historyEmpty">No answers yet. Your answered questions will appear here.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="mt-5 pt-4 border-top text-center fg-2 small">
+    <p class="mb-1">Built with Bootstrap. Play the daily estimation game at <a href="https://www.magnitudle.net/">magnitudle</a>.</p>
+    <p class="mb-0">Figures in this quiz are estimates. Verify measurements manually or with a physical tool before relying on them.</p>
+  </footer>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="feedbackToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <strong class="me-auto" id="toastTitle">Quiz feedback</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body" id="toastBody">Answer a question to see feedback here.</div>
+  </div>
+</div>
+
+<dialog class="dialog" id="resultsDialog" aria-labelledby="resultsDialogLabel">
+  <div class="dialog-header">
+    <h2 class="dialog-title h4" id="resultsDialogLabel">Your results</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+  </div>
+  <div class="dialog-body">
+    <p class="fs-lg mb-2" id="resultsSummary">You scored 0 of 10.</p>
+    <p class="fg-2 mb-0" id="resultsBand">Keep practicing your estimates.</p>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Close</button>
+    <button type="button" class="btn-solid theme-primary" id="playAgainButton">Play again</button>
+  </div>
+</dialog>

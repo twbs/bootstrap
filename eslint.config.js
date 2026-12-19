@@ -398,11 +398,12 @@ const eslintConfig = [
     }
   },
 
-  // site cheatsheet/sidebars — module, no-unresolved off
+  // site cheatsheet/sidebars/estimation-quiz — module, no-unresolved off
   {
     files: [
       'site/src/assets/examples/cheatsheet/cheatsheet.js',
-      'site/src/assets/examples/sidebars/sidebars.js'
+      'site/src/assets/examples/sidebars/sidebars.js',
+      'site/src/assets/examples/estimation-quiz/estimation-quiz.js'
     ],
     languageOptions: {
       sourceType: 'module'
