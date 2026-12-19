@@ -241,10 +241,14 @@ $drawer-backdrop-tokens: defaults(
       @include backdrop-transitions(var(--drawer-transition-duration), var(--drawer-transition-timing));
     }
 
+    .#{$prefix}drawer.drawer-instant::backdrop {
+      @include transition(none);
+    }
+
     // Exit: fade the native backdrop out alongside the drawer. The drawer is
     // kept in the top layer (and thus the ::backdrop is still rendered) for
     // the duration of the exit transition.
-    .#{$prefix}drawer.hiding::backdrop {
+    .#{$prefix}drawer.hiding:not(.drawer-instant)::backdrop {
       background-color: transparent;
       backdrop-filter: blur(0);
     }
@@ -254,7 +258,7 @@ $drawer-backdrop-tokens: defaults(
   // since it only exists when the dialog is in the top layer (no responsive issue).
   @starting-style {
     @include loop-breakpoints-down() using ($breakpoint, $next, $prefix) {
-      .#{$prefix}drawer::backdrop {
+      .#{$prefix}drawer:not(.drawer-instant)::backdrop {
         background-color: transparent;
         backdrop-filter: blur(0);
       }
