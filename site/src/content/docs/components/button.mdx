@@ -101,6 +101,10 @@ You can even roll your own custom sizing with CSS variables:
 
 Use `.btn-icon` for square buttons that contain only an icon. This class sets `aspect-ratio: 1` and removes padding, making the button perfectly square based on its `min-height`. Always include an `aria-label` attribute on icon-only buttons to ensure they are accessible to screen reader users.
 
+<Callout>
+The examples use [Bootstrap Icons]([[config:icons]]), which isn’t included with Bootstrap. The icon font CSS alone will not fill in a `<use>` reference; include the icons sprite or replace the `<svg>` elements with your own icons.
+</Callout>
+
 <Example code={`<button type="button" class="btn-icon" aria-label="Magic">
     <svg class="bi" width="16" height="16" fill="currentColor" aria-hidden="true"><use href="#magic"></use></svg>
   </button>
