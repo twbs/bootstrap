@@ -682,7 +682,9 @@ You can also put the `<caption>` on the top of the table with `.caption-top`.
 
 Add `.table-stacked` to convert a table’s rows into stacked blocks when space is limited. Each row becomes a vertical block with the first cell acting as a bold title and the remaining cells displayed as label–value pairs. Labels are generated from `data-cell` attributes on each `<td>`.
 
-Both `.table-stacked` and `.table-responsive` use container queries, so the `.table-responsive` wrapper is required as the query container. Use `.md:table-stacked`, `.lg:table-stacked`, etc. to only stack below a specific container width. The default `.table-stacked` always stacks.
+Use `.md:table-stacked`, `.lg:table-stacked`, etc. to stack only below a specific **container** width. The `.table-responsive` wrapper provides that query container. The default `.table-stacked` always stacks.
+
+The same breakpoint prefix can measure different widths. For example, at an 800px viewport width, `.md:table-stacked` stacks a table in a 680px-wide wrapper, while `.md:d-none` hides a button based on the viewport width. See [container queries]([[docsref:/layout/breakpoints#container-queries]]) for the distinction.
 
 <ResizableExample code={`
 <div class="table-responsive">
@@ -754,7 +756,7 @@ Both `.table-stacked` and `.table-responsive` use container queries, so the `.ta
 
 Responsive tables allow tables to be scrolled horizontally with ease. Make any table responsive across all viewports by wrapping a `.table` with `.table-responsive`. Or, pick a maximum breakpoint with which to have a responsive table up to by using `.{sm|md|lg|xl|2xl}:table-responsive`.
 
-The `.table-responsive` wrapper also acts as the container query context for [stacked tables](#stacked-tables).
+Breakpoint-specific scrolling uses the **viewport** width. The wrapper remains a query container for [stacked tables](#stacked-tables) even when horizontal scrolling is not active.
 
 <Callout type="warning">
 Responsive tables make use of `overflow-y: hidden`, which clips off any content that goes beyond the bottom or top edges of the table. In particular, this can clip off menus and other third-party widgets.
