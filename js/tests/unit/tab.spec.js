@@ -633,6 +633,25 @@ describe('Tab', () => {
       expect(spyPrevent).not.toHaveBeenCalled()
     })
 
+    it('should skip tabs in a disabled fieldset during keyboard navigation', () => {
+      fixtureEl.innerHTML = [
+        '<div class="nav">',
+        '  <button class="nav-link active" data-bs-toggle="tab">First</button>',
+        '  <fieldset disabled><button class="nav-link" data-bs-toggle="tab">Second</button></fieldset>',
+        '  <button class="nav-link" data-bs-toggle="tab">Third</button>',
+        '</div>'
+      ].join('')
+
+      const [first, second, third] = fixtureEl.querySelectorAll('button')
+      Tab.getOrCreateInstance(first)
+      first.focus()
+      first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+
+      expect(second).not.toHaveClass('active')
+      expect(third).toHaveClass('active')
+      expect(document.activeElement).toBe(third)
+    })
+
     it('if keydown event is right/down arrow, handle it', () => {
       fixtureEl.innerHTML = [
         '<div class="nav">',

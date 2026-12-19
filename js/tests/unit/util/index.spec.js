@@ -274,6 +274,22 @@ describe('Util', () => {
       expect(Util.isDisabled(div1)).toBeFalse()
     })
 
+    it('should respect a disabled fieldset except in its first legend', () => {
+      fixtureEl.innerHTML = [
+        '<fieldset disabled>',
+        '  <legend><button>Enable</button></legend>',
+        '  <input>',
+        '</fieldset>'
+      ].join('')
+
+      const input = fixtureEl.querySelector('input')
+      expect(Util.isDisabled(fixtureEl.querySelector('button'))).toBeFalse()
+      expect(Util.isDisabled(input)).toBeTrue()
+
+      fixtureEl.querySelector('fieldset').disabled = false
+      expect(Util.isDisabled(input)).toBeFalse()
+    })
+
     it('should return false if the element is not disabled ', () => {
       fixtureEl.innerHTML = [
         '<div>',
