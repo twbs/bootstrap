@@ -6,6 +6,7 @@
  */
 
 import EventHandler from '../dom/event-handler.js'
+import { callSafely } from './index.js'
 
 /**
  * Constants
@@ -93,7 +94,7 @@ const enableHashTarget = (namespace: string, handler: HashTargetHandler): void =
   EventHandler.on(window, `load${namespace}`, onHash)
   EventHandler.on(window, `hashchange${namespace}`, onHash)
   if (document.readyState === 'complete') {
-    onHash()
+    callSafely(onHash)
   }
 }
 

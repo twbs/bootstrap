@@ -111,13 +111,14 @@ $spinner-grow-tokens: defaults(
 
   // Generic class for rotating custom spinners
   .spinner-rotate {
-    animation: 1s linear infinite spinner-border;
+    animation: var(--spinner-animation-speed, 1s) linear infinite spinner-border;
   }
 
   @if $enable-reduced-motion {
     @media (prefers-reduced-motion: reduce) {
       .spinner-border,
-      .spinner-grow {
+      .spinner-grow,
+      .spinner-rotate {
         --spinner-animation-speed: 1.5s;
       }
     }
