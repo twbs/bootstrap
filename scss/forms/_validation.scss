@@ -305,9 +305,21 @@ $validation-states: defaults(
     }
   }
 
-  .form-range:has(.form-range-input.is-#{$state}) {
+  .form-range:has(> .form-range-input.is-#{$state}) {
     ~ .#{$state}-feedback,
     ~ .#{$state}-tooltip { display: block; }
+  }
+
+  @if $state == "invalid" {
+    [data-bs-validate] .form-range:has(> .form-range-input:user-invalid) {
+      ~ .invalid-feedback,
+      ~ .invalid-tooltip { display: block; }
+    }
+  } @else if $state == "valid" {
+    [data-bs-validate~="valid"] .form-range:has(> .form-range-input:user-valid) {
+      ~ .valid-feedback,
+      ~ .valid-tooltip { display: block; }
+    }
   }
 
   // Input group — feedback lives outside the input-group in the parent
@@ -360,9 +372,23 @@ $validation-states: defaults(
     }
   }
 
-  // OTP — validation applies to the wrapper; the visual slots inherit the state.
-  .otp {
-    @include form-validation-state-selector($state) {
+  // OTP — validation applies to the wrapper or its inner `.otp-input` control.
+  .otp.is-#{$state},
+  .otp:has(> .otp-input.is-#{$state}) {
+    .otp-slot {
+      --otp-slot-border-color: var(--#{$theme}-border);
+    }
+
+    .otp-slot-active {
+      @include focus-ring(true, $color: var(--#{$theme}-focus-ring));
+    }
+
+    ~ .#{$state}-feedback,
+    ~ .#{$state}-tooltip { display: block; }
+  }
+
+  @if $state == "invalid" {
+    [data-bs-validate] .otp:has(> .otp-input:user-invalid) {
       .otp-slot {
         --otp-slot-border-color: var(--#{$theme}-border);
       }
@@ -370,6 +396,22 @@ $validation-states: defaults(
       .otp-slot-active {
         @include focus-ring(true, $color: var(--#{$theme}-focus-ring));
       }
+
+      ~ .invalid-feedback,
+      ~ .invalid-tooltip { display: block; }
+    }
+  } @else if $state == "valid" {
+    [data-bs-validate~="valid"] .otp:has(> .otp-input:user-valid) {
+      .otp-slot {
+        --otp-slot-border-color: var(--#{$theme}-border);
+      }
+
+      .otp-slot-active {
+        @include focus-ring(true, $color: var(--#{$theme}-focus-ring));
+      }
+
+      ~ .valid-feedback,
+      ~ .valid-tooltip { display: block; }
     }
   }
 }
