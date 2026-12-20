@@ -752,6 +752,37 @@ The same breakpoint prefix can measure different widths. For example, at an 800p
 </div>
 ```
 
+### Keep sort controls in sync
+
+If a stacked table uses a separate sort menu in place of sortable column headers, place the menu inside the same `.table-responsive` wrapper. Use a container query with the table's breakpoint instead of a viewport utility such as `.md:d-none`.
+
+```html
+<div class="table-responsive">
+  <label class="table-sort-menu">
+    Sort by
+    <select>
+      <option value="name">Name</option>
+      <option value="type">Type</option>
+    </select>
+  </label>
+  <table class="table md:table-stacked">...</table>
+</div>
+```
+
+```css
+.table-sort-menu {
+  display: none;
+}
+
+@container (width < 768px) {
+  .table-sort-menu {
+    display: block;
+  }
+}
+```
+
+This example uses the default `md` width. If your column headers contain interactive controls, hide those controls (not the header text) in the same query so they cannot receive keyboard focus while the headers are visually hidden.
+
 ## Responsive tables
 
 Responsive tables allow tables to be scrolled horizontally with ease. Make any table responsive across all viewports by wrapping a `.table` with `.table-responsive`. Or, pick a maximum breakpoint with which to have a responsive table up to by using `.{sm|md|lg|xl|2xl}:table-responsive`.
