@@ -332,7 +332,8 @@ class Carousel extends BaseComponent {
   }
 
   protected _keydown(event: BootstrapEvent): void {
-    if (/input|textarea/i.test((event.target as HTMLElement).tagName)) {
+    const { target } = event
+    if (target instanceof HTMLElement && (target.closest('input, textarea, select') || target.isContentEditable)) {
       return
     }
 
