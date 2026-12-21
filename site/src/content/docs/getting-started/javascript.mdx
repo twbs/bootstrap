@@ -49,12 +49,20 @@ Each plugin module also exports its configuration object type (for example `Tool
 
 While the Bootstrap CSS can be used with any framework, **the Bootstrap JavaScript is not fully compatible with JavaScript frameworks like React, Vue, and Angular** which assume full knowledge of the DOM. Both Bootstrap and the framework may attempt to mutate the same DOM element, resulting in bugs like menus that are stuck in the "open" position.
 
-A better alternative for those using this type of frameworks is to use a framework-specific package **instead of** the Bootstrap JavaScript. Here are some of the most popular options:
+A better alternative for those using this type of frameworks is to use a framework-specific package **instead of** the Bootstrap JavaScript. Here are some options:
 
-- React: [React Bootstrap](https://react-bootstrap.github.io/) (Bootstrap 5)
-- Vue 2: [BootstrapVue](https://bootstrap-vue.org/) (Bootstrap 4)
-- Vue 3: [BootstrapVueNext](https://bootstrap-vue-next.github.io/bootstrap-vue-next/) (Bootstrap 5)
-- Angular: [ng-bootstrap](https://ng-bootstrap.github.io/) (Bootstrap 5) or [ngx-bootstrap](https://valor-software.com/ngx-bootstrap) (Bootstrap 5)
+<BsTable class="table">
+| Framework | Project | Bootstrap version | NPM |
+| --- | --- | --- | --- |
+| React | [Idea React](https://idea-react.pages.dev/) | 6 | [![Idea React NPM version](https://img.shields.io/npm/v/idea-react/next)](https://www.npmjs.com/package/idea-react?activeTab=versions) |
+| React | [React Bootstrap](https://react-bootstrap.github.io/) | 5 | [![React Bootstrap NPM version](https://img.shields.io/npm/v/react-bootstrap)](https://www.npmjs.com/package/react-bootstrap) |
+| Vue 2 | [BootstrapVue](https://bootstrap-vue.org/) | 4 | [![BootstrapVue NPM version](https://img.shields.io/npm/v/bootstrap-vue)](https://www.npmjs.com/package/bootstrap-vue) |
+| Vue 3 | [BootstrapVueNext](https://bootstrap-vue-next.github.io/bootstrap-vue-next/) | 5 | [![BootstrapVueNext NPM version](https://img.shields.io/npm/v/bootstrap-vue-next)](https://www.npmjs.com/package/bootstrap-vue-next) |
+| Angular | [ng-bootstrap](https://ng-bootstrap.github.io/) | 5 | [![ng-bootstrap NPM version](https://img.shields.io/npm/v/%40ng-bootstrap%2Fng-bootstrap)](https://www.npmjs.com/package/@ng-bootstrap/ng-bootstrap) |
+| Angular | [ngx-bootstrap](https://valor-software.com/ngx-bootstrap) | 5 | [![ngx-bootstrap NPM version](https://img.shields.io/npm/v/ngx-bootstrap)](https://www.npmjs.com/package/ngx-bootstrap) |
+</BsTable>
+
+Idea React wraps some Bootstrap JavaScript plugins and manages their lifecycle.
 
 ## Using Bootstrap as a module
 
