@@ -1045,6 +1045,24 @@ describe('OtpInput', () => {
   })
 
   describe('form integration', () => {
+    it('should synchronize the slots when a form in a shadow root resets', async () => {
+      fixtureEl.innerHTML = '<div class="otp-host"></div>'
+      const shadowRoot = fixtureEl.querySelector('.otp-host').attachShadow({ mode: 'open' })
+      shadowRoot.innerHTML = `<form>${getOtpHtml()}</form>`
+      const form = shadowRoot.querySelector('form')
+      const wrapper = form.querySelector('.otp')
+      const input = wrapper.querySelector('input')
+      input.defaultValue = '12'
+      const otp = new OtpInput(wrapper)
+
+      otp.setValue('9876')
+      form.reset()
+      expect(otp.getValue()).toEqual('12')
+      await expect.poll(() => wrapper.querySelector('.otp-slots').textContent).toEqual('12')
+
+      otp.dispose()
+    })
+
     it('should synchronize slots with the reset value and honor a canceled reset', async () => {
       fixtureEl.innerHTML = `<form>${getOtpHtml()}<button type="reset">Reset</button></form>`
       const form = fixtureEl.querySelector('form')
