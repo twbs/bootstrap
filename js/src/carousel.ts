@@ -340,7 +340,7 @@ class Carousel extends BaseComponent {
 
     event.preventDefault()
     this._pauseFromInteraction()
-    if ((key === ARROW_RIGHT_KEY) !== isRTL()) {
+    if (key === (isRTL() ? ARROW_LEFT_KEY : ARROW_RIGHT_KEY)) {
       this.next()
     } else {
       this.prev()
