@@ -332,20 +332,15 @@ class Carousel extends BaseComponent {
   }
 
   protected _keydown(event: BootstrapEvent): void {
-    const { target } = event
-    if (target instanceof HTMLElement && (target.closest('input, textarea, select') || target.isContentEditable)) {
-      return
-    }
-
-    const { key } = event
-    if (key !== ARROW_LEFT_KEY && key !== ARROW_RIGHT_KEY) {
+    const { key, target } = event as KeyboardEvent & { target: HTMLElement }
+    if ((key !== ARROW_LEFT_KEY && key !== ARROW_RIGHT_KEY) ||
+        target.closest?.('input,textarea,select') || target.isContentEditable) {
       return
     }
 
     event.preventDefault()
     this._pauseFromInteraction()
-
-    if (key === (isRTL() ? ARROW_LEFT_KEY : ARROW_RIGHT_KEY)) {
+    if ((key === ARROW_RIGHT_KEY) !== isRTL()) {
       this.next()
     } else {
       this.prev()
