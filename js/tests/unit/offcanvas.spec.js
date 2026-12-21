@@ -426,6 +426,33 @@ describe('Offcanvas', () => {
       })
     })
 
+    it('should settle a new placement before opening without a backdrop or scroll lock', () => {
+      return new Promise(resolve => {
+        fixtureEl.innerHTML = '<div class="offcanvas"></div>'
+
+        const offCanvasEl = fixtureEl.querySelector('.offcanvas')
+        const offCanvas = new Offcanvas(offCanvasEl, { backdrop: false, scroll: true })
+        const getBoundingClientRect = offCanvasEl.getBoundingClientRect.bind(offCanvasEl)
+        const measure = spyOn(offCanvasEl, 'getBoundingClientRect').and.callFake(() => {
+          expect(offCanvasEl).toHaveClass('offcanvas-end')
+          expect(offCanvasEl).toHaveClass('offcanvas-preparing')
+          expect(offCanvasEl).not.toHaveClass('showing')
+
+          return getBoundingClientRect()
+        })
+
+        offCanvasEl.addEventListener('shown.bs.offcanvas', () => {
+          expect(measure).toHaveBeenCalledTimes(1)
+          expect(offCanvasEl).not.toHaveClass('offcanvas-preparing')
+          offCanvas.dispose()
+          resolve()
+        })
+
+        offCanvasEl.classList.add('offcanvas-end')
+        offCanvas.show()
+      })
+    })
+
     it('should not fire shown when show is prevented', () => {
       return new Promise((resolve, reject) => {
         fixtureEl.innerHTML = '<div class="offcanvas"></div>'
