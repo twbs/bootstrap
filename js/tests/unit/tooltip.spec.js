@@ -1055,6 +1055,25 @@ describe('Tooltip', () => {
       })
     })
 
+    it('should show a tooltip whose data-bs-custom-class wraps over several lines', () => {
+      return new Promise(resolve => {
+        fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Another tooltip" data-bs-custom-class="custom-class\n  custom-class-2 "></a>'
+
+        const tooltipEl = fixtureEl.querySelector('a')
+        const tooltip = new Tooltip(tooltipEl)
+
+        tooltipEl.addEventListener('shown.bs.tooltip', () => {
+          const tip = document.querySelector('.tooltip')
+          expect(tip).toHaveClass('custom-class')
+          expect(tip).toHaveClass('custom-class-2')
+
+          resolve()
+        })
+
+        tooltip.show()
+      })
+    })
+
     it('should show a tooltip with custom class provided as a function in config', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Another tooltip" data-class-a="custom-class-a" data-class-b="custom-class-b"></a>'
