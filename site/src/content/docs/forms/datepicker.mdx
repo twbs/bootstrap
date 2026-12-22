@@ -100,12 +100,12 @@ Use a `<div>` for the wrapper when it contains a button. Keep the label outside.
 
 ### Date of birth
 
-Use the calendar heading to choose a month or year. Set a minimum date and disable future dates.
+Use the calendar heading to choose a month or year. Set `data-bs-date-max="today"` to disable future dates.
 
 <Example code={`<div class="form-field">
     <label for="datepickerBirthday" class="form-label">Date of birth</label>
     <div class="form-control form-adorn max-w-100" style="inline-size: 16rem;">
-      <input type="text" class="form-ghost" id="datepickerBirthday" name="birthday" value="1990-06-15" data-bs-toggle="datepicker" data-bs-toggle-element="#datepickerBirthdayButton" data-bs-show-on-focus="false" data-bs-locale="en-GB" data-bs-date-min="1900-01-01" data-bs-vcp-options='{"disableDatesFuture": true}' aria-describedby="datepickerBirthdayHelp" autocomplete="bday" placeholder="DD/MM/YYYY">
+      <input type="text" class="form-ghost" id="datepickerBirthday" name="birthday" value="1990-06-15" data-bs-toggle="datepicker" data-bs-toggle-element="#datepickerBirthdayButton" data-bs-show-on-focus="false" data-bs-locale="en-GB" data-bs-date-min="1900-01-01" data-bs-date-max="today" aria-describedby="datepickerBirthdayHelp" autocomplete="bday" placeholder="DD/MM/YYYY">
       <button type="button" class="btn-icon" id="datepickerBirthdayButton" aria-label="Choose date of birth">
         <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#calendar-week" /></svg>
       </button>
@@ -321,8 +321,8 @@ Add `data-bs-toggle="datepicker"` to a button or text input.
 | `data-bs-selection-mode` | `single`, `multiple`, or `multiple-ranged`. |
 | `data-bs-display-months-count` | Number of displayed months. |
 | `data-bs-first-weekday` | First weekday, from `0` (Sunday) to `6` (Saturday). |
-| `data-bs-date-min` | Minimum date in `YYYY-MM-DD` format. |
-| `data-bs-date-max` | Maximum date in `YYYY-MM-DD` format. |
+| `data-bs-date-min` | Minimum date in `YYYY-MM-DD` format or `today`. |
+| `data-bs-date-max` | Maximum date in `YYYY-MM-DD` format or `today`. |
 | `data-bs-invalid-date-message` | Error message for invalid or unavailable typed dates. |
 | `data-bs-range-end-message` | Screen reader announcement after choosing a range start. |
 | `data-bs-locale` | Locale used for displayed dates. |
@@ -331,7 +331,6 @@ Add `data-bs-toggle="datepicker"` to a button or text input.
 | `data-bs-position-element` | Position target selector. |
 | `data-bs-placement` | `left`, `center`, `right`, or `auto`. |
 | `data-bs-datepicker-theme` | `light`, `dark`, or `auto`. Omit it to inherit. |
-| `data-bs-vcp-options` | JSON object of supported Vanilla Calendar Pro settings. |
 </BsTable>
 
 ```html
@@ -359,8 +358,8 @@ const datepicker = new bootstrap.Datepicker(datepickerEl, {
 <BsTable>
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `dateMin` | string, number, Date | `null` | Minimum selectable date. Format: `YYYY-MM-DD` |
-| `dateMax` | string, number, Date | `null` | Maximum selectable date. Format: `YYYY-MM-DD` |
+| `dateMin` | string, number, Date | `null` | Minimum selectable date. Use `YYYY-MM-DD` or `today` for strings. |
+| `dateMax` | string, number, Date | `null` | Maximum selectable date. Use `YYYY-MM-DD` or `today` for strings. |
 | `invalidDateMessage` | string | `'Enter a valid date available in the calendar.'` | Error message for invalid or unavailable typed dates. |
 | `rangeEndMessage` | string | `'Choose an end date.'` | Screen reader announcement after choosing a range start. |
 | `dateFormat` | object, function | `null` | Date formatting. Pass `Intl.DateTimeFormat` options or a `function(date, locale)`. |
