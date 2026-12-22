@@ -13,6 +13,10 @@
     border: 1px solid color-mix(in srgb, var(--bd-violet) 30%, transparent);
   }
 
+  .bd-example-ratios > [class*="ratio-"] {
+    border-radius: 0;
+  }
+
   .bd-example-rounded-utils {
     display: grid;
     grid-template-columns: repeat(auto-fill, min(9rem, calc((100% - 1rem) / 2)));
