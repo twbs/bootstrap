@@ -214,6 +214,7 @@ $table-striped-columns-order: even !default;
       container-type: inline-size;
 
       @include media-breakpoint-down($breakpoint) {
+        position: relative;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
       }
