@@ -67,8 +67,12 @@ $menu-tokens: defaults(
       display: block;
     }
 
-    &:has(> .submenu.show > .menu.show) > :not(.submenu.show),
-    .menu:has(> .submenu.show > .menu.show) > :not(.submenu.show),
+    // Start from the child, not from the parent's :has(): a parent :has() with a
+    // descendant combinator makes Chrome restyle the whole page on any DOM change.
+    > :not(.submenu.show):has(~ .submenu.show > .menu.show),
+    > .submenu.show:has(> .menu.show) ~ :not(.submenu.show),
+    .menu > :not(.submenu.show):has(~ .submenu.show > .menu.show),
+    .menu > .submenu.show:has(> .menu.show) ~ :not(.submenu.show),
     .submenu.show:has(> .menu.show) > .menu-item {
       display: none;
     }
