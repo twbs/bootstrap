@@ -141,7 +141,7 @@
     "@floating-ui/dom": "^1.8.0",
     "@pagefind/component-ui": "^1.6.0",
     "@stackblitz/sdk": "^1.11.1",
-    "@twbs/bui": "^0.1.19",
+    "@twbs/bui": "^0.1.20",
     "@types/js-yaml": "^4.0.9",
     "@types/mime": "^4.0.0",
     "@vitest/browser": "^5.1.2",
@@ -184,7 +184,7 @@
     "remark": "^15.0.1",
     "remark-html": "^16.0.1",
     "rolldown": "1.2.0",
-    "sass": "^1.103.1",
+    "sass": "^2.2.0",
     "sass-true": "^10.1.0",
     "sharp": "^0.35.6",
     "shelljs": "^0.10.0",
@@ -208,6 +208,7 @@
     ".browserslistrc"
   ],
   "overrides": {
-    "re2js": "^2.8.7"
+    "re2js": "^2.8.7",
+    "sass": "$sass"
   }
 }
