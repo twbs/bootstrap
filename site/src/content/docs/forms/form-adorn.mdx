@@ -98,6 +98,16 @@ Use `.form-adorn-text` for currency symbols, units, domain suffixes, and other t
     <input type="text" class="form-ghost" placeholder="username">
   </label>`} />
 
+## Start and end adornments
+
+A wrapper can hold both a leading and a trailing adornment. Put `.form-adorn-end` on the trailing adornment so it is ordered after the input, even when it comes first in the DOM:
+
+<Example class="vstack gap-3" code={`<label class="form-control form-adorn">
+    <span class="form-adorn-text" aria-hidden="true">https://</span>
+    <span class="form-adorn-end form-adorn-text" aria-hidden="true">.wordpress.com</span>
+    <input type="text" class="form-ghost" placeholder="username">
+  </label>`} />
+
 ## Sizing
 
 Use `.form-adorn-sm` or `.form-adorn-lg` on the wrapper to adjust sizing.
