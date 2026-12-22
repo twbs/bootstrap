@@ -47,7 +47,7 @@ $check-tokens: defaults(
     margin-block: var(--check-margin-block);
     appearance: none;
     background-color: var(--check-bg);
-    border: 1px solid var(--theme-bg, var(--check-border-color));
+    border: 1px solid var(--check-border-color);
     @include border-radius(var(--check-border-radius));
     @include transition(
       background-color var(--control-transition-duration) var(--control-transition-timing),
