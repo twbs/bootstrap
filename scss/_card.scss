@@ -127,12 +127,30 @@ $card-tokens: defaults(
     }
   }
 
+  // On a solid theme background, links take the color of the text around them. Without
+  // a theme, `--theme-contrast` makes the mix invalid, so links keep their own color.
+  .card-header,
+  .card-footer {
+    --card-cap-link-color: color-mix(in oklch, currentcolor 100%, var(--theme-contrast));
+  }
+
+  // `:where()` keeps the specificity of a bare `a`, so buttons, badges, and other
+  // components keep their own color.
+  :where(.card-header, .card-footer) a:where([href]) {
+    color: var(--card-cap-link-color, var(--theme-fg, var(--link-color)));
+
+    &:where(:hover) {
+      color: var(--card-cap-link-color, var(--theme-fg-emphasis, var(--link-hover-color)));
+    }
+  }
+
   .card-translucent {
     background-color: color-mix(in oklch, var(--card-bg) 80%, transparent);
     backdrop-filter: blur(5px) saturate(180%);
 
     .card-header,
     .card-footer {
+      --card-cap-link-color: initial;
       color: var(--card-cap-color);
       background-color: color-mix(in oklch, var(--card-cap-bg) 60%, transparent);
     }
@@ -140,6 +158,11 @@ $card-tokens: defaults(
 
   .card-subtle {
     border-color: var(--theme-border, var(--card-border-color));
+
+    .card-header,
+    .card-footer {
+      --card-cap-link-color: initial;
+    }
 
     .card-header {
       color: var(--theme-fg-emphasis, currentcolor);
@@ -172,6 +195,11 @@ $card-tokens: defaults(
       background-color: var(--card-bg);
       border-block-end-color: var(--card-bg);
     }
+  }
+
+  // Idle tabs only: the state rules in _nav.scss have the same specificity and come later.
+  .card-header-tabs .nav-link {
+    color: var(--card-cap-link-color, var(--theme-fg, var(--nav-link-color)));
   }
 
   // Card image
