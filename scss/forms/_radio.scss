@@ -35,8 +35,8 @@ $radio-tokens: defaults(
     height: var(--radio-size);
     margin-block: var(--radio-margin-block);
     appearance: none;
-    background-color: var(--theme-bg, var(--radio-bg));
-    border: 1px solid var(--theme-bg, var(--radio-border-color));
+    background-color: var(--radio-bg);
+    border: 1px solid var(--radio-border-color);
     // stylelint-disable-next-line property-disallowed-list
     border-radius: 50%;
     // `color` is transitioned because the dot paints with `currentcolor`; without
