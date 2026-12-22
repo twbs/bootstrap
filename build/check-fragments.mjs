@@ -47,7 +47,12 @@ const fileToUrlPath = file => {
 
 // `/docs/6.0/components/nav/`, `/docs/6.0/components/nav` and `/docs/6.0/components/nav/index.html` are the same page
 const urlPathToKey = urlPath => {
-  const decoded = decodeURI(urlPath)
+  let decoded
+  try {
+    decoded = decodeURI(urlPath)
+  } catch {
+    decoded = urlPath
+  }
   if (decoded.endsWith('.html')) {
     return decoded.endsWith('/index.html') ? decoded.slice(0, -'index.html'.length) : decoded
   }
