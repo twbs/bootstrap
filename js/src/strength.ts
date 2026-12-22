@@ -73,6 +73,7 @@ const DefaultType = {
 class Strength extends BaseComponent {
   protected declare _config: StrengthConfig
   protected declare _input: HTMLInputElement | null
+  protected declare _removeResetListener?: () => void
   protected declare _segments: HTMLElement[]
   protected declare _textElement: HTMLElement | null
   protected declare _currentStrength: string | null
@@ -116,6 +117,7 @@ class Strength extends BaseComponent {
 
   override dispose(): void {
     EventHandler.off(this._input, EVENT_KEY)
+    this._removeResetListener?.()
     super.dispose()
   }
 
@@ -135,6 +137,21 @@ class Strength extends BaseComponent {
   protected _addEventListeners(): void {
     EventHandler.on(this._input, `input${EVENT_KEY}`, () => this._evaluate())
     EventHandler.on(this._input, `change${EVENT_KEY}`, () => this._evaluate())
+
+    const form = this._input?.form
+    if (form) {
+      const onReset = (event: Event) => {
+        // The browser restores the default value after the reset event.
+        setTimeout(() => {
+          if (!event.defaultPrevented && this._input?.form === form) {
+            this._evaluate()
+          }
+        })
+      }
+
+      EventHandler.on(form, `reset${EVENT_KEY}`, onReset)
+      this._removeResetListener = () => EventHandler.off(form, `reset${EVENT_KEY}`, onReset)
+    }
   }
 
   protected _evaluate(): void {
