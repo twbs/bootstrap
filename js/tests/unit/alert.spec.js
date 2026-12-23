@@ -116,6 +116,23 @@ describe('Alert', () => {
       expect(document.querySelectorAll('.alert')).toHaveSize(0)
     })
 
+    it('should stop closing when a close listener disposes the alert', async () => {
+      fixtureEl.innerHTML = '<div class="alert show"></div>'
+
+      const alertEl = fixtureEl.querySelector('.alert')
+      const alert = new Alert(alertEl)
+      const onClosed = jasmine.createSpy('onClosed')
+
+      alertEl.addEventListener('close.bs.alert', () => alert.dispose())
+      alertEl.addEventListener('closed.bs.alert', onClosed)
+
+      await alert.close()
+
+      expect(Alert.getInstance(alertEl)).toBeNull()
+      expect(alertEl).toHaveClass('show')
+      expect(onClosed).not.toHaveBeenCalled()
+    })
+
     it('should not remove alert if close event is prevented', () => {
       return new Promise((resolve, reject) => {
         fixtureEl.innerHTML = '<div class="alert"></div>'
