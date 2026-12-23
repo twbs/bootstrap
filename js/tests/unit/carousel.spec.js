@@ -1316,23 +1316,35 @@ describe('Carousel', () => {
       })
     }
 
-    it('should ignore keystrokes from inputs and textareas', () => {
-      fixtureEl.innerHTML = [
-        '<div id="myCarousel" class="carousel slide">',
-        '  <div class="carousel-inner"><div class="carousel-item active"><input type="text"></div></div>',
-        '</div>'
-      ].join('')
+    for (const [name, markup, selector] of [
+      ['an input', '<input type="text">', 'input'],
+      ['a textarea', '<textarea></textarea>', 'textarea'],
+      ['a select', '<select><option>Option</option></select>', 'select'],
+      ['an editable descendant', '<div contenteditable><span>Text</span></div>', 'span']
+    ]) {
+      it(`should leave arrow keys from ${name} alone`, () => {
+        fixtureEl.innerHTML = [
+          '<div id="myCarousel" class="carousel slide">',
+          `  <div class="carousel-inner"><div class="carousel-item active">${markup}</div></div>`,
+          '</div>'
+        ].join('')
 
-      const carouselEl = fixtureEl.querySelector('#myCarousel')
-      const carousel = new Carousel(carouselEl)
-      const nextSpy = spyOn(carousel, 'next')
+        const carouselEl = fixtureEl.querySelector('#myCarousel')
+        const carousel = new Carousel(carouselEl)
+        const nextSpy = spyOn(carousel, 'next')
+        const prevSpy = spyOn(carousel, 'prev')
+        const control = carouselEl.querySelector(selector)
 
-      const keydown = createEvent('keydown', { bubbles: true })
-      keydown.key = 'ArrowRight'
-      carouselEl.querySelector('input').dispatchEvent(keydown)
+        for (const key of ['ArrowLeft', 'ArrowRight']) {
+          const keydown = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+          control.dispatchEvent(keydown)
+          expect(keydown.defaultPrevented).toBeFalse()
+        }
 
-      expect(nextSpy).not.toHaveBeenCalled()
-    })
+        expect(nextSpy).not.toHaveBeenCalled()
+        expect(prevSpy).not.toHaveBeenCalled()
+      })
+    }
 
     it('should not react to keyboard when `keyboard` is `false`', () => {
       fixtureEl.innerHTML = basicMarkup()
