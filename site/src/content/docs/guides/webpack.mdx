@@ -30,6 +30,8 @@ We’re building a Webpack project with Bootstrap from scratch, so there are som
    npm init -y
    ```
 
+   If npm adds `"type": "commonjs"` to your `package.json`, remove this field. Webpack can then detect the ES module imports used in this guide.
+
 2. **Install Webpack.** Next we need to install our Webpack development dependencies: `webpack` for the core of Webpack, `webpack-cli` so we can run Webpack commands from the terminal, and `webpack-dev-server` so we can run a local development server. Additionally, we’ll install `html-webpack-plugin` to be able to store our `index.html` in `src` directory instead of the default `dist` one. We use `--save-dev` to signal that these dependencies are only for development use and not for production.
 
    ```sh
