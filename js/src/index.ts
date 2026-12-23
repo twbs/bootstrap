@@ -5,6 +5,7 @@
  * --------------------------------------------------------------------------
  */
 
+export { default as Accordion } from './accordion.js'
 export { default as Alert } from './alert.js'
 export { default as Button } from './button.js'
 export { default as Carousel } from './carousel.js'

@@ -7,6 +7,7 @@ aliases:
  - "/docs/components/"
  - "/components/"
 css_layer: components
+js: optional
 ---
 
 The accordion uses native HTML `<details>` and `<summary>` elements, leveraging the `name` attribute to create exclusive accordions where only one item can be open at a time. This approach requires no JavaScript for core functionality and is fully accessible by default.
@@ -193,6 +194,31 @@ The gap lives on the accordion, not the panel. The panel still animates only its
 
 Set `--accordion-gap` in `$accordion-tokens` to change the default gap. You can also override the CSS custom property on your accordion.
 
+## Disabled items
+
+Add `data-bs-toggle="accordion"` and `data-bs-disabled="true"` to a `<details>` element. Bootstrap’s JavaScript prevents activation and sets `aria-disabled` on its header. The header stays in the tab order.
+
+<Example code={`<div class="accordion">
+    <details class="accordion-item" name="accordionDisabledExample" open>
+      <summary class="accordion-header">
+        Account details
+        <svg class="accordion-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+      </summary>
+      <div class="accordion-body">View your account details.</div>
+    </details>
+    <details class="accordion-item" id="disabledAccordionItem" name="accordionDisabledExample" data-bs-toggle="accordion" data-bs-disabled="true">
+      <summary class="accordion-header">
+        Billing details (unavailable)
+        <svg class="accordion-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5 6 6 6-6"/></svg>
+      </summary>
+      <div class="accordion-body">View your billing details.</div>
+    </details>
+  </div>`} />
+
+This state requires Bootstrap’s JavaScript. Until it loads, the item remains enabled. If JavaScript is unavailable, the item still opens. Do not use this state to restrict access to content.
+
+Disabling an item prevents activation of its header. A script can still change its `open` property. Opening another item with the same `name` can also close an open disabled item.
+
 ## Always open
 
 Omit the `name` attribute on each `<details>` element to allow multiple accordion items to be open simultaneously.
@@ -342,7 +368,47 @@ The native `<details>` and `<summary>` elements provide built-in accessibility:
 - Screen readers announce the expanded/collapsed state automatically
 - Keyboard navigation works out of the box (Enter/Space to toggle)
 - The `<summary>` element is focusable by default
-- No ARIA attributes are required as the semantics are built into the elements
+- No ARIA attributes are required for enabled items as the semantics are built into the elements
+
+## JavaScript
+
+JavaScript is optional for normal accordion items. Use it to disable an item while keeping its header focusable. Do not add `aria-disabled` alone; it does not prevent activation.
+
+### Dependencies
+
+<JsDependencies component="accordion" />
+
+### Options
+
+<BsTable>
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `disabled` | boolean | `false` | Prevents activation of the item’s header. |
+</BsTable>
+
+### Methods
+
+Create an instance with a `<details>` element. Use `enable()` and `disable()` to change the header state. Initialize items added after page load with the JavaScript API.
+
+```js
+import { Accordion } from 'bootstrap'
+
+const item = document.querySelector('#disabledAccordionItem')
+const accordion = Accordion.getOrCreateInstance(item)
+
+accordion.enable()
+accordion.disable()
+```
+
+<BsTable>
+| Method | Description |
+| --- | --- |
+| `disable` | Prevents header activation and sets `aria-disabled="true"`. |
+| `enable` | Restores header activation and removes `aria-disabled`. |
+| `dispose` | Restores header activation and removes the instance. |
+| `getInstance` | Gets the instance for an element. |
+| `getOrCreateInstance` | Gets or creates an instance for an element. |
+</BsTable>
 
 ## CSS
 
