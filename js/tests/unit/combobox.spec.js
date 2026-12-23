@@ -612,6 +612,26 @@ describe('Combobox', () => {
       expect(menuEl).toHaveClass('show')
     })
 
+    for (const text of ['0', 'false', '9.90', 'null', '[1,2]', '']) {
+      it(`should keep the placeholder text ${JSON.stringify(text)} when the menu opens`, () => {
+        fixtureEl.innerHTML = markup()
+        const button = fixtureEl.querySelector('.combobox-toggle')
+        button.setAttribute('data-bs-placeholder', text)
+        button.click()
+
+        expect(fixtureEl.querySelector('.menu')).toHaveClass('show')
+        expect(button.querySelector('.combobox-value').textContent).toEqual(text)
+        Combobox.getInstance(button).dispose()
+      })
+    }
+
+    it('should check the JavaScript placeholder even with a placeholder attribute', () => {
+      const html = markup({ toggleAttrs: 'data-bs-placeholder="0"' })
+
+      expect(() => makeCombobox({ placeholder: false }, html)).toThrowError(TypeError, /placeholder/)
+      expect(makeCombobox({ placeholder: 'Select' }, html).valueEl.textContent).toEqual('Select')
+    })
+
     it('should read the config from data attributes', () => {
       fixtureEl.innerHTML = markup({
         toggleAttrs: 'data-bs-name="country" data-bs-placeholder="Pick one…"'
