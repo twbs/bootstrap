@@ -53,6 +53,34 @@ describe('Combobox editor', () => {
     clearFixture()
   })
 
+  for (const action of ['click', 'Enter']) {
+    it(`should dismiss a single selection on repeat ${action} without changing the value`, async () => {
+      const { input, items, menu, form } = make({ multiple: false }, { selected: [0] })
+      const events = []
+      for (const name of ['input', 'change', 'change.bs.combobox', 'add.bs.combobox']) {
+        form.addEventListener(name, () => events.push(name))
+      }
+
+      input.focus()
+      key(input, 'ArrowDown')
+      await instance.show()
+      expect(menu).toHaveClass('show')
+      expect(input.getAttribute('aria-activedescendant')).toEqual(items[0].id)
+      if (action === 'click') {
+        items[0].focus()
+        items[0].click()
+      } else {
+        key(input, action)
+      }
+
+      expect(menu).not.toHaveClass('show')
+      expect(document.activeElement).toBe(input)
+      expect(input.value).toEqual('Label 0')
+      expect(values(form)).toEqual(['design'])
+      expect(events).toEqual([])
+    })
+  }
+
   it('should keep input focus while navigating suggestions without committing', async () => {
     const x = make()
     x.input.focus()

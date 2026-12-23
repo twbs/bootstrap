@@ -1207,6 +1207,8 @@ class Combobox extends BaseComponent {
     }
 
     if (!this._config.multiple && previous.length === 1 && previous[0] === item) {
+      this.hide()
+      this.focus()
       return
     }
 
