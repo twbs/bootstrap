@@ -85,6 +85,7 @@ class NavOverflow extends BaseComponent {
   protected declare _overflowItems: HTMLElement[]
   protected declare _overflowMenu: HTMLElement | null
   protected declare _overflowToggle: HTMLElement | null
+  protected declare _createdOverflowItem: HTMLElement | null
   protected declare _resizeObserver: ResizeObserver | null
   protected declare _resizeHandler: (() => void) | null
   protected declare _collapseBelow: number
@@ -105,6 +106,7 @@ class NavOverflow extends BaseComponent {
     this._overflowItems = []
     this._overflowMenu = null
     this._overflowToggle = null
+    this._createdOverflowItem = null
     this._resizeObserver = null
     this._resizeHandler = null
     this._collapseBelow = 0
@@ -146,10 +148,8 @@ class NavOverflow extends BaseComponent {
     // Move items back to original positions
     this._restoreItems()
 
-    // Remove overflow menu
-    if (this._overflowToggle && this._overflowToggle.parentElement) {
-      this._overflowToggle.parentElement.remove()
-    }
+    // Remove the overflow item this instance created, but keep one the author wrote
+    this._createdOverflowItem?.remove()
 
     super.dispose()
   }
@@ -242,6 +242,7 @@ class NavOverflow extends BaseComponent {
     overflowItem.append(button, menu)
     this._nav.append(overflowItem)
 
+    this._createdOverflowItem = overflowItem
     this._overflowToggle = button
     this._overflowMenu = menu
   }

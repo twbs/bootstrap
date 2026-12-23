@@ -1430,6 +1430,61 @@ describe('NavOverflow', () => {
       navOverflow.dispose()
     })
 
+    it('should keep a toggle the author wrote on dispose', () => {
+      fixtureEl.innerHTML = [
+        '<div class="nav-overflow" style="width: 250px;">',
+        '  <ul class="nav" style="display: flex;">',
+        '    <li class="nav-item" style="flex: 0 0 100px;"><a class="nav-link" href="#">Link 1</a></li>',
+        '    <li class="nav-item" style="flex: 0 0 100px;"><a class="nav-link" href="#">Link 2</a></li>',
+        '    <li class="nav-item" style="flex: 0 0 100px;"><a class="nav-link" href="#">Link 3</a></li>',
+        '    <li class="nav-item nav-overflow-item">',
+        '      <button class="nav-link nav-overflow-toggle" type="button" data-bs-toggle="menu" aria-label="Show more links">…</button>',
+        '      <div class="nav-overflow-menu menu"></div>',
+        '    </li>',
+        '  </ul>',
+        '</div>'
+      ].join('')
+
+      const wrapperEl = fixtureEl.querySelector('.nav-overflow')
+      const toggle = wrapperEl.querySelector('.nav-overflow-toggle')
+      const menu = wrapperEl.querySelector('.nav-overflow-menu')
+      const navOverflow = new NavOverflow(wrapperEl)
+
+      expect(menu.children.length).toBeGreaterThan(0)
+
+      navOverflow.dispose()
+
+      expect(wrapperEl.contains(toggle)).toBeTrue()
+      expect(wrapperEl.contains(menu)).toBeTrue()
+      expect(menu.children).toHaveSize(0)
+    })
+
+    it('should reuse a toggle the author wrote when a new instance replaces the old one', () => {
+      fixtureEl.innerHTML = [
+        '<div class="nav-overflow">',
+        '  <ul class="nav">',
+        '    <li class="nav-item"><a class="nav-link" href="#">Link 1</a></li>',
+        '    <li class="nav-item nav-overflow-item">',
+        '      <button class="nav-link nav-overflow-toggle" type="button" data-bs-toggle="menu" aria-label="Show more links">…</button>',
+        '      <div class="nav-overflow-menu menu"></div>',
+        '    </li>',
+        '  </ul>',
+        '</div>'
+      ].join('')
+
+      const wrapperEl = fixtureEl.querySelector('.nav-overflow')
+      const toggle = wrapperEl.querySelector('.nav-overflow-toggle')
+
+      new NavOverflow(wrapperEl) // eslint-disable-line no-new
+      const navOverflow = new NavOverflow(wrapperEl, { threshold: 1 })
+
+      const toggles = wrapperEl.querySelectorAll('.nav-overflow-toggle')
+      expect(toggles).toHaveSize(1)
+      expect(toggles[0]).toBe(toggle)
+
+      navOverflow.dispose()
+    })
+
     it('should restore hidden items on dispose', () => {
       fixtureEl.innerHTML = [
         '<div class="nav-overflow" style="width: 250px;" data-bs-toggle="nav-overflow">',
