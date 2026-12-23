@@ -30,6 +30,7 @@ $button-tokens: defaults(
     --btn-border-color: transparent,
     --btn-border-radius: var(--radius-5),
     --btn-hover-border-color: transparent,
+    --btn-active-border-color: transparent,
     --btn-disabled-opacity: .65,
     --btn-transition-property: "color, background-color, border-color, box-shadow",
     --btn-transition-duration: .15s,
