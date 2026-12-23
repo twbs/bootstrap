@@ -338,6 +338,48 @@ describe('Combobox editor', () => {
     expect(values(x.form)).toEqual([])
   })
 
+  it('should discard an unmatched filter only after focus leaves the editor', async () => {
+    const { input, form, items } = make({ multiple: false })
+    const other = document.createElement('button')
+    other.type = 'button'
+    fixture.append(other)
+    input.focus()
+    type(input, 'Label')
+    await instance.show()
+    type(input, 'missing')
+    await instance.hide()
+    expect(input.value).toEqual('missing')
+
+    other.focus()
+    expect(input.value).toEqual('')
+    expect(items.every(item => item.style.display === '')).toBeTrue()
+    expect(values(form)).toEqual([''])
+    expect(document.activeElement).toBe(other)
+  })
+
+  it('should clear a filter when focus moves to an unrelated chip', () => {
+    const { input, root, form } = make({}, { selected: [0] })
+    const other = document.createElement('button')
+    other.className = 'chip'
+    other.type = 'button'
+    fixture.append(other)
+    input.focus()
+    type(input, 'Label 2')
+    root.querySelector('.chip-dismiss').focus()
+    expect(input.value).toEqual('Label 2')
+    other.focus()
+    expect(input.value).toEqual('')
+    expect(values(form)).toEqual(['design'])
+  })
+
+  it('should preserve a free-entry draft when createOnBlur is off', () => {
+    const { input } = make({ allowCustom: true })
+    input.focus()
+    type(input, 'draft')
+    input.blur()
+    expect(input.value).toEqual('draft')
+  })
+
   it('should create on blur only when explicitly enabled', () => {
     const x = make({ allowCustom: true, createOnBlur: true })
     type(x.input, 'new tag')

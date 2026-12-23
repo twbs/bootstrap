@@ -750,6 +750,23 @@ class Combobox extends BaseComponent {
         this.add(editor.value.trim())
       }
     })
+    if (!this._config.allowCustom) {
+      const clearFilter = (event: BootstrapEvent) => {
+        const next = event.relatedTarget
+        if (this._query === null || this._composing || (next instanceof Node && (this._element.contains(next) || this._menu.contains(next)))) {
+          return
+        }
+
+        this._query = null
+        this._filterItems('')
+        this._setActiveItem(null)
+        this._renderEditor()
+      }
+
+      EventHandler.on(this._element, `focusout${EVENT_KEY}`, clearFilter)
+      EventHandler.on(this._menu, `focusout${EVENT_KEY}`, clearFilter)
+    }
+
     EventHandler.on(editor, `focus${EVENT_KEY}`, () => this.clearSelection())
     EventHandler.on(this._element, `mousedown${EVENT_KEY}`, '.chip', event => {
       // The click handler owns modifier selection and focus on the chip body.

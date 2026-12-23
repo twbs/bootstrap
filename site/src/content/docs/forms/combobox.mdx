@@ -30,7 +30,7 @@ The combobox component provides a styled select experience using standard HTML m
 
 Add `data-bs-toggle="combobox"` to a `.combobox` wrapper with a `.combobox-input` inside. Place a `.menu` after the wrapper, and give each selectable `.menu-item` a `data-bs-value`.
 
-Type in the input to filter the options. The input keeps focus while the arrow keys highlight suggestions. Press <kbd>Enter</kbd> to commit a highlighted option. Typing alone does not select it.
+Type in the input to filter the options. The input keeps focus while the arrow keys highlight suggestions. Press <kbd>Enter</kbd> to commit a highlighted option. Typing alone does not select it. When you leave the combobox, we clear the search text unless you’ve enabled free entry.
 
 <Example code={`<label class="form-label" for="editableLanguage">Language</label>
   <div class="combobox" data-bs-toggle="combobox" data-bs-name="language">
