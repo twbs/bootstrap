@@ -245,8 +245,7 @@ class Range extends BaseComponent {
   }
 
   protected _createTicks(): void {
-    const listId = this._input!.getAttribute('list')
-    const datalist = listId ? document.getElementById(listId) : null
+    const datalist = this._input!.list
 
     if (!datalist) {
       return
