@@ -150,28 +150,27 @@ function bootstrapHandler(element: Element, fn: EventCallable, handlerTypeEvent:
 function bootstrapDelegationHandler(element: Element, selector: string, fn: EventCallable, handlerTypeEvent: string): WrappedHandler {
   const isCustomMouseEvent = handlerTypeEvent in customEvents
 
-  return function handler(this: Element, event: Event) {
-    const domElements = element.querySelectorAll(selector)
+  return function handler(event: Event) {
+    const origin = event.target as Node
+    // The event target can be a node without `closest()`, such as `document` or a text node.
+    const target = (origin.nodeType === Node.ELEMENT_NODE ? origin as Element : origin.parentElement)?.closest(selector)
 
-    for (let { target } = event; target && target !== this; target = (target as Node).parentNode) {
-      for (const domElement of domElements) {
-        if (domElement !== target) {
-          continue
-        }
-
-        const bootstrapEvent = hydrateObj(event, { delegateTarget: target })
-
-        if (isCustomMouseEvent && isMouseEventWithinTarget(bootstrapEvent)) {
-          return
-        }
-
-        if ((handler as WrappedHandler).oneOff) {
-          EventHandler.off(element, handlerTypeEvent, selector, fn)
-        }
-
-        return fn.apply(target, [bootstrapEvent])
-      }
+    // `closest()` can also match the listening element or its ancestors. Ignore those matches.
+    if (!target || target === element || !element.contains(target)) {
+      return
     }
+
+    const bootstrapEvent = hydrateObj(event, { delegateTarget: target })
+
+    if (isCustomMouseEvent && isMouseEventWithinTarget(bootstrapEvent)) {
+      return
+    }
+
+    if ((handler as WrappedHandler).oneOff) {
+      EventHandler.off(element, handlerTypeEvent, selector, fn)
+    }
+
+    return fn.apply(target, [bootstrapEvent])
   } as WrappedHandler
 }
 

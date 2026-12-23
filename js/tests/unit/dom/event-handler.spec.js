@@ -85,6 +85,49 @@ describe('EventHandler', () => {
       })
     })
 
+    it('should call a delegated listener once, for the nearest matching ancestor', () => {
+      fixtureEl.innerHTML = '<div class="test"><div class="test nearest"><span>text</span></div></div>'
+
+      const nearest = fixtureEl.querySelector('.nearest')
+      const span = fixtureEl.querySelector('span')
+      const calls = []
+      const querySpy = spyOn(fixtureEl, 'querySelectorAll').and.callThrough()
+
+      EventHandler.on(fixtureEl, 'foobar', '.test', event => calls.push(event.delegateTarget))
+      EventHandler.trigger(span, 'foobar')
+      // A text node has no `closest()`
+      EventHandler.trigger(span.firstChild, 'foobar')
+      EventHandler.off(fixtureEl, 'foobar')
+
+      expect(calls).toEqual([nearest, nearest])
+      expect(querySpy).not.toHaveBeenCalled()
+    })
+
+    it('should not call a delegated listener for the listening element or its ancestors', () => {
+      fixtureEl.innerHTML = '<div class="test"><div class="test root"><span></span></div></div>'
+
+      const root = fixtureEl.querySelector('.root')
+      const spy = jasmine.createSpy('listener')
+
+      EventHandler.on(root, 'foobar', '.test', spy)
+      EventHandler.trigger(root.firstChild, 'foobar')
+      EventHandler.trigger(root, 'foobar')
+
+      expect(spy).not.toHaveBeenCalled()
+    })
+
+    it('should ignore an event dispatched on document in a delegated listener', () => {
+      const errorSpy = jasmine.createSpy('error').and.callFake(event => event.preventDefault())
+
+      window.addEventListener('error', errorSpy)
+      EventHandler.on(document, 'foobar', '.test', () => {})
+      EventHandler.trigger(document, 'foobar')
+      EventHandler.off(document, 'foobar')
+      window.removeEventListener('error', errorSpy)
+
+      expect(errorSpy).not.toHaveBeenCalled()
+    })
+
     it('should handle mouseenter/mouseleave like the native counterpart', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = [
