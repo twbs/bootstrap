@@ -10,6 +10,23 @@ Visually hide an element while still allowing it to be exposed to assistive tech
   <a class="visually-hidden-focusable" href="#content">Skip to main content</a>
   <div class="visually-hidden-focusable">A container with a <a href="#">focusable element</a>.</div>`} />
 
+To hide a whole table, wrap it in a `<div class="visually-hidden">`. A table can grow to fit its cells even when you set its width and height to `1px`. The wrapper prevents unwanted scrollbars and keeps the table available to screen readers.
+
+```html
+<div class="visually-hidden">
+  <table>
+    <caption>Weekly sales</caption>
+    <thead>
+      <tr><th scope="col">Week</th><th scope="col">Sales</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">1</th><td>18</td></tr>
+      <tr><th scope="row">2</th><td>24</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
 Both `visually-hidden` and `visually-hidden-focusable` can also be used as mixins.
 
 ```scss
