@@ -173,6 +173,7 @@ $utilities: () !default;
 
 // Characters which are escaped by the escape-svg function
 $escaped-characters: (
+  ("%", "%25"),
   ("<", "%3c"),
   (">", "%3e"),
   ("#", "%23"),
