@@ -37,7 +37,7 @@ $prose-tokens: defaults(
       // --content-gap: calc(var(--content-font-size) * var(--content-line-height));
     }
 
-    :where(p, ul, ol, dl, pre, table, blockquote):not(:where(.not-prose, .not-prose *)) {
+    :where(p, ul, ol, dl, pre, table, blockquote, figure):not(:where(.not-prose, .not-prose *)) {
       margin-block: 0;
     }
 
@@ -121,6 +121,7 @@ $prose-tokens: defaults(
       border-inline-start: 4px solid var(--border-color);
     }
 
+    :where(li, dd) > :where(p + p):not(:where(.not-prose, .not-prose *)),
     :where(blockquote, details):not(:where(.not-prose, .not-prose *)) > :not(:first-child, :where(.not-prose, .not-prose *)) {
       margin-block-start: calc(var(--content-gap) / 2);
     }
