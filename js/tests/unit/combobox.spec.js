@@ -479,6 +479,19 @@ describe('Combobox', () => {
       expect(menuEl).not.toHaveClass('show')
       expect(document.activeElement).toEqual(toggleEl)
     })
+
+    it('should dismiss on Escape from a filtered option', async () => {
+      const { combobox, toggleEl, menuEl, items } = makeCombobox({ search: true }, searchMarkup())
+      const field = menuEl.querySelector('.combobox-search-input')
+      await combobox.show()
+      typeSearch(field, 'canada')
+      keydown(field, 'ArrowDown')
+      expect(document.activeElement).toBe(items[2])
+
+      keydown(items[2], 'Escape')
+      expect(menuEl).not.toHaveClass('show')
+      expect(document.activeElement).toBe(toggleEl)
+    })
   })
 
   describe('keyboard on the toggle', () => {

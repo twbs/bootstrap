@@ -58,8 +58,8 @@ class ComboboxMenu extends Menu {
   }
 
   protected override _handleEscape(event: BootstrapEvent): void {
-    const search = SelectorEngine.findOne<HTMLInputElement>(SELECTOR_SEARCH_INPUT, this._menu)
-    if (!search?.value || search !== event.target) {
+    const search = event.target as HTMLInputElement
+    if (!search.matches(SELECTOR_SEARCH_INPUT) || !search.value) {
       super._handleEscape(event)
       return
     }
@@ -763,6 +763,7 @@ class Combobox extends BaseComponent {
         this.add(editor.value.trim())
       }
     })
+
     if (!this._config.allowCustom) {
       const clearFilter = (event: BootstrapEvent) => {
         const next = event.relatedTarget
@@ -1204,25 +1205,6 @@ class Combobox extends BaseComponent {
       EventHandler.on(this._searchInput, `input${EVENT_KEY}`, () => {
         this._filterItems(this._searchInput!.value)
       })
-
-      EventHandler.on(this._searchInput, `keydown${EVENT_KEY}`, event => {
-        if (event.isComposing || event.keyCode === 229) {
-          return
-        }
-
-        if (event.key === ARROW_DOWN_KEY) {
-          event.preventDefault()
-          const items = this._getVisibleItems()
-          if (items.length > 0) {
-            items[0].focus()
-          }
-        }
-
-        if (event.key === ESCAPE_KEY) {
-          this.hide()
-          this._toggle?.focus()
-        }
-      })
     }
   }
 
@@ -1318,9 +1300,7 @@ class Combobox extends BaseComponent {
     if (this._config.multiple && selectedItems.length > 1) {
       this._valueDisplay.textContent = `${selectedItems.length} selected`
     } else {
-      const item = selectedItems[0]
-      const label = SelectorEngine.findOne('.menu-item-content > span:first-child', item)
-      this._valueDisplay.textContent = label ? label.textContent : item.textContent!.trim()
+      this._valueDisplay.textContent = this._getItemLabel(selectedItems[0])
     }
   }
 
@@ -1490,14 +1470,6 @@ class Combobox extends BaseComponent {
     }
 
     const { key, target } = event
-
-    if (key === ESCAPE_KEY) {
-      event.preventDefault()
-      event.stopPropagation()
-      this.hide()
-      this._toggle?.focus()
-      return
-    }
 
     if (key === TAB_KEY) {
       this.hide()
