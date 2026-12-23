@@ -996,6 +996,12 @@ class Combobox extends BaseComponent {
       config.input = input
     }
 
+    if (config.placeholder === null) {
+      config.placeholder = ''
+    } else if (typeof config.placeholder === 'number' || typeof config.placeholder === 'boolean') {
+      config.placeholder = config.placeholder.toString()
+    }
+
     return config
   }
 

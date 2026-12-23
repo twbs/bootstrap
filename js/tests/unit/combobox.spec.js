@@ -623,5 +623,28 @@ describe('Combobox', () => {
       expect(combobox._config.name).toEqual('country')
       expect(fixtureEl.querySelector('.combobox-value').textContent).toEqual('Pick one…')
     })
+
+    it('should accept a number or boolean placeholder from data attributes', () => {
+      for (const placeholder of ['111', 'true', 'false']) {
+        fixtureEl.innerHTML = markup({
+          toggleAttrs: `data-bs-placeholder="${placeholder}"`
+        })
+        const toggleEl = fixtureEl.querySelector('[data-bs-toggle="combobox"]')
+
+        expect(() => new Combobox(toggleEl)).not.toThrow()
+        expect(fixtureEl.querySelector('.combobox-value').textContent).toEqual(placeholder)
+      }
+    })
+
+    it('should accept an empty placeholder from data attributes', () => {
+      fixtureEl.innerHTML = markup({
+        toggleAttrs: 'data-bs-placeholder=""'
+      })
+      const toggleEl = fixtureEl.querySelector('[data-bs-toggle="combobox"]')
+
+      const combobox = new Combobox(toggleEl)
+
+      expect(combobox._config.placeholder).toEqual('')
+    })
   })
 })
