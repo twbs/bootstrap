@@ -30,9 +30,12 @@ const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="drawer"]'
 const SELECTOR_RESPONSIVE = 'dialog[class*="\\:drawer"]'
 const SELECTOR_OPEN = 'dialog.drawer[open], dialog[open][class*="\\:drawer"]'
 const SELECTOR_RESIZE = `${SELECTOR_OPEN}, ${SELECTOR_RESPONSIVE}`
+// Shipped (`--bs-`-prefixed) custom property; the build prefixes the SCSS token,
+// so the plugin reads the prefixed name to match the built CSS.
+const PROPERTY_INLINE = '--bs-drawer-inline'
 const inlineAttributes = new WeakMap<HTMLDialogElement, Map<string, string | null>>()
 const drawerIsInline = (element: HTMLDialogElement): boolean =>
-  element.matches(SELECTOR_RESPONSIVE) && getComputedStyle(element).getPropertyValue('--drawer-inline').trim() === '1'
+  element.matches(SELECTOR_RESPONSIVE) && getComputedStyle(element).getPropertyValue(PROPERTY_INLINE).trim() === '1'
 
 const syncInlineSemantics = (element: HTMLDialogElement, inline: boolean): void => {
   const saved = inlineAttributes.get(element)
