@@ -1,8 +1,13 @@
 // check-unused-imports-disable — @use loads shared example styles.
 @use "@twbs/bui/scss/component-examples";
 
-// Include responsive column classes in the shared BUI example highlighting.
 @layer custom {
+  // Let open menus use the space outside the example when they flip.
+  .bd-example-snippet:has(> .bd-example .menu.show) {
+    overflow: visible;
+  }
+
+  // Include responsive column classes in the shared BUI example highlighting.
   .bd-example-row :is([class~="col"], [class*="col-"], [class*=":col"]),
   .bd-example-cols :is([class~="col"], [class*="col-"], [class*=":col"]) > *,
   .bd-example-cssgrid [class*="grid"] > *,

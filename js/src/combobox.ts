@@ -56,6 +56,19 @@ class ComboboxMenu extends Menu {
   override show(focus?: () => void): Promise<void> {
     return this._show(focus)
   }
+
+  protected override _handleEscape(event: BootstrapEvent): void {
+    const search = event.target as HTMLInputElement
+    if (!search.matches(SELECTOR_SEARCH_INPUT) || !search.value) {
+      super._handleEscape(event)
+      return
+    }
+
+    event.stopPropagation()
+    event.preventDefault()
+    search.value = ''
+    EventHandler.trigger(search, 'input')
+  }
 }
 
 type ComboboxConfig = {
@@ -579,21 +592,12 @@ class Combobox extends BaseComponent {
       this._setAttribute(editor, 'placeholder', this._config.placeholder)
     }
 
-    if (!this._menu.id) {
-      this._setAttribute(this._menu, 'id', getUID('combobox-'))
-    }
-
     this._setAttribute(editor, 'role', 'combobox')
     this._setAttribute(editor, 'aria-autocomplete', 'list')
     this._setAttribute(editor, 'aria-expanded', 'false')
-    this._setAttribute(editor, 'aria-controls', this._menu.id)
     this._setAttribute(editor, 'autocomplete', 'off')
     this._setAttribute(editor, 'aria-activedescendant', '')
     editor.removeAttribute('aria-activedescendant')
-    this._setAttribute(this._menu, 'role', 'listbox')
-    if (this._config.multiple) {
-      this._setAttribute(this._menu, 'aria-multiselectable', 'true')
-    }
 
     this._status = document.createElement('span')
     this._status.className = 'visually-hidden'
@@ -750,6 +754,24 @@ class Combobox extends BaseComponent {
         this.add(editor.value.trim())
       }
     })
+
+    if (!this._config.allowCustom) {
+      const clearFilter = (event: BootstrapEvent) => {
+        const next = event.relatedTarget
+        if (this._query === null || this._composing || (next instanceof Node && (this._element.contains(next) || this._menu.contains(next)))) {
+          return
+        }
+
+        this._query = null
+        this._filterItems('')
+        this._setActiveItem(null)
+        this._renderEditor()
+      }
+
+      EventHandler.on(this._element, `focusout${EVENT_KEY}`, clearFilter)
+      EventHandler.on(this._menu, `focusout${EVENT_KEY}`, clearFilter)
+    }
+
     EventHandler.on(editor, `focus${EVENT_KEY}`, () => this.clearSelection())
     EventHandler.on(this._element, `mousedown${EVENT_KEY}`, '.chip', event => {
       // The click handler owns modifier selection and focus on the chip body.
@@ -1174,25 +1196,6 @@ class Combobox extends BaseComponent {
       EventHandler.on(this._searchInput, `input${EVENT_KEY}`, () => {
         this._filterItems(this._searchInput!.value)
       })
-
-      EventHandler.on(this._searchInput, `keydown${EVENT_KEY}`, event => {
-        if (event.isComposing || event.keyCode === 229) {
-          return
-        }
-
-        if (event.key === ARROW_DOWN_KEY) {
-          event.preventDefault()
-          const items = this._getVisibleItems()
-          if (items.length > 0) {
-            items[0].focus()
-          }
-        }
-
-        if (event.key === ESCAPE_KEY) {
-          this.hide()
-          this._toggle?.focus()
-        }
-      })
     }
   }
 
@@ -1207,6 +1210,8 @@ class Combobox extends BaseComponent {
     }
 
     if (!this._config.multiple && previous.length === 1 && previous[0] === item) {
+      this.hide()
+      this.focus()
       return
     }
 
@@ -1274,28 +1279,16 @@ class Combobox extends BaseComponent {
       return
     }
 
-    const selectedItems = this._getSelectedItems()
-
-    if (selectedItems.length === 0) {
-      this._showPlaceholder()
-      return
+    const selected = this._getSelectedItems()
+    let text = this._config.placeholder
+    if (this._config.multiple && selected.length > 1) {
+      text = `${selected.length} selected`
+    } else if (selected.length) {
+      text = this._getItemLabel(selected[0])
     }
 
-    this._valueDisplay.classList.remove(CLASS_NAME_PLACEHOLDER)
-
-    if (this._config.multiple && selectedItems.length > 1) {
-      this._valueDisplay.textContent = `${selectedItems.length} selected`
-    } else {
-      const item = selectedItems[0]
-      const label = SelectorEngine.findOne('.menu-item-content > span:first-child', item)
-      this._valueDisplay.textContent = label ? label.textContent : item.textContent!.trim()
-    }
-  }
-
-  protected _showPlaceholder(): void {
-    const { placeholder } = this._config
-    this._valueDisplay.textContent = placeholder
-    this._valueDisplay.classList.toggle(CLASS_NAME_PLACEHOLDER, Boolean(placeholder))
+    this._valueDisplay.textContent = text
+    this._valueDisplay.classList.toggle(CLASS_NAME_PLACEHOLDER, !selected.length && Boolean(text))
   }
 
   protected _updateHiddenInput(): void {
@@ -1458,14 +1451,6 @@ class Combobox extends BaseComponent {
     }
 
     const { key, target } = event
-
-    if (key === ESCAPE_KEY) {
-      event.preventDefault()
-      event.stopPropagation()
-      this.hide()
-      this._toggle?.focus()
-      return
-    }
 
     if (key === TAB_KEY) {
       this.hide()

@@ -117,16 +117,12 @@ $input-group-sizes: defaults(
       @include border-end-radius(0);
     }
 
-    > :not(:first-child, .menu, .input-group-ignore) {
+    > :nth-child(n + 2 of :not(.menu, .input-group-ignore, [type="hidden"])) {
       margin-inline-start: calc(-1 * var(--border-width));
       @include border-start-radius(0);
     }
 
-    > :first-child:is(.input-group-ignore) + :not(.menu, .input-group-ignore) {
-      @include border-start-radius(var(--btn-input-border-radius));
-    }
-
-    > .form-floating:not(:first-child) > .form-control {
+    > .form-floating:nth-child(n + 2 of :not(.menu, .input-group-ignore, [type="hidden"])) > .form-control {
       @include border-start-radius(0);
     }
   }
