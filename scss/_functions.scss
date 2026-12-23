@@ -81,6 +81,15 @@
   @return $result;
 }
 
+// Return a theme token reference, with an optional neutral fallback when no theme is set
+@function theme-var($role, $fallback: null) {
+  @if $fallback == null {
+    @return var(--theme-#{$role});
+  }
+
+  @return var(--theme-#{$role}, #{$fallback});
+}
+
 // Merge multiple maps
 @function map-merge-multiple($maps...) {
   $merged-maps: ();
