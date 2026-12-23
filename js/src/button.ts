@@ -9,7 +9,7 @@ import BaseComponent from './base-component.js'
 import EventHandler from './dom/event-handler.js'
 import SelectorEngine from './dom/selector-engine.js'
 import { onDocumentReady } from './util/component-functions.js'
-import { setAriaAttribute } from './util/index.js'
+import { isDisabled, setAriaAttribute } from './util/index.js'
 
 /**
  * Constants
@@ -50,6 +50,10 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, event => {
   event.preventDefault()
 
   const button = (event.target as Element).closest(SELECTOR_DATA_TOGGLE)
+  if (isDisabled(button)) {
+    return
+  }
+
   const data = Button.getOrCreateInstance(button)
 
   data.toggle()

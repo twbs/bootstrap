@@ -59,6 +59,24 @@ describe('Button', () => {
 
       expect(btnTestParent).toHaveClass('active')
     })
+
+    it('should leave disabled toggle links unchanged after a click', () => {
+      fixtureEl.innerHTML = '<a href="#" role="button" class="disabled" tabindex="-1" aria-disabled="true" aria-pressed="false" data-bs-toggle="button">Toggle</a>'
+      const link = fixtureEl.querySelector('a')
+
+      link.click()
+
+      expect(link).not.toHaveClass('active')
+      expect(link.getAttribute('aria-pressed')).toEqual('false')
+
+      link.classList.remove('disabled')
+      link.removeAttribute('aria-disabled')
+      link.removeAttribute('tabindex')
+      link.click()
+
+      expect(link).toHaveClass('active')
+      expect(link.getAttribute('aria-pressed')).toEqual('true')
+    })
   })
 
   describe('toggle', () => {
