@@ -294,6 +294,7 @@ $navbar-nav-tokens: defaults(
 
   .navbar-translucent {
     position: relative;
+    z-index: 1;
     background-color: transparent;
 
     &::before {
