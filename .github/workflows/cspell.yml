@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: Run cspell
-        uses: streetsidesoftware/cspell-action@ce1816e4ce36532956ac6e983737392774b6e169 # v9.2.0
+        uses: streetsidesoftware/cspell-action@8b9cb07fd664a567beafb195df6be8dd0e0aa510 # v10.0.0
         with:
           config: ".cspell.json"
           files: |

@@ -1,5 +1,6 @@
 @use "../functions" as *;
 @use "../mixins/focus-ring" as *;
+@use "../mixins/forced-colors" as *;
 @use "../mixins/tokens" as *;
 @use "../mixins/transition" as *;
 
@@ -34,8 +35,8 @@ $radio-tokens: defaults(
     height: var(--radio-size);
     margin-block: var(--radio-margin-block);
     appearance: none;
-    background-color: var(--theme-bg, var(--radio-bg));
-    border: 1px solid var(--theme-bg, var(--radio-border-color));
+    background-color: var(--radio-bg);
+    border: 1px solid var(--radio-border-color);
     // stylelint-disable-next-line property-disallowed-list
     border-radius: 50%;
     // `color` is transitioned because the dot paints with `currentcolor`; without
@@ -60,6 +61,11 @@ $radio-tokens: defaults(
         opacity var(--control-transition-duration) var(--control-transition-timing),
         transform var(--control-transition-duration) var(--control-transition-timing)
       );
+
+      // Forced colors mode removes the background color. Show the dot with an outline.
+      @include forced-colors() {
+        outline: 2px solid transparent;
+      }
     }
 
     &:checked {

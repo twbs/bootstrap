@@ -18,6 +18,7 @@ $nav-tokens: defaults(
     --nav-link-justify: center,
     --nav-link-padding-x: .75rem,
     --nav-link-padding-y: .375rem,
+    --nav-link-font-weight: null,
     --nav-link-color: var(--fg-2),
     --nav-link-hover-color: var(--fg-1),
     --nav-link-hover-bg: var(--bg-1),
@@ -178,6 +179,7 @@ $tab-pane-tokens: defaults(
     .nav-link {
       border: var(--nav-tabs-border-width) solid transparent;
       border-bottom-color: var(--nav-tabs-border-color);
+      @include border-radius(var(--nav-tabs-border-radius));
       @include border-bottom-radius(0);
 
       &:hover {
@@ -252,6 +254,7 @@ $tab-pane-tokens: defaults(
 
       &:hover,
       &:focus {
+        background-color: transparent;
         border-block-end-color: currentcolor;
       }
     }

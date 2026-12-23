@@ -21,7 +21,7 @@ Work through each step in order. After each step, search the codebase for remain
 
 ## Step 1: Dependencies & Build
 
-1. Update `package.json`: `"bootstrap": "6.0.0-alpha.1"`
+1. Update `package.json`: `"bootstrap": "6.0.0-alpha.2"`
 2. Replace `@popperjs/core` with `@floating-ui/dom`
 3. If using Datepicker, add peer dep `vanilla-calendar-pro`
 4. Sass: replace all `@import` with `@use` (Node Sass is no longer supported)
@@ -44,6 +44,27 @@ Work through each step in order. After each step, search the codebase for remain
 ```
 
 Customize by overriding the CSS token maps — `$root-tokens` for global tokens and each component's `$*-tokens` map — rather than legacy Sass scalars. See [Customize › Sass](https://getbootstrap.com/docs/6.0/customize/sass/#compile-time-overrides). Token names are written **unprefixed** in Sass (e.g. `--spacer`, `--border-radius`); Bootstrap's dist/CDN CSS runs PostCSS to add the `--bs-` prefix (`--bs-spacer`), so when you compile the source yourself the properties stay unprefixed.
+
+`@use` doesn't put Bootstrap's members in the global scope like `@import` did. Bare v5 references to Bootstrap's variables, functions, or mixins fail with "Undefined variable", "Undefined function", or "Undefined mixin". Prefix them with the `bootstrap` namespace, or load Bootstrap with `as *` to keep the v5 names.
+
+```scss
+// v5
+@import "bootstrap/scss/bootstrap";
+.custom { padding: $spacer * .5; }
+@include media-breakpoint-down(sm) { .custom { display: none; } }
+
+// v6 — namespaced
+@use "bootstrap/scss/bootstrap";
+.custom { padding: bootstrap.$spacer * .5; }
+@include bootstrap.media-breakpoint-down(sm) { .custom { display: none; } }
+
+// v6 — v5 names kept with `as *`
+@use "bootstrap/scss/bootstrap" as *;
+.custom { padding: $spacer * .5; }
+@include media-breakpoint-down(sm) { .custom { display: none; } }
+```
+
+Each file that uses Bootstrap's members needs its own `@use`. See [Customize › Sass](https://getbootstrap.com/docs/6.0/customize/sass/#variables-functions-and-mixins).
 
 ---
 
@@ -151,6 +172,9 @@ Use `.placeholder-wave` for the standard loading animation. Replace `.placeholde
 | `.has-validation` | Remove (no longer needed) |
 | `.lh-base` | `.lh-md` |
 | `.text-bg-primary` | `class="bg-primary fg-contrast-primary"` |
+| `.link-primary`, `.link-danger`, etc. | `.theme-primary`, `.theme-danger`, etc. on the link (`:hover` only: v5 also changed the color on `:focus`) |
+| `.link-body-emphasis` | `.theme-inverse` on the link, or `.fg-body` for no hover color |
+| `.link-light`, `.link-dark` | `.fg-white`, `.fg-black` (no hover color) |
 | `.link-offset-*`, `.link-underline-*` | `.underline-offset-*`, `.underline-*` |
 
 Remove `.display-1` through `.display-6` and `.lead`. Compose their styles with `.fs-*` and `.fw-*` utilities. Review `.bg-light`, `.bg-dark`, and `.bg-body-*`; use the v6 neutral surfaces and color modes described in the migration guide.
@@ -285,7 +309,7 @@ Review card markup and any custom card CSS. v6 changes card borders, layout, and
 - `.card` owns the background, outer border, radius, shadow, and height. Headers and footers draw only their divider border.
 - `.card-body` is optional. It is now a flex column that removes direct-child block margins and uses `--card-body-gap` for spacing. Add `.flex-row` for a horizontal body.
 - Keep `.list-group-flush` on list groups inside cards. Do not add `.card-list`; that class is not available.
-- `.card-title` and `.card-text` no longer add styles. Keep them only as project hooks. `.card-subtitle` still reduces the gap above the subtitle.
+- `.card-title` and `.card-text` no longer add styles, and `--card-title-spacer-y` and `--card-title-color` are gone. Use `--card-body-gap` for spacing and a color utility on the title. Remove the classes from card markup, unless the project's own CSS or JavaScript targets them. `.card-subtitle` still reduces the gap above the subtitle.
 - `.card-link` is removed. Use normal links and flex or gap utilities when you need a link row.
 - Use `.card-row` for horizontal cards. Use `.card-subtle` or `.card-translucent` for the new visual variants.
 - Card groups now use a container query. Add `.contains-inline` to a parent or the cards remain stacked.
@@ -563,6 +587,14 @@ Removed `css-var`, `css-variable-name`, and `local-vars` options. Use `property`
 
 Root tokens emit on `:root, :host`. Repeat `:root` overrides on `:host` if you use shadow DOM.
 
+### Forced colors
+
+v6 includes styles for forced colors mode (for example, Windows high contrast themes), behind the new `$enable-forced-colors` option (`true` by default) and the `forced-colors()` mixin.
+
+- Remove any separate stylesheet that added forced colors fixes to v5 components. Its rules can conflict with the v6 ones.
+- Wrap your own `@media (forced-colors: active)` rules in `@include forced-colors() { … }`, so they follow `$enable-forced-colors`.
+- To remove these styles from the build, set `$enable-forced-colors: false` in `config`.
+
 ---
 
 ## Rebuilt behavior & new components
@@ -598,8 +630,8 @@ The `data-bs-spy="scroll"` markup and the `activate.bs.scrollspy` event are unch
 
 | Component | Trigger / hook | Purpose |
 | --- | --- | --- |
-| Combobox | `data-bs-toggle="combobox"` | Filterable/autocomplete select built on Menu |
-| Chip / Chip input | `.chip`, `.chip-input` (`data-bs-chips`) | Tags / tokens + interactive entry |
+| Combobox | `data-bs-toggle="combobox"` | Editable single or multiple selection and optional free entry, built on Menu |
+| Chip | `.chip` | Standalone tag / token presentation |
 | Datepicker | `data-bs-toggle="datepicker"` | Date picker (peer dep `vanilla-calendar-pro`) |
 | Range | `.form-range` (+ `data-bs-bubble`, ticks) | Enhanced range slider with a value bubble |
 | Strength | `data-bs-strength` | Password-strength meter |
@@ -631,7 +663,7 @@ The `data-bs-spy="scroll"` markup and the `activate.bs.scrollspy` event are unch
    - `btn-primary`, `btn-outline-` (should use `.btn-solid .theme-*`)
    - `.text-primary`, `.text-danger` (should be `.fg-*`)
    - `@import` in Sass (should be `@use`)
-   - `form-select` (should be `form-control`)
+   - bare Bootstrap variables, functions, or mixins after `@use "bootstrap/scss/bootstrap"` (add the `bootstrap.` namespace, or load Bootstrap with `as *`)   - `form-select` (should be `form-control`)
    - `was-validated`, `needs-validation` (should be `data-bs-validate`)
    - `popperConfig` (should be `floatingConfig`)
    - `form-check` (should be `check`, `radio`, or `switch`)
@@ -644,6 +676,7 @@ The `data-bs-spy="scroll"` markup and the `activate.bs.scrollspy` event are unch
    - `.carousel-control-prev/next`, `.carousel-caption`, `.carousel-dark`, `.carousel-stacked` (all removed)
    - `.fs-1`–`.fs-6` (should be `.fs-4xl` … `.fs-md`)
    - `.link-offset-*` / `.link-underline-*` (now `.underline-offset-*` / `.underline-*`)
+   - `.link-primary`, `.link-danger` and the other `.link-{color}` classes, `.link-body-emphasis`, `.link-light`, `.link-dark` (removed: see the link rows of the class table above)
    - ScrollSpy `offset` / `method` options (removed — use `topMargin`)
    - inline SVG inside `.check` (icon is a CSS mask on the input)
    - `$theme-colors` full-map replacements (v6 merges via `defaults()`)

@@ -60,8 +60,6 @@ They both support build time and runtime compilations.
 
 Follow the selected compiler’s documentation for its current setup.
 
-### 
-
 
 ## Use the JavaScript
 

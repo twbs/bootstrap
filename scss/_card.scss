@@ -99,6 +99,7 @@ $card-tokens: defaults(
 
   .card-subtitle {
     margin-top: calc(var(--card-body-gap) * -.5);
+    color: var(--card-subtitle-color);
   }
 
   .card-header {
@@ -117,12 +118,29 @@ $card-tokens: defaults(
 
   .card-footer {
     padding: var(--card-cap-padding-y) var(--card-cap-padding-x);
-    color: var(--card-cap-color);
+    color: var(--theme-contrast, var(--card-cap-color));
     background-color: var(--theme-bg, var(--card-cap-bg));
     border-top: var(--card-border-width) solid var(--theme-bg, var(--card-border-color));
 
     &:last-child {
       @include border-radius(0 0 var(--card-inner-border-radius) var(--card-inner-border-radius));
+    }
+  }
+
+  // On a solid theme background, links take the color of the text around them. Without
+  // a theme, `--theme-contrast` makes the mix invalid, so links keep their own color.
+  .card-header,
+  .card-footer {
+    --card-cap-link-color: color-mix(in oklch, currentcolor 100%, var(--theme-contrast));
+  }
+
+  // `:where()` keeps the specificity of a bare `a`, so buttons, badges, and other
+  // components keep their own color.
+  :where(.card-header, .card-footer) a:where([href]) {
+    color: var(--card-cap-link-color, var(--theme-fg, var(--link-color)));
+
+    &:where(:hover) {
+      color: var(--card-cap-link-color, var(--theme-fg-emphasis, var(--link-hover-color)));
     }
   }
 
@@ -132,12 +150,19 @@ $card-tokens: defaults(
 
     .card-header,
     .card-footer {
+      --card-cap-link-color: initial;
+      color: var(--card-cap-color);
       background-color: color-mix(in oklch, var(--card-cap-bg) 60%, transparent);
     }
   }
 
   .card-subtle {
     border-color: var(--theme-border, var(--card-border-color));
+
+    .card-header,
+    .card-footer {
+      --card-cap-link-color: initial;
+    }
 
     .card-header {
       color: var(--theme-fg-emphasis, currentcolor);
@@ -172,6 +197,11 @@ $card-tokens: defaults(
     }
   }
 
+  // Idle tabs only: the state rules in _nav.scss have the same specificity and come later.
+  .card-header-tabs .nav-link {
+    color: var(--card-cap-link-color, var(--theme-fg, var(--nav-link-color)));
+  }
+
   // Card image
   .card-img-overlay {
     position: absolute;
@@ -202,6 +232,12 @@ $card-tokens: defaults(
 
   .card-row {
     flex-direction: row;
+
+    // Let the body shrink below its content's width so that long words wrap
+    // instead of overflowing the card, as they do in a vertical card.
+    > .card-body {
+      min-width: 0;
+    }
 
     > :is(.card-img-start, .card-img-end, .card-body, .list-group) {
       + :is(.card-body, .card-img-end, .list-group) {

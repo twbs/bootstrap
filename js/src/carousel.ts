@@ -80,11 +80,6 @@ const SELECTOR_DATA_SLIDE_PREV = '[data-bs-slide="prev"]'
 const SELECTOR_DATA_SLIDE_NEXT = '[data-bs-slide="next"]'
 const SELECTOR_DATA_AUTOPLAY = '[data-bs-autoplay="true"]'
 
-const KEY_TO_DIRECTION: Record<string, string> = {
-  [ARROW_LEFT_KEY]: DIRECTION_RIGHT,
-  [ARROW_RIGHT_KEY]: DIRECTION_LEFT
-}
-
 const ENDS_STOP = 'stop'
 const ENDS_WRAP = 'wrap'
 const ENDS_LOOP = 'loop'
@@ -341,15 +336,18 @@ class Carousel extends BaseComponent {
       return
     }
 
-    const direction = KEY_TO_DIRECTION[event.key]
-    if (direction) {
-      event.preventDefault()
-      this._pauseFromInteraction()
-      if (direction === DIRECTION_RIGHT) {
-        this.prev()
-      } else {
-        this.next()
-      }
+    const { key } = event
+    if (key !== ARROW_LEFT_KEY && key !== ARROW_RIGHT_KEY) {
+      return
+    }
+
+    event.preventDefault()
+    this._pauseFromInteraction()
+
+    if (key === (isRTL() ? ARROW_LEFT_KEY : ARROW_RIGHT_KEY)) {
+      this.next()
+    } else {
+      this.prev()
     }
   }
 
@@ -794,13 +792,18 @@ class Carousel extends BaseComponent {
     const interval = this._itemInterval(index)
     // Expose the wait so the active indicator's CSS fill matches it.
     this._element.style.setProperty(PROPERTY_INTERVAL, `${interval}ms`)
-    this._interval = setTimeout(() => {
+    const timer = setTimeout(() => {
       // Capture the slide the advance lands on *before* navigating: the active
       // index only updates once the scroll settles (asynchronously), so reading
       // it after `nextWhenVisible()` would schedule the next wait from the slide
       // we're leaving — making per-item `data-bs-interval`s lag by one slide.
       const upcoming = this._upcomingIndex()
       this.nextWhenVisible()
+
+      // A `slide` listener may have called `pause()` or `cycle()`; respect that.
+      if (this._interval !== timer) {
+        return
+      }
 
       // Nothing comes after the last slide when `ends: 'stop'`; stop cycling
       // instead of re-arming a timer that can never advance.
@@ -811,6 +814,7 @@ class Carousel extends BaseComponent {
 
       this._scheduleAutoplay(upcoming)
     }, interval)
+    this._interval = timer
   }
 
   // The slide the next autoplay tick will rest on, derived from the live scroll
