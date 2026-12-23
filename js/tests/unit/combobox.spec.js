@@ -612,6 +612,44 @@ describe('Combobox', () => {
       expect(menuEl).toHaveClass('show')
     })
 
+    for (const text of ['0', 'false', '9.90', 'null', '[1,2]', '']) {
+      it(`should use ${JSON.stringify(text)} as the editable input placeholder`, () => {
+        fixtureEl.innerHTML = [
+          '<div class="combobox" data-bs-toggle="combobox">',
+          '  <input class="form-control combobox-input">',
+          '</div>',
+          `<div class="menu">${ITEMS}</div>`
+        ].join('')
+        const wrapper = fixtureEl.querySelector('.combobox')
+        const input = wrapper.querySelector('input')
+        wrapper.setAttribute('data-bs-placeholder', text)
+        input.click()
+
+        expect(input.getAttribute('aria-expanded')).toEqual('true')
+        expect(input.placeholder).toEqual(text)
+        expect(input.value).toEqual('')
+        Combobox.getInstance(wrapper).dispose()
+      })
+
+      it(`should keep the placeholder text ${JSON.stringify(text)} when the menu opens`, () => {
+        fixtureEl.innerHTML = markup()
+        const button = fixtureEl.querySelector('.combobox-toggle')
+        button.setAttribute('data-bs-placeholder', text)
+        button.click()
+
+        expect(fixtureEl.querySelector('.menu')).toHaveClass('show')
+        expect(button.querySelector('.combobox-value').textContent).toEqual(text)
+        Combobox.getInstance(button).dispose()
+      })
+    }
+
+    it('should check the JavaScript placeholder even with a placeholder attribute', () => {
+      const html = markup({ toggleAttrs: 'data-bs-placeholder="0"' })
+
+      expect(() => makeCombobox({ placeholder: false }, html)).toThrowError(TypeError, /placeholder/)
+      expect(makeCombobox({ placeholder: 'Select' }, html).valueEl.textContent).toEqual('Select')
+    })
+
     it('should read the config from data attributes', () => {
       fixtureEl.innerHTML = markup({
         toggleAttrs: 'data-bs-name="country" data-bs-placeholder="Pick one…"'
