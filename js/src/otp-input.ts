@@ -9,6 +9,7 @@ import BaseComponent from './base-component.js'
 import EventHandler, { type BootstrapEvent } from './dom/event-handler.js'
 import SelectorEngine from './dom/selector-engine.js'
 import { onDocumentReady } from './util/component-functions.js'
+import { findShadowRoot } from './util/index.js'
 
 /**
  * Constants
@@ -89,6 +90,7 @@ class OtpInput extends BaseComponent {
   protected declare _inputListeners: Record<string, (event: BootstrapEvent) => void>
   protected declare _onSelectionChange: () => void
   protected declare _onReset: (event: Event) => void
+  protected declare _resetRoot: Document | ShadowRoot
   protected declare _lastCompleteValue: string | null
 
   constructor(element?: string | Element | null, config?: Partial<OtpInputConfig> | null) {
@@ -162,7 +164,7 @@ class OtpInput extends BaseComponent {
     }
 
     EventHandler.off(document, 'selectionchange', this._onSelectionChange)
-    document.removeEventListener('reset', this._onReset, true)
+    this._resetRoot?.removeEventListener('reset', this._onReset, true)
 
     for (const [attribute, value] of this._inputDefaults ?? []) {
       if (this._input.getAttribute(attribute) === value) {
@@ -305,13 +307,15 @@ class OtpInput extends BaseComponent {
 
     EventHandler.on(document, 'selectionchange', this._onSelectionChange)
     this._onReset = event => {
-      if (event.target !== this._input.form) {
+      const { form } = this._input
+      if (event.target !== form) {
         return
       }
 
-      // Wait for the browser to restore the default value.
+      // Wait for the browser to restore the default value. A shadow event
+      // clears its target after dispatch, so keep the form reference.
       setTimeout(() => {
-        if (event.defaultPrevented || event.target !== this._input?.form) {
+        if (event.defaultPrevented || form !== this._input?.form) {
           return
         }
 
@@ -325,7 +329,9 @@ class OtpInput extends BaseComponent {
       })
     }
 
-    document.addEventListener('reset', this._onReset, true)
+    // A native reset event does not leave its shadow root.
+    this._resetRoot = findShadowRoot(this._input) ?? this._input.ownerDocument
+    this._resetRoot.addEventListener('reset', this._onReset, true)
   }
 
   protected _handleInput(event?: InputEvent): void {
