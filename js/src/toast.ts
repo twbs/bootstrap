@@ -89,7 +89,10 @@ class Toast extends BaseComponent {
     const complete = () => {
       EventHandler.trigger(this._element, EVENT_SHOWN)
 
-      this._maybeScheduleHide()
+      // A shown listener can dispose the toast.
+      if (this._element) {
+        this._maybeScheduleHide()
+      }
     }
 
     this._element.classList.add(CLASS_NAME_SHOW)
