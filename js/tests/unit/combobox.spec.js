@@ -613,6 +613,24 @@ describe('Combobox', () => {
     })
 
     for (const text of ['0', 'false', '9.90', 'null', '[1,2]', '']) {
+      it(`should use ${JSON.stringify(text)} as the editable input placeholder`, () => {
+        fixtureEl.innerHTML = [
+          '<div class="combobox" data-bs-toggle="combobox">',
+          '  <input class="form-control combobox-input">',
+          '</div>',
+          `<div class="menu">${ITEMS}</div>`
+        ].join('')
+        const wrapper = fixtureEl.querySelector('.combobox')
+        const input = wrapper.querySelector('input')
+        wrapper.setAttribute('data-bs-placeholder', text)
+        input.click()
+
+        expect(input.getAttribute('aria-expanded')).toEqual('true')
+        expect(input.placeholder).toEqual(text)
+        expect(input.value).toEqual('')
+        Combobox.getInstance(wrapper).dispose()
+      })
+
       it(`should keep the placeholder text ${JSON.stringify(text)} when the menu opens`, () => {
         fixtureEl.innerHTML = markup()
         const button = fixtureEl.querySelector('.combobox-toggle')
