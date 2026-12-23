@@ -342,7 +342,7 @@ Configure `$theme-colors` through the main entrypoint with `@use ... with ()`. O
 );
 ```
 
-Each theme color is a nested map, so the merge is one level deep. To change one sub-key of a built-in theme, pass the whole sub-map for that theme. For more detail, see the [Sass customization docs]([[docsref:/customize/sass#theme-color-map]]).
+Each theme color is a nested map, and the merge goes into it. To change one sub-key of a built-in theme, pass only that sub-key. For more detail, see the [Sass customization docs]([[docsref:/customize/sass#theme-color-map]]).
 
 ## CSS variables
 
