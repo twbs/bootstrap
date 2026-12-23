@@ -33,6 +33,7 @@ $icon-link-tokens: defaults(
       flex-shrink: 0;
       width: var(--icon-link-icon-size);
       height: var(--icon-link-icon-size);
+      line-height: var(--icon-link-icon-size);
       fill: currentcolor;
       @include transition(var(--icon-link-icon-transition));
     }
