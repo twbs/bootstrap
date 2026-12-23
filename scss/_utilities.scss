@@ -265,11 +265,6 @@ $utilities: map.merge(
       class: border,
       values: map.merge($border-widths, (keyline: var(--border-width-keyline)))
     ),
-    "border-opacity": (
-      property: border-color,
-      class: border-opacity,
-      values: theme-opacity-values(--bc)
-    ),
     // scss-docs-end utils-border-color
     // Sizing utilities
     // scss-docs-start utils-width
@@ -817,11 +812,6 @@ $utilities: map.merge(
       class: fg-contrast,
       values: theme-color-refs("contrast"),
     ),
-    "fg-opacity": (
-      class: fg-opacity,
-      property: color,
-      values: theme-opacity-values(--fg)
-    ),
     // scss-docs-end utils-color
     // scss-docs-start utils-links
     "link-opacity": (
@@ -895,44 +885,72 @@ $utilities: map.merge(
       class: bg-muted,
       values: theme-color-refs("bg-muted"),
     ),
-    "bg-opacity": (
-      property: background-color,
-      class: bg-opacity,
-      values: theme-opacity-values(--bg)
-    ),
     // scss-docs-end utils-bg-color
     // scss-docs-start utils-theme
-    // Theme style utilities - pair with .theme-{color} to apply coordinated bg + text colors
+    // Theme style utilities - pair with .theme-{color} to apply coordinated bg + text colors.
+    // They set `--bg`, `--fg` and `--bc` like the color utilities, so the opacity utilities can use them.
     "theme-contrast": (
       property: (
-        "background-color": var(--theme-bg),
-        "color": var(--theme-contrast)
+        "--bg": var(--theme-bg),
+        "--fg": var(--theme-contrast),
+        "background-color": var(--bg),
+        "color": var(--fg)
       ),
       class: theme-contrast,
       values: (null: null)
     ),
     "theme-subtle": (
       property: (
-        "background-color": var(--theme-bg-subtle),
-        "color": var(--theme-fg)
+        "--bg": var(--theme-bg-subtle),
+        "--fg": var(--theme-fg),
+        "background-color": var(--bg),
+        "color": var(--fg)
       ),
       class: theme-subtle,
       values: (null: null)
     ),
     "theme-muted": (
       property: (
-        "background-color": var(--theme-bg-muted),
-        "color": var(--theme-fg-emphasis)
+        "--bg": var(--theme-bg-muted),
+        "--fg": var(--theme-fg-emphasis),
+        "background-color": var(--bg),
+        "color": var(--fg)
       ),
       class: theme-muted,
       values: (null: null)
     ),
     "theme-border": (
-      property: border,
+      property: (
+        "--bc": var(--theme-border),
+        "border": var(--border-width) solid var(--bc)
+      ),
       class: theme-border,
-      values: (null: var(--border-width) solid var(--theme-border))
+      values: (null: null)
     ),
     // scss-docs-end utils-theme
+    // Opacity utilities for colors. They come after the theme utilities,
+    // so that they also apply to the colors that the theme utilities set.
+    // scss-docs-start utils-border-opacity
+    "border-opacity": (
+      property: border-color,
+      class: border-opacity,
+      values: theme-opacity-values(--bc)
+    ),
+    // scss-docs-end utils-border-opacity
+    // scss-docs-start utils-fg-opacity
+    "fg-opacity": (
+      class: fg-opacity,
+      property: color,
+      values: theme-opacity-values(--fg)
+    ),
+    // scss-docs-end utils-fg-opacity
+    // scss-docs-start utils-bg-opacity
+    "bg-opacity": (
+      property: background-color,
+      class: bg-opacity,
+      values: theme-opacity-values(--bg)
+    ),
+    // scss-docs-end utils-bg-opacity
     "gradient": (
       property: background-image,
       class: bg,
