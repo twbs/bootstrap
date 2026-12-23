@@ -56,6 +56,19 @@ class ComboboxMenu extends Menu {
   override show(focus?: () => void): Promise<void> {
     return this._show(focus)
   }
+
+  protected override _handleEscape(event: BootstrapEvent): void {
+    const search = SelectorEngine.findOne<HTMLInputElement>(SELECTOR_SEARCH_INPUT, this._menu)
+    if (!search?.value || search !== event.target) {
+      super._handleEscape(event)
+      return
+    }
+
+    event.stopPropagation()
+    event.preventDefault()
+    search.value = ''
+    EventHandler.trigger(search, 'input')
+  }
 }
 
 type ComboboxConfig = {

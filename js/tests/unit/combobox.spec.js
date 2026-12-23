@@ -446,6 +446,29 @@ describe('Combobox', () => {
       expect(document.activeElement).toEqual(items[0])
     })
 
+    it('should clear a button search on the first Escape and dismiss on the second', async () => {
+      const { combobox, menuEl, toggleEl } = makeCombobox({ search: true }, searchMarkup())
+      const field = menuEl.querySelector('.combobox-search-input')
+      field.type = 'search'
+      await combobox.show()
+      expect(document.activeElement).toBe(field)
+      typeSearch(field, 'unknown')
+      const noResults = menuEl.querySelector('.combobox-no-results')
+      expect(noResults).not.toHaveClass('d-none')
+
+      const escape = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })
+      field.dispatchEvent(escape)
+      expect(escape.defaultPrevented).toBeTrue()
+      expect(field.value).toEqual('')
+      expect(noResults).toHaveClass('d-none')
+      expect(menuEl).toHaveClass('show')
+      expect(document.activeElement).toBe(field)
+
+      keydown(field, 'Escape')
+      expect(menuEl).not.toHaveClass('show')
+      expect(document.activeElement).toBe(toggleEl)
+    })
+
     it('should hide on Escape from the search input', () => {
       const { combobox, menuEl, toggleEl } = makeCombobox({ search: true }, searchMarkup())
       const searchEl = menuEl.querySelector('.combobox-search-input')
