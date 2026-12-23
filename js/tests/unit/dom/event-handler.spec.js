@@ -128,6 +128,21 @@ describe('EventHandler', () => {
       expect(errorSpy).not.toHaveBeenCalled()
     })
 
+    it('should call a delegated listener for a target in another frame', () => {
+      fixtureEl.innerHTML = '<iframe></iframe>'
+
+      const frameDocument = fixtureEl.querySelector('iframe').contentDocument
+      frameDocument.body.innerHTML = '<div class="test"></div>'
+
+      const div = frameDocument.querySelector('.test')
+      const calls = []
+
+      EventHandler.on(frameDocument, 'click', '.test', event => calls.push(event.delegateTarget))
+      div.click()
+
+      expect(calls).toEqual([div])
+    })
+
     it('should handle mouseenter/mouseleave like the native counterpart', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = [
