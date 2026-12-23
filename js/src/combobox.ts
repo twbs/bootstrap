@@ -592,21 +592,12 @@ class Combobox extends BaseComponent {
       this._setAttribute(editor, 'placeholder', this._config.placeholder)
     }
 
-    if (!this._menu.id) {
-      this._setAttribute(this._menu, 'id', getUID('combobox-'))
-    }
-
     this._setAttribute(editor, 'role', 'combobox')
     this._setAttribute(editor, 'aria-autocomplete', 'list')
     this._setAttribute(editor, 'aria-expanded', 'false')
-    this._setAttribute(editor, 'aria-controls', this._menu.id)
     this._setAttribute(editor, 'autocomplete', 'off')
     this._setAttribute(editor, 'aria-activedescendant', '')
     editor.removeAttribute('aria-activedescendant')
-    this._setAttribute(this._menu, 'role', 'listbox')
-    if (this._config.multiple) {
-      this._setAttribute(this._menu, 'aria-multiselectable', 'true')
-    }
 
     this._status = document.createElement('span')
     this._status.className = 'visually-hidden'
@@ -1288,26 +1279,16 @@ class Combobox extends BaseComponent {
       return
     }
 
-    const selectedItems = this._getSelectedItems()
-
-    if (selectedItems.length === 0) {
-      this._showPlaceholder()
-      return
+    const selected = this._getSelectedItems()
+    let text = this._config.placeholder
+    if (this._config.multiple && selected.length > 1) {
+      text = `${selected.length} selected`
+    } else if (selected.length) {
+      text = this._getItemLabel(selected[0])
     }
 
-    this._valueDisplay.classList.remove(CLASS_NAME_PLACEHOLDER)
-
-    if (this._config.multiple && selectedItems.length > 1) {
-      this._valueDisplay.textContent = `${selectedItems.length} selected`
-    } else {
-      this._valueDisplay.textContent = this._getItemLabel(selectedItems[0])
-    }
-  }
-
-  protected _showPlaceholder(): void {
-    const { placeholder } = this._config
-    this._valueDisplay.textContent = placeholder
-    this._valueDisplay.classList.toggle(CLASS_NAME_PLACEHOLDER, Boolean(placeholder))
+    this._valueDisplay.textContent = text
+    this._valueDisplay.classList.toggle(CLASS_NAME_PLACEHOLDER, !selected.length && Boolean(text))
   }
 
   protected _updateHiddenInput(): void {
