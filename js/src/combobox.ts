@@ -1207,6 +1207,9 @@ class Combobox extends BaseComponent {
     }
 
     if (!this._config.multiple && previous.length === 1 && previous[0] === item) {
+      // The value does not change, so close the menu without change events.
+      this.hide()
+      this._toggle?.focus()
       return
     }
 

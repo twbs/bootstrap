@@ -278,6 +278,21 @@ describe('Combobox', () => {
       expect(menuEl).not.toHaveClass('show')
     })
 
+    it('should hide the menu without change events when the selected item is chosen again', () => {
+      const { combobox, toggleEl, menuEl, items } = makeCombobox()
+      items[0].click()
+      const changeSpy = jasmine.createSpy('change')
+      toggleEl.addEventListener('change.bs.combobox', changeSpy)
+      combobox.show()
+
+      items[0].click()
+
+      expect(menuEl).not.toHaveClass('show')
+      expect(document.activeElement).toEqual(toggleEl)
+      expect(items[0]).toHaveClass('selected')
+      expect(changeSpy).not.toHaveBeenCalled()
+    })
+
     it('should ignore a disabled item', () => {
       const disabledItems = [
         '<button class="menu-item disabled" type="button" data-bs-value="us">United States</button>',
