@@ -388,7 +388,17 @@ Add `.table-sm` to make any `.table` more compact by cutting all cell `padding` 
 
 ## Table group dividers
 
-Add a thicker border, darker between table groups—`<thead>`, `<tbody>`, and `<tfoot>`—with `.table-group-divider`. Customize the color by changing the `border-top-color` (which we don’t currently provide a utility class for at this time).
+Add a thicker border, darker between table groups—`<thead>`, `<tbody>`, and `<tfoot>`—with `.table-group-divider`. To change only the divider color, set `--bs-table-group-separator-color` on the element with `.table-group-divider`. It defaults to `currentcolor`.
+
+For example, use the primary color for the divider without changing the row borders:
+
+```css
+.table-group-divider-primary {
+  --bs-table-group-separator-color: var(--bs-primary-bg);
+}
+```
+
+Add `table-group-divider-primary` alongside `table-group-divider` on the table group.
 
 <Example code={`<table class="table">
     <thead>
