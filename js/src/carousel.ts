@@ -368,14 +368,15 @@ class Carousel extends BaseComponent {
   }
 
   protected _handleIntersection(entries: IntersectionObserverEntry[]): void {
+    // The observer reports only changes, so keep the ratios current during a loop.
+    for (const entry of entries) {
+      this._visibility.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0)
+    }
+
     // A loop transition deliberately scrolls onto a transient clone; ignore the
     // visibility churn so it doesn't move the active index mid-animation.
     if (this._looping) {
       return
-    }
-
-    for (const entry of entries) {
-      this._visibility.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0)
     }
 
     const items = this._getItems()
