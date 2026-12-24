@@ -386,16 +386,20 @@ class ScrollSpy extends BaseComponent {
       event.preventDefault()
 
       const root: any = this._rootElement || window
-      const height = section.offsetTop - this._element.offsetTop
-      const currentTop = this._rootElement ?
-        this._rootElement.scrollTop :
-        (window.scrollY ?? window.pageYOffset)
+      const scroller = this._rootElement || document.scrollingElement || document.documentElement
+      const currentTop = scroller.scrollTop
+      // `offsetTop` counts from the nearest positioned ancestor, so measure the distance itself.
+      // For `<body>`, measure from the top of the page, because `<body>` can have a margin.
+      const start = this._element === document.body ? -window.scrollY : this._element.getBoundingClientRect().top
+      const height = section.getBoundingClientRect().top - start + (this._rootElement ? currentTop : 0)
+      // The scroll can end before the section reaches the top, for example at a short last section.
+      const endTop = Math.min(Math.max(height, 0), scroller.scrollHeight - scroller.clientHeight)
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
       // If we're already there (or motion is reduced), there will be no scroll
       // — and thus no `scrollend` — to wait for, so settle immediately. This
       // avoids a stuck pending navigation that never restores hash/focus.
-      if (reduceMotion || Math.abs(currentTop - height) <= 2) {
+      if (reduceMotion || Math.abs(currentTop - endTop) <= 2) {
         if (root.scrollTo) {
           root.scrollTo({ top: height, behavior: 'auto' })
         } else {

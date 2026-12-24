@@ -1,7 +1,7 @@
 import EventHandler from '../../src/dom/event-handler.js'
 import ScrollSpy from '../../src/scrollspy.js'
 import {
-  clearFixture, createEvent, getFixture
+  clearBodyAndDocument, clearFixture, createEvent, getFixture
 } from '../helpers/fixture.js'
 
 describe('ScrollSpy', () => {
@@ -1213,6 +1213,92 @@ describe('ScrollSpy', () => {
         }, 100)
         link.click()
       })
+    })
+
+    for (const [description, containerStyle, wrapperStyle] of [
+      ['a positioned container', 'position: relative', ''],
+      ['a positioned wrapper', '', 'position: relative'],
+      ['a positioned container and wrapper', 'position: relative', 'position: relative']
+    ]) {
+      it(`should smoothScroll to the section inside ${description}`, () => {
+        fixtureEl.innerHTML = [
+          '<nav id="navBar" class="navbar">',
+          '  <a class="nav-link" href="#div-jsm-1">div 1</a>',
+          '</nav>',
+          '<div style="height: 50px">spacer</div>',
+          `<div class="content" data-bs-target="#navBar" style="overflow-y: auto; height: 100px; ${containerStyle}">`,
+          '  <div style="height: 200px">spacer</div>',
+          `  <div style="${wrapperStyle}">`,
+          '    <div style="height: 100px">spacer</div>',
+          '    <div id="div-jsm-1" style="height: 200px">div 1</div>',
+          '  </div>',
+          '</div>'
+        ].join('')
+
+        const div = fixtureEl.querySelector('.content')
+        const link = fixtureEl.querySelector('[href="#div-jsm-1"]')
+        // eslint-disable-next-line no-new
+        new ScrollSpy(div, { smoothScroll: true })
+
+        div.scrollTop = 150
+        const scrollSpy = spyOn(div, 'scrollTo')
+        link.click()
+
+        expect(scrollSpy).toHaveBeenCalledWith({ top: 300, behavior: 'smooth' })
+      })
+    }
+
+    it('should smoothScroll to the section on a body with a margin', () => {
+      const wrapperEl = document.createElement('div')
+      wrapperEl.innerHTML = [
+        '<nav id="navBar" style="position: fixed;">',
+        '  <a class="nav-link" href="#div-jsm-1">div 1</a>',
+        '</nav>',
+        '<div style="height: 300px">spacer</div>',
+        '<div id="div-jsm-1" style="height: 3000px">div 1</div>'
+      ].join('')
+      document.body.prepend(wrapperEl)
+      document.body.style.margin = '20px'
+
+      const link = wrapperEl.querySelector('[href="#div-jsm-1"]')
+      const scrollSpy = new ScrollSpy(document.body, { target: '#navBar', smoothScroll: true })
+
+      window.scrollTo(0, 100)
+      const scrollToSpy = spyOn(window, 'scrollTo')
+      link.click()
+
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 320, behavior: 'smooth' })
+
+      scrollSpy.dispose()
+      wrapperEl.remove()
+      clearBodyAndDocument()
+    })
+
+    it('should settle immediately when the container cannot scroll any further', () => {
+      fixtureEl.innerHTML = [
+        '<nav id="navBar" class="navbar">',
+        '  <a class="nav-link" href="#div-jsm-1">div 1</a>',
+        '  <a class="nav-link" href="#div-jsm-2">div 2</a>',
+        '</nav>',
+        '<div class="content" data-bs-target="#navBar" style="overflow-y: auto; height: 100px">',
+        '  <div id="div-jsm-1" style="height: 300px">div 1</div>',
+        '  <div id="div-jsm-2" style="height: 40px">div 2</div>',
+        '</div>'
+      ].join('')
+
+      const div = fixtureEl.querySelector('.content')
+      const link = fixtureEl.querySelector('[href="#div-jsm-2"]')
+      const section = fixtureEl.querySelector('#div-jsm-2')
+      const scrollSpy = new ScrollSpy(div, { smoothScroll: true })
+      const replaceStateSpy = spyOn(window.history, 'replaceState')
+
+      // The last section is shorter than the container, so its top stays below the top of the container.
+      div.scrollTop = div.scrollHeight
+      link.click()
+
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', '#div-jsm-2')
+      expect(document.activeElement).toEqual(section)
+      expect(scrollSpy._pendingNavigation).toBeNull()
     })
 
     it('should settle immediately (no smooth scroll) when already at the destination', () => {
