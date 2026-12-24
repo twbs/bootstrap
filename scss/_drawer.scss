@@ -304,6 +304,7 @@ $drawer-backdrop-tokens: defaults(
   // Title
   .drawer-title {
     @include dialog-title(var(--drawer-title-line-height));
+    font-size: var(--font-size-md);
   }
 
   // Scrollable body
