@@ -182,6 +182,43 @@ describe('Strength', () => {
     })
   })
 
+  describe('form reset', () => {
+    it('should clear the meter and feedback after a reset', async () => {
+      fixtureEl.innerHTML = `<form>${getStrengthHtml({ withText: true })}</form>`
+      const input = fixtureEl.querySelector('input')
+      const meter = fixtureEl.querySelector('.strength')
+      const strength = new Strength(meter)
+
+      input.value = 'Abcdefgh1234!@#$'
+      input.dispatchEvent(createEvent('input'))
+      expect(strength.getStrength()).toEqual('strong')
+
+      input.form.reset()
+      await expect.poll(() => strength.getStrength()).toBeNull()
+      expect(meter.querySelector('.active')).toBeNull()
+      expect(fixtureEl.querySelector('.strength-text').textContent).toEqual('')
+    })
+
+    it('should restore the default value unless the reset was canceled', async () => {
+      fixtureEl.innerHTML = `<form>${getStrengthHtml()}</form>`
+      const input = fixtureEl.querySelector('input')
+      input.defaultValue = 'a'
+      const strength = new Strength(fixtureEl.querySelector('.strength'))
+
+      input.value = ''
+      input.dispatchEvent(createEvent('input'))
+      input.form.addEventListener('reset', event => event.preventDefault(), { once: true })
+      input.form.reset()
+      await new Promise(resolve => {
+        setTimeout(resolve, 0)
+      })
+      expect(strength.getStrength()).toBeNull()
+
+      input.form.reset()
+      await expect.poll(() => strength.getStrength()).toEqual('weak')
+    })
+  })
+
   describe('scoring', () => {
     it('should return weak for short passwords meeting min length', () => {
       fixtureEl.innerHTML = getStrengthHtml()
@@ -498,6 +535,21 @@ describe('Strength', () => {
   })
 
   describe('dispose', () => {
+    it('should leave other meters on the same form listening for resets', async () => {
+      fixtureEl.innerHTML = `<form>${getStrengthHtml()}${getStrengthHtml({ inputId: 'confirm' })}</form>`
+      const [first, second] = fixtureEl.querySelectorAll('.strength')
+      const strength = new Strength(first)
+      const other = new Strength(second)
+      const input = fixtureEl.querySelector('#confirm')
+      input.value = 'a'
+      input.dispatchEvent(createEvent('input'))
+      expect(other.getStrength()).toEqual('weak')
+
+      strength.dispose()
+      input.form.reset()
+      await expect.poll(() => other.getStrength()).toBeNull()
+    })
+
     it('should dispose the instance', () => {
       fixtureEl.innerHTML = getStrengthHtml()
 
