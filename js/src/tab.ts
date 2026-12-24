@@ -189,7 +189,9 @@ class Tab extends BaseComponent {
     if ([HOME_KEY, END_KEY].includes(event.key)) {
       nextActiveElement = event.key === HOME_KEY ? children[0] : children.at(-1)
     } else {
-      const isNext = [ARROW_RIGHT_KEY, ARROW_DOWN_KEY].includes(event.key)
+      // In a right-to-left tab list, the next tab is on the left.
+      const nextKey = getComputedStyle(this._parent!).direction === 'rtl' ? ARROW_LEFT_KEY : ARROW_RIGHT_KEY
+      const isNext = [nextKey, ARROW_DOWN_KEY].includes(event.key)
       nextActiveElement = getNextActiveElement(children, event.target as HTMLElement, isNext, true)
     }
 
