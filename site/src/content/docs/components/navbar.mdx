@@ -547,6 +547,14 @@ Use our [position utilities]([[docsref:/utilities/position]]) to place navbars i
 
 Fixed navbars use `position: fixed`, meaning they’re pulled from the normal flow of the DOM and may require custom CSS (e.g., `padding-top` on the `<body>`) to prevent overlap with other elements.
 
+A fixed or sticky top navbar can hide the target of an in-page link. Set `scroll-margin-block-start` on the target to match the height of your navbar. This example keeps linked headings visible below a `4rem` navbar.
+
+```css
+h2[id] {
+  scroll-margin-block-start: 4rem;
+}
+```
+
 <NavbarPlacementPlayground />
 
 ## Responsive behaviors
