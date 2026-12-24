@@ -718,6 +718,36 @@ describe('Tab', () => {
       expect(spyPrevent).toHaveBeenCalledTimes(2)
     })
 
+    for (const [direction, nextKey, previousKey] of [
+      ['ltr', 'ArrowRight', 'ArrowLeft'],
+      ['rtl', 'ArrowLeft', 'ArrowRight']
+    ]) {
+      it(`should move to the next and previous tabs with the arrow keys in ${direction}`, () => {
+        fixtureEl.innerHTML = [
+          `<div class="nav" dir="${direction}">`,
+          '  <button type="button" id="tab1" class="nav-link active" data-bs-toggle="tab"></button>',
+          '  <button type="button" id="tab2" class="nav-link" data-bs-toggle="tab"></button>',
+          '  <button type="button" id="tab3" class="nav-link" data-bs-toggle="tab"></button>',
+          '</div>'
+        ].join('')
+
+        const tabEl1 = fixtureEl.querySelector('#tab1')
+        const tabEl2 = fixtureEl.querySelector('#tab2')
+        Tab.getOrCreateInstance(tabEl1)
+
+        // The up and down keys do the same in both directions.
+        for (const [next, previous] of [[nextKey, previousKey], ['ArrowDown', 'ArrowUp']]) {
+          tabEl1.dispatchEvent(new KeyboardEvent('keydown', { key: next }))
+          expect(tabEl2).toHaveClass('active')
+          expect(document.activeElement).toEqual(tabEl2)
+
+          tabEl2.dispatchEvent(new KeyboardEvent('keydown', { key: previous }))
+          expect(tabEl1).toHaveClass('active')
+          expect(document.activeElement).toEqual(tabEl1)
+        }
+      })
+    }
+
     it('if keydown event is Home, handle it', () => {
       fixtureEl.innerHTML = [
         '<div class="nav">',
