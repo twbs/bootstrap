@@ -171,6 +171,20 @@ describe('ScrollSpy', () => {
           }
         })
       }
+
+      it('should find the scroll root again on refresh', () => {
+        document.documentElement.style.cssText = 'height: 100%; overflow: hidden'
+        document.body.style.cssText = 'height: 100%; overflow-y: auto'
+        wrapperEl.hidden = true
+
+        const scrollSpy = new ScrollSpy(document.body, { target: '#navigation' })
+        expect(scrollSpy._rootElement).toBeNull()
+
+        // Now the content is taller than the body.
+        wrapperEl.hidden = false
+        scrollSpy.refresh()
+        expect(scrollSpy._rootElement).toEqual(document.body)
+      })
     })
 
     it('should respect threshold option', () => {

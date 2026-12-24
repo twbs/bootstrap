@@ -112,7 +112,7 @@ class ScrollSpy extends BaseComponent {
     this._activeTarget = null
     this._lastActive = null // last activated section (keep-last across gaps)
     this._atBottom = false
-    this._rootElement = this._getRootElement()
+    this._rootElement = null
 
     this._observer = null
     this._sentinel = null
@@ -144,6 +144,8 @@ class ScrollSpy extends BaseComponent {
 
   // Public
   refresh(): void {
+    // The scroll root can change with the content, so find it again.
+    this._rootElement = this._getRootElement()
     this._initializeTargetsAndObservables()
     this._maybeEnableSmoothScroll()
 
