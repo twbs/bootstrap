@@ -656,6 +656,30 @@ describe('Carousel', () => {
       expect(carousel._activeIndex).toEqual(0)
     })
 
+    it('should keep the last slide active when the first slide leaves view while looping', () => {
+      fixtureEl.innerHTML = basicMarkup({ indicators: true })
+
+      const carouselEl = fixtureEl.querySelector('#myCarousel')
+      const carousel = new Carousel(carouselEl, { ends: 'loop' })
+      stubLayout(carousel)
+      const slidSpy = jasmine.createSpy('slid')
+      EventHandler.on(carouselEl, 'slid.bs.carousel', slidSpy)
+
+      intersect(carousel, [1, 0, 0])
+      carousel.prev()
+      intersect(carousel, [0, 0, 0])
+      settleScroll()
+
+      // The observer reports only the slides that changed after the teleport
+      carousel._handleIntersection([
+        { target: fixtureEl.querySelector('#item3'), isIntersecting: true, intersectionRatio: 1 }
+      ])
+
+      expect(carousel._activeIndex).toEqual(2)
+      expect(fixtureEl.querySelector('.carousel-indicators .active').getAttribute('data-bs-slide-to')).toEqual('2')
+      expect(slidSpy).toHaveBeenCalledTimes(1)
+    })
+
     it('should fall back to a plain wrap for multi-item layouts', () => {
       fixtureEl.innerHTML = basicMarkup()
 
