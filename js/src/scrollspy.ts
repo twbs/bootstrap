@@ -112,7 +112,7 @@ class ScrollSpy extends BaseComponent {
     this._activeTarget = null
     this._lastActive = null // last activated section (keep-last across gaps)
     this._atBottom = false
-    this._rootElement = getComputedStyle(this._element).overflowY === 'visible' ? null : this._element
+    this._rootElement = null
 
     this._observer = null
     this._sentinel = null
@@ -144,6 +144,8 @@ class ScrollSpy extends BaseComponent {
 
   // Public
   refresh(): void {
+    // The scroll root can change with the content, so find it again.
+    this._rootElement = this._getRootElement()
     this._initializeTargetsAndObservables()
     this._maybeEnableSmoothScroll()
 
@@ -254,6 +256,26 @@ class ScrollSpy extends BaseComponent {
       value: Number.parseFloat(value) || 0,
       unit: value.endsWith('%') ? '%' : 'px'
     }
+  }
+
+  // The element that scrolls the sections, or `null` for the viewport.
+  protected _getRootElement(): HTMLElement | null {
+    const element = this._element
+
+    if (getComputedStyle(element).overflowY === 'visible') {
+      return null
+    }
+
+    // The viewport uses the `overflow` of `<body>` when `<html>` has none. When `<html>`
+    // has one too, `<body>` scrolls only if its content is taller than its box.
+    if (element === document.body && (
+      getComputedStyle(document.documentElement).overflow === 'visible' ||
+      element.scrollHeight <= element.clientHeight
+    )) {
+      return null
+    }
+
+    return element
   }
 
   // Collapse the observer root to a strip from the top down to the activation

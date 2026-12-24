@@ -1,7 +1,7 @@
 import EventHandler from '../../src/dom/event-handler.js'
 import ScrollSpy from '../../src/scrollspy.js'
 import {
-  clearFixture, createEvent, getFixture
+  clearBodyAndDocument, clearFixture, createEvent, getFixture
 } from '../helpers/fixture.js'
 
 describe('ScrollSpy', () => {
@@ -124,6 +124,67 @@ describe('ScrollSpy', () => {
 
       expect(scrollSpy._observer.root).toBeNull()
       expect(scrollSpy._rootElement).toBeNull()
+    })
+
+    describe('when the element is the body', () => {
+      let wrapperEl
+
+      beforeEach(() => {
+        wrapperEl = document.createElement('div')
+        wrapperEl.innerHTML = [
+          '<nav id="navigation" style="position: fixed; top: 0;">',
+          '  <a class="nav-link" id="link-1" href="#section-1">1</a>',
+          '  <a class="nav-link" id="link-2" href="#section-2">2</a>',
+          '</nav>',
+          '<div id="section-1" style="height: 2000px;">1</div>',
+          '<div id="section-2" style="height: 2000px;">2</div>'
+        ].join('')
+        document.body.prepend(wrapperEl)
+      })
+
+      afterEach(() => {
+        ScrollSpy.getInstance(document.body)?.dispose()
+        wrapperEl.remove()
+        clearBodyAndDocument()
+      })
+
+      for (const [description, htmlStyle, bodyStyle, isBodyScrolling] of [
+        ['the body has an overflow', '', 'overflow-x: hidden', false],
+        ['the root element and the body have an overflow', 'overflow-x: hidden', 'overflow-x: hidden', false],
+        ['the body scrolls', 'height: 100%; overflow: hidden', 'height: 100%; overflow-y: auto', true]
+      ]) {
+        it(`should update the active link when ${description}`, async () => {
+          document.documentElement.style.cssText = htmlStyle
+          document.body.style.cssText = bodyStyle
+
+          const scrollSpy = new ScrollSpy(document.body, { target: '#navigation' })
+          expect(scrollSpy._rootElement).toEqual(isBodyScrolling ? document.body : null)
+
+          const scroller = isBodyScrolling ? document.body : document.scrollingElement
+          for (const [scrollTop, link] of [[0, '#link-1'], [2500, '#link-2'], [0, '#link-1']]) {
+            const activated = new Promise(resolve => {
+              document.body.addEventListener('activate.bs.scrollspy', resolve, { once: true })
+            })
+            scroller.scrollTop = scrollTop
+            await activated // eslint-disable-line no-await-in-loop
+            expect(wrapperEl.querySelector('.active')).toEqual(wrapperEl.querySelector(link))
+          }
+        })
+      }
+
+      it('should find the scroll root again on refresh', () => {
+        document.documentElement.style.cssText = 'height: 100%; overflow: hidden'
+        document.body.style.cssText = 'height: 100%; overflow-y: auto'
+        wrapperEl.hidden = true
+
+        const scrollSpy = new ScrollSpy(document.body, { target: '#navigation' })
+        expect(scrollSpy._rootElement).toBeNull()
+
+        // Now the content is taller than the body.
+        wrapperEl.hidden = false
+        scrollSpy.refresh()
+        expect(scrollSpy._rootElement).toEqual(document.body)
+      })
     })
 
     it('should respect threshold option', () => {
