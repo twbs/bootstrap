@@ -1080,6 +1080,27 @@ describe('Tooltip', () => {
       })
     })
 
+    it('should call the customClass function each time the tooltip is shown', async () => {
+      fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Another tooltip" data-class="custom-class-a"></a>'
+
+      const tooltipEl = fixtureEl.querySelector('a')
+      const tooltip = new Tooltip(tooltipEl, {
+        animation: false,
+        customClass: el => el.dataset.class
+      })
+
+      await tooltip.show()
+      expect(document.querySelector('.tooltip')).toHaveClass('custom-class-a')
+      await tooltip.hide()
+
+      tooltipEl.dataset.class = 'custom-class-b'
+      await tooltip.show()
+
+      const tip = document.querySelector('.tooltip')
+      expect(tip).toHaveClass('custom-class-b')
+      expect(tip).not.toHaveClass('custom-class-a')
+    })
+
     it('should remove `title` attribute if exists', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Another tooltip"></a>'
