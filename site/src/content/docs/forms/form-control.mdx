@@ -55,6 +55,16 @@ Basic select element styles are provided by the `.form-control` class. Styles ar
     </select>
   </div>`} />
 
+The chevron is a single mid-gray image that’s visible in both color modes. To use your own, set `--bs-control-select-bg` on the control. For a different image in each color mode, use `light-dark()` inside `@supports`. Browsers that don’t support images in `light-dark()` keep the default chevron.
+
+```css
+@supports (background-image: light-dark(none, none)) {
+  .form-control {
+    --bs-control-select-bg: light-dark(url("chevron-light.svg"), url("chevron-dark.svg"));
+  }
+}
+```
+
 The `multiple` attribute is supported on select elements:
 
 <Example code={`<div>
