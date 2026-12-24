@@ -134,7 +134,8 @@ const isDisabled = (element: Element | null | undefined): boolean => {
   const disableableElement = element as HTMLElement & { disabled?: boolean }
 
   if (typeof disableableElement.disabled !== 'undefined') {
-    return disableableElement.disabled
+    // A disabled fieldset can disable a control without setting its disabled property.
+    return disableableElement.disabled || element.matches(':disabled')
   }
 
   return element.hasAttribute('disabled') && element.getAttribute('disabled') !== 'false'
