@@ -25,7 +25,7 @@
     .#{$prefix}hstack {
       @include container-breakpoint-up($breakpoint) {
         --stack-direction: row;
-        --stack-align-items: flex-start;
+        --stack-align-items: center;
       }
     }
   }
