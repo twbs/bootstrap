@@ -1,0 +1,29 @@
+@use "sass:map";
+@use "../../bootstrap" as *;
+
+$true-terminal-output: false;
+
+@include describe("Dialog tokens") {
+  @include it("uses a raised surface and stronger borders in dark mode") {
+    @include assert-equal(
+      map.get($dialog-tokens, --dialog-bg),
+      light-dark(var(--bg-body), var(--bg-2)),
+      "Dark dialogs should use the raised bg-2 surface"
+    );
+    @include assert-equal(
+      map.get($dialog-tokens, --dialog-border-color),
+      light-dark(var(--border-color-translucent), var(--border-emphasized)),
+      "Dark dialogs should use an emphasized border"
+    );
+    @include assert-equal(
+      map.get($dialog-tokens, --dialog-header-border-color),
+      light-dark(var(--border-color-translucent), var(--border-emphasized)),
+      "Dark dialog headers should use an emphasized separator"
+    );
+    @include assert-equal(
+      map.get($dialog-tokens, --dialog-footer-border-color),
+      light-dark(var(--border-color-translucent), var(--border-emphasized)),
+      "Dark dialog footers should use an emphasized separator"
+    );
+  }
+}
