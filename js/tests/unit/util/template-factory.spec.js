@@ -97,6 +97,20 @@ describe('TemplateFactory', () => {
         expect(factory.toHtml()).toHaveClass('testClass2')
       })
 
+      it('should ignore extra whitespace between and around classes', () => {
+        const factory = new TemplateFactory({
+          extraClass: ' testClass  testClass2\n  testClass3 '
+        })
+        expect(factory.toHtml().className).toEqual('testClass testClass2 testClass3')
+      })
+
+      it('should not add a class if extra class has only whitespace', () => {
+        const factory = new TemplateFactory({
+          extraClass: ' '
+        })
+        expect(factory.toHtml().className).toEqual('')
+      })
+
       it('should resolve class if function is given', () => {
         const factory = new TemplateFactory({
           extraClass(arg) {
