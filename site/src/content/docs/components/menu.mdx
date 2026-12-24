@@ -35,6 +35,10 @@ While `<button>` is the recommended control for a menu toggle, there might be si
 
 Use [button groups]([[docsref:/components/button-group]]) to create split button menus where the menu is displayed when a secondary button is clicked.
 
+<Callout>
+The split toggle icon uses [Bootstrap Icons]([[config:icons]]), which isn’t included with Bootstrap. The icon font CSS alone will not fill in a `<use>` reference; include the icons sprite or replace the `<svg>` with your own icon so the chevron renders.
+</Callout>
+
 <Example code={`<a class="btn-solid theme-primary" href="#" role="button" data-bs-toggle="menu" aria-expanded="false">
     Toggle menu
   </a>
