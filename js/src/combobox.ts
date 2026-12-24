@@ -603,7 +603,8 @@ class Combobox extends BaseComponent {
 
   protected _getItemLabel(item: HTMLElement): string {
     const label = SelectorEngine.findOne('.menu-item-content > span:first-child', item)
-    return label?.textContent ?? item.textContent!.trim()
+    const text = label?.textContent ?? item.textContent!.trim()
+    return text.trim() ? text : item.dataset.bsValue ?? ''
   }
 
   protected _renderEditor(): void {
@@ -1286,9 +1287,7 @@ class Combobox extends BaseComponent {
     if (this._config.multiple && selectedItems.length > 1) {
       this._valueDisplay.textContent = `${selectedItems.length} selected`
     } else {
-      const item = selectedItems[0]
-      const label = SelectorEngine.findOne('.menu-item-content > span:first-child', item)
-      this._valueDisplay.textContent = label ? label.textContent : item.textContent!.trim()
+      this._valueDisplay.textContent = this._getItemLabel(selectedItems[0])
     }
   }
 
@@ -1393,7 +1392,7 @@ class Combobox extends BaseComponent {
     let visibleCount = 0
 
     for (const item of items) {
-      const text = this._normalizeText(item.textContent!.toLowerCase().trim())
+      const text = this._normalizeText((item.textContent!.trim() || item.dataset.bsValue || '').toLowerCase())
       const matches = !normalizedQuery || text.includes(normalizedQuery)
       item.style.display = matches ? '' : 'none'
       if (matches) {
