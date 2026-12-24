@@ -434,7 +434,8 @@ class Tooltip extends BaseComponent {
         // the `content` var has to be after `this._config`
         // to override config.content in case of popover
         content,
-        extraClass: this._resolvePossibleFunction(this._config.customClass)
+        // The factory stays the same for all tips, so call a `customClass` function for each new tip.
+        extraClass: () => this._resolvePossibleFunction(this._config.customClass)
       })
     }
 
