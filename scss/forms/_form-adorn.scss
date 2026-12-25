@@ -39,6 +39,11 @@ $form-adorn-tokens: defaults(
     &.form-adorn-end > .form-ghost {
       order: -1;
     }
+
+    // A trailing adornment inside the wrapper, so a start and an end adornment can coexist
+    > .form-adorn-end {
+      order: 1;
+    }
   }
 
   .form-adorn-icon {
