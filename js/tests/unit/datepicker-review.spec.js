@@ -94,7 +94,7 @@ describe('Datepicker review regressions', () => {
 
   it('uses Page Down and Shift+Page Up to move by month and year', async () => {
     host.innerHTML = '<button type="button" aria-label="Departure date">Calendar</button>'
-    picker = new Datepicker(host.firstElementChild, { selectedDates: ['2026-01-31'] })
+    picker = new Datepicker(host.firstElementChild, { locale: 'en-US', selectedDates: ['2026-01-31'] })
     await picker.show()
     const focusedDate = () => document.activeElement.closest('[data-vc-date]').dataset.vcDate
     await userEvent.keyboard('{PageDown}')
