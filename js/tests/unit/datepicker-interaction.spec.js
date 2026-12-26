@@ -88,6 +88,43 @@ describe('Datepicker browser interactions', () => {
     expect(new FormData(form).getAll('date')).toEqual(['2026-10-05', 'other'])
   })
 
+  it('keeps a selection set after the form resets', async () => {
+    const { picker, input, form } = make(formHtml)
+    form.reset()
+    picker.setSelectedDates(['2026-12-06'])
+    await new Promise(resolve => {
+      setTimeout(resolve, 0)
+    })
+    expect(picker.getSelectedDates()).toEqual(['2026-12-06'])
+    expect(input.value).toBe('06/12/2026')
+    expect(new FormData(form).getAll('date')).toEqual(['2026-12-06', 'other'])
+  })
+
+  it('keeps input entered after the form resets', async () => {
+    const { picker, input, form } = make(formHtml)
+    form.reset()
+    input.value = '06/12/2026'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await new Promise(resolve => {
+      setTimeout(resolve, 0)
+    })
+    expect(picker.getSelectedDates()).toEqual(['2026-12-06'])
+    expect(input.value).toBe('06/12/2026')
+    expect(new FormData(form).getAll('date')).toEqual(['2026-12-06', 'other'])
+  })
+
+  it('resets a selection set during the reset event', async () => {
+    const { picker, input, form } = make(formHtml)
+    form.addEventListener('reset', () => picker.setSelectedDates(['2026-12-06']))
+    form.reset()
+    await new Promise(resolve => {
+      setTimeout(resolve, 0)
+    })
+    expect(picker.getSelectedDates()).toEqual(['2026-10-05'])
+    expect(input.value).toBe('05/10/2026')
+    expect(new FormData(form).getAll('date')).toEqual(['2026-10-05', 'other'])
+  })
+
   it('honors a canceled reset', async () => {
     const { picker, form } = make(formHtml)
     picker.setSelectedDates(['2026-12-06'])
