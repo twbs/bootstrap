@@ -190,7 +190,7 @@ class Datepicker extends BaseComponent {
   protected declare _onKeydown: (event: Event) => void
   protected declare _popup: HTMLElement | null
   protected declare _floatingCleanup: (() => void) | null
-  protected declare _resetTimeouts: Set<ReturnType<typeof setTimeout>>
+  protected declare _resetTimeouts: Map<ReturnType<typeof setTimeout>, Event>
   protected declare _suppressFocus: boolean
   protected declare _positionGeneration: number
   protected declare _showGeneration: number
@@ -221,7 +221,7 @@ class Datepicker extends BaseComponent {
     this._popup = null
     this._isShown = false
     this._floatingCleanup = null
-    this._resetTimeouts = new Set()
+    this._resetTimeouts = new Map()
     this._suppressFocus = false
     this._positionGeneration = 0
     this._showGeneration = 0
@@ -385,7 +385,7 @@ class Datepicker extends BaseComponent {
       this._element.removeEventListener('invalid', this._onInvalid)
     }
 
-    this._resetTimeouts.forEach(timeout => clearTimeout(timeout))
+    this._clearResetTimeouts(true)
     this._closePopup()
     this._themeObserver?.disconnect()
     this._inputObserver?.disconnect()
@@ -596,6 +596,16 @@ class Datepicker extends BaseComponent {
     this._boundInput.value = this.getSelectedDates().join(',')
   }
 
+  protected _clearResetTimeouts(includeActive = false): void {
+    for (const [timeout, event] of this._resetTimeouts) {
+      // The browser resets the input after all reset listeners run.
+      if (includeActive || event.eventPhase === Event.NONE) {
+        clearTimeout(timeout)
+        this._resetTimeouts.delete(timeout)
+      }
+    }
+  }
+
   protected _bindInputForm(): void {
     const form = this._isInput ? (this._element as HTMLInputElement).form : this._boundInput?.form ?? null
     if (form === this._form) {
@@ -603,8 +613,7 @@ class Datepicker extends BaseComponent {
     }
 
     this._formCleanup?.()
-    this._resetTimeouts.forEach(timeout => clearTimeout(timeout))
-    this._resetTimeouts.clear()
+    this._clearResetTimeouts(true)
     if (this._form) {
       EventHandler.off(this._form, `reset${EVENT_KEY}`, this._onReset)
     }
@@ -630,7 +639,7 @@ class Datepicker extends BaseComponent {
           this.setSelectedDates(this._initialDates)
         }
       }, 0)
-      this._resetTimeouts.add(timeout)
+      this._resetTimeouts.set(timeout, event)
     }
 
     EventHandler.on(form, `reset${EVENT_KEY}`, this._onReset)
@@ -790,6 +799,7 @@ class Datepicker extends BaseComponent {
   }
 
   protected _syncSelectedDates(selectedDates: string[]): void {
+    this._clearResetTimeouts()
     this._setInputError('')
     const formattedDate = this._formatDateForInput(selectedDates)
     if (this._isInput) {
@@ -1393,6 +1403,7 @@ class Datepicker extends BaseComponent {
   }
 
   protected _parseInputValue(): void {
+    this._clearResetTimeouts()
     this._pendingRange = false
     const value = this._element.value.trim()
     let date = this._parseIsoDate(value)
