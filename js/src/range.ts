@@ -196,11 +196,13 @@ class Range extends BaseComponent {
   }
 
   protected _min(): number {
-    return this._input!.min === '' ? 0 : Number.parseFloat(this._input!.min)
+    const min = Number.parseFloat(this._input!.min)
+    return Number.isFinite(min) ? min : 0
   }
 
   protected _max(): number {
-    return this._input!.max === '' ? 100 : Number.parseFloat(this._input!.max)
+    const max = Number.parseFloat(this._input!.max)
+    return Number.isFinite(max) ? max : 100
   }
 
   protected _value(): number {
