@@ -75,6 +75,36 @@ describe('Dialog and Drawer scroll locking', () => {
     expect(root.classList.contains('dialog-open')).toBe(false)
   })
 
+  it('sets the root spacing together with the lock, before it measures the page again', async () => {
+    const paddings = []
+    vi.spyOn(root, 'offsetWidth', 'get').mockImplementation(() => {
+      const locked = root.classList.contains('dialog-open')
+      if (locked) {
+        paddings.push(root.style.paddingRight)
+      }
+
+      return locked ? 1000 : 980
+    })
+    const dialog = create()
+
+    await dialog.show()
+
+    expect(paddings.length).toBeGreaterThan(0)
+    expect(paddings.every(padding => padding === '20px')).toBe(true)
+  })
+
+  it('measures the page without spacing when it does not grow by the scrollbar width', async () => {
+    root.style.paddingRight = '5px'
+    vi.spyOn(root, 'offsetWidth', 'get').mockImplementation(() => root.classList.contains('dialog-open') ? 992 : 980)
+    const dialog = create()
+
+    await dialog.show()
+
+    expect(root.style.paddingRight).toBe('17px')
+    await dialog.hide()
+    expect(root.style.paddingRight).toBe('5px')
+  })
+
   it('does not add spacing for overlay scrollbars', async () => {
     vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(1000)
     vi.spyOn(root, 'offsetWidth', 'get').mockReturnValue(1000)
