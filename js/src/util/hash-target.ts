@@ -31,11 +31,11 @@ type HashTargetHandler = {
 }
 
 /**
- * Decode a URL fragment id, tolerating malformed escapes (returns it as-is).
+ * Decode URL escapes and keep literal percent signs in the same id.
  */
 const decodeFragment = (value: string): string => {
   try {
-    return decodeURIComponent(value)
+    return decodeURIComponent(value.replace(/%(?![\da-f]{2})/gi, '%25'))
   } catch {
     return value
   }
