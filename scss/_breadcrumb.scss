@@ -68,6 +68,11 @@ $breadcrumb-tokens: defaults(
         background-color: CanvasText;
       }
     }
+
+    // Point the chevron to the next page in RTL
+    &:empty:dir(rtl)::before {
+      transform: scaleX(-1);
+    }
   }
 
   .breadcrumb-link {
