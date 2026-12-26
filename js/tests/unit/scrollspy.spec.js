@@ -833,9 +833,11 @@ describe('ScrollSpy', () => {
         '<nav class="navbar"><ul class="nav">',
         '  <li class="nav-item"><a class="nav-link" id="a-1" href="#%2Ffoo">1</a></li>',
         '  <li class="nav-item"><a class="nav-link" id="a-2" href="#%">malformed</a></li>',
+        '  <li class="nav-item"><a class="nav-link" id="a-3" href="#100% done">3</a></li>',
         '</ul></nav>',
         '<div class="content" style="overflow: auto; height: 50px">',
         '  <div id="/foo" style="height: 100px">1</div>',
+        '  <div id="100% done" style="height: 100px">3</div>',
         '</div>'
       ].join('')
 
@@ -847,8 +849,9 @@ describe('ScrollSpy', () => {
 
       // The encoded id (`%2Ffoo` -> `/foo`) resolves; the malformed `%` is skipped.
       const section = fixtureEl.querySelector('[id="/foo"]')
-      expect(scrollSpy._sections).toHaveSize(1)
+      expect(scrollSpy._sections).toHaveSize(2)
       expect(scrollSpy._linkBySection.get(section).id).toEqual('a-1')
+      expect(scrollSpy._linkBySection.get(fixtureEl.querySelector('[id="100% done"]')).id).toEqual('a-3')
     })
 
     it('only adds a resize listener for a pixel activation line, and rebuilds the observer', () => {

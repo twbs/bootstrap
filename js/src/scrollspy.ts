@@ -9,6 +9,7 @@ import BaseComponent from './base-component.js'
 import EventHandler from './dom/event-handler.js'
 import SelectorEngine from './dom/selector-engine.js'
 import type { ComponentConfig } from './util/config.js'
+import { decodeFragment } from './util/hash-target.js'
 import {
   getElement, isDisabled, isVisible
 } from './util/index.js'
@@ -568,15 +569,6 @@ class ScrollSpy extends BaseComponent {
     for (const node of activeNodes) {
       node.classList.remove(CLASS_NAME_ACTIVE)
     }
-  }
-}
-
-// Decode a URL fragment id, tolerating malformed escapes (returns it as-is).
-function decodeFragment(hash: string): string {
-  try {
-    return decodeURIComponent(hash)
-  } catch {
-    return hash
   }
 }
 

@@ -25,6 +25,8 @@ describe('Hash targets', () => {
   it('should decode valid escapes and retain malformed escapes', () => {
     expect(decodeFragment('a%3Ab')).toEqual('a:b')
     expect(decodeFragment('a%zz')).toEqual('a%zz')
+    expect(decodeFragment('100%%20done')).toEqual('100% done')
+    expect(decodeFragment('%E0%A4')).toEqual('%E0%A4')
   })
 
   it('should resolve punctuation without treating the fragment as a selector', () => {
@@ -33,6 +35,12 @@ describe('Hash targets', () => {
     expect(getHashTarget()).toBe(fixture.firstElementChild)
     fixture.firstElementChild.removeAttribute('data-bs-hash')
     expect(getHashTarget()).toBeNull()
+  })
+
+  it('should resolve a literal percent alongside an encoded space', () => {
+    fixture.innerHTML = '<div id="100% done" data-bs-hash></div>'
+    setHash('100% done')
+    expect(getHashTarget()).toBe(fixture.firstElementChild)
   })
 
   it('should open the current hash when initialized after load', () => {
