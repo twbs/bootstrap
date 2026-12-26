@@ -30,13 +30,16 @@ After installing, head to [our npm guide]([[docsref:/guides/npm]]) for a full se
 
 ### Using npm
 
-Using `import * as bootstrap from 'bootstrap'` will load all of Bootstrap’s plugins onto a `bootstrap` object. You can also import plugins individually for automatic tree shaking:
+Using `import * as bootstrap from 'bootstrap'` will load all of Bootstrap’s plugins onto a `bootstrap` object. A named import such as `import { Tooltip } from 'bootstrap'` also adds every plugin to your bundle, because each plugin registers its data attribute API when it loads.
+
+To add only the plugins you need, import each one from its own file:
 
 ```js
-import { Tooltip, Toast, Popover } from 'bootstrap'
+import Tooltip from 'bootstrap/js/dist/tooltip.js'
+import Toast from 'bootstrap/js/dist/toast.js'
 ```
 
-You can also import plugins directly by loading the `/js/dist/*.js` files under the package’s top-level directory.
+See [Lean JavaScript]([[docsref:/customize/optimize#lean-javascript]]) for more details.
 
 Bootstrap’s `package.json` contains some additional metadata under the following keys:
 

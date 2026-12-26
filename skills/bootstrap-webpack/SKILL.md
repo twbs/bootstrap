@@ -207,10 +207,11 @@ my-project/
    import * as bootstrap from 'bootstrap'
    ```
 
-   Import only the plugins you need to keep bundle sizes down:
+   Import only the plugins you need, each from its own file, to keep bundle sizes down:
 
    ```js
-   import { Tooltip, Toast, Popover } from 'bootstrap'
+   import Tooltip from 'bootstrap/js/dist/tooltip.js'
+   import Toast from 'bootstrap/js/dist/toast.js'
    ```
 
 ---

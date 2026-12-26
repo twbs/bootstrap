@@ -21,7 +21,7 @@ This skill sets up Bootstrap 6 in a user's project. Pick the path that matches t
 ## Step 1: Choose an install path
 
 - **CDN** — no build step. Best for static pages, demos, and prototypes. Skip to the CDN section below.
-- **Package manager (npm)** — required to customize Bootstrap's Sass tokens or tree-shake JS. Requires Node.js and a Sass compiler. Continue with the npm section.
+- **Package manager (npm)** — required to customize Bootstrap's Sass tokens or bundle only some JS plugins. Requires Node.js and a Sass compiler. Continue with the npm section.
 
 Bootstrap 6 depends on two optional peer packages:
 
@@ -117,13 +117,14 @@ Bootstrap 6 JavaScript is ESM-only. Import all plugins onto a `bootstrap` object
 import * as bootstrap from 'bootstrap'
 ```
 
-Or import only what you need for automatic tree-shaking:
+Or import only the plugins you need, each from its own file:
 
 ```js
-import { Tooltip, Toast, Popover } from 'bootstrap'
+import Tooltip from 'bootstrap/js/dist/tooltip.js'
+import Toast from 'bootstrap/js/dist/toast.js'
 ```
 
-You can also import a single plugin directly from its file under `bootstrap/js/dist/`.
+A named import from `bootstrap` adds every plugin to the bundle, because each plugin registers its data API when it loads.
 
 Floating UI and Vanilla Calendar Pro are imported automatically through Bootstrap when a bundler is used.
 

@@ -162,13 +162,11 @@ In the next and final section to this guide, we’ll import all of Bootstrap’s
    import * as bootstrap from 'bootstrap'
    ```
 
-   You can also import JavaScript plugins individually as needed to keep bundle sizes down:
+   You can also import only the JavaScript plugins you need to keep bundle sizes down:
 
    ```js
-   import Alert from 'bootstrap/js/dist/alert';
-
-   // or, specify which plugins you need:
-   import { Tooltip, Toast, Popover } from 'bootstrap';
+   import Alert from 'bootstrap/js/dist/alert.js';
+   import Tooltip from 'bootstrap/js/dist/tooltip.js';
    ```
 
    *[Read our JavaScript docs]([[docsref:/getting-started/javascript/]]) for more information on how to use Bootstrap’s plugins.*
