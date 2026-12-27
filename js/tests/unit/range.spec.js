@@ -69,6 +69,31 @@ describe('Range', () => {
       expect(range._input).toEqual(inputEl)
     })
 
+    it('should use the native range defaults for invalid bounds', () => {
+      fixtureEl.innerHTML = getRangeHtml()
+      const wrapper = fixtureEl.querySelector('.form-range')
+      const input = wrapper.querySelector('input')
+      input.min = 'invalid'
+      input.max = 'invalid'
+      input.value = '50'
+      const range = new Range(wrapper)
+
+      expect(input.valueAsNumber).toEqual(50)
+      expect(wrapper.style.getPropertyValue('--bs-range-fill')).toEqual('0.5')
+
+      input.min = '12abc'
+      input.max = '75%'
+      input.value = '50'
+      range.update()
+      expect(wrapper.style.getPropertyValue('--bs-range-fill')).toEqual('0.5')
+
+      input.min = '-1e2'
+      input.max = '0'
+      input.value = '-25'
+      range.update()
+      expect(wrapper.style.getPropertyValue('--bs-range-fill')).toEqual('0.75')
+    })
+
     it('should set the --bs-range-fill custom property on init', () => {
       fixtureEl.innerHTML = getRangeHtml()
 
