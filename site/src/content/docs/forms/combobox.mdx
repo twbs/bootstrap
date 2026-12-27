@@ -482,6 +482,36 @@ Normal form submission also synchronizes the fields before submission. If you re
 
 Hidden inputs do not participate in native constraint validation. Preserving attributes for an application validator does not add native `required` or `pattern` validation.
 
+## Localization
+
+{/* cspell:ignore elementów elementy Usuń usunięcia Wybrano */}
+
+Set the text that we generate with data attributes. We replace `{count}` with a number and `{label}` with the label of the chip.
+
+```html
+<div class="combobox-control" data-bs-toggle="combobox" data-bs-multiple="true"
+     data-bs-selected-text="Wybrano: {count}"
+     data-bs-remove-text="Usuń: {label}"
+     data-bs-chip-description="Do usunięcia"
+     data-bs-chip-selection-text="Do usunięcia: {count}">
+  …
+</div>
+```
+
+Pass a function when the words depend on the number. [`Intl.PluralRules`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) selects the plural form of a language:
+
+```js
+const rules = new Intl.PluralRules('pl')
+const items = { one: 'element', few: 'elementy', many: 'elementów' }
+
+const combobox = new bootstrap.Combobox('#rolePicker', {
+  multiple: true,
+  selectedText: count => `Wybrano ${count} ${items[rules.select(count)]}`
+})
+```
+
+We insert the results as text, including strings that contain HTML.
+
 ## JavaScript
 
 ### Via data attributes
@@ -496,6 +526,7 @@ Hidden inputs do not participate in native constraint validation. Preserving att
 | `data-bs-name` | `name` of the automatically created fields for form submission. |
 | `data-bs-input` | Selector of a provided hidden input to reuse. |
 | `data-bs-placeholder` | Placeholder text shown in the toggle when nothing is selected. |
+| `data-bs-selected-text`, `data-bs-remove-text`, `data-bs-chip-description`, `data-bs-chip-selection-text` | Generated text. See [localization](#localization). |
 </BsTable>
 
 ### Dependencies
@@ -519,6 +550,10 @@ Options can be passed via data attributes on the wrapper or button (e.g., `data-
 | `placeholder` | string | `''` | Placeholder text for the button. Also settable via `data-bs-placeholder`. |
 | `search` | boolean | `false` | Enable search input in a button’s menu. Also settable via `data-bs-search`. |
 | `searchNormalize` | boolean | `false` | Normalize accented characters for search matching. |
+| `selectedText` | string \| function | `'{count} selected'` | Text of the button for two or more selections, and screen reader message after each change in an editable field. The function receives the count. |
+| `removeText` | string \| function | `'Remove {label}'` | Accessible name of a chip’s remove button. The function receives the label. |
+| `chipDescription` | string | `'Selected for removal'` | Accessible description of a highlighted chip. |
+| `chipSelectionText` | string \| function | `(count) => string` | Screen reader message after the chip highlights change. The function receives the count, which is `0` when you clear the highlights. |
 | `placement` | string | `'bottom-start'` | Menu placement (uses Floating UI). |
 | `offset` | array | `[0, 2]` | Offset from the toggle `[skidding, distance]`. |
 | `boundary` | string \| element | `'clippingParents'` | Overflow boundary for the menu. |

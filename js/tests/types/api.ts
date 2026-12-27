@@ -62,6 +62,7 @@ const comboboxInput = document.createElement('input')
 comboboxInput.type = 'hidden'
 new Combobox(element, { input: comboboxInput })
 new Combobox(element, { input: '#combobox-input' })
+new Combobox(element, { selectedText: count => count.toFixed(0), removeText: label => label.trim(), chipSelectionText: '{count}' })
 combobox.update()
 combobox.add('design')
 combobox.remove('design')

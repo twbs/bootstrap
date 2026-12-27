@@ -60,6 +60,8 @@ class ComboboxMenu extends Menu {
 
 type ComboboxConfig = {
   allowCustom: boolean
+  chipDescription: string
+  chipSelectionText: string | ((count: number) => string)
   createOnBlur: boolean
   maxItems: number | null
   separator: string | null
@@ -70,12 +72,16 @@ type ComboboxConfig = {
   offset: FloatingOffsetOption
   placeholder: string
   placement: string
+  removeText: string | ((label: string) => string)
   search: boolean
   searchNormalize: boolean
+  selectedText: string | ((count: number) => string)
 }
 
 const Default: ComboboxConfig = {
   allowCustom: false,
+  chipDescription: 'Selected for removal',
+  chipSelectionText: count => count ? `${count} chip${count === 1 ? '' : 's'} selected for removal` : 'Chip selection cleared',
   createOnBlur: false,
   maxItems: null,
   separator: null,
@@ -86,12 +92,16 @@ const Default: ComboboxConfig = {
   offset: [0, 2],
   placeholder: '',
   placement: 'bottom-start',
+  removeText: 'Remove {label}',
   search: false,
-  searchNormalize: false
+  searchNormalize: false,
+  selectedText: '{count} selected'
 }
 
 const DefaultType = {
   allowCustom: 'boolean',
+  chipDescription: 'string',
+  chipSelectionText: '(string|function)',
   createOnBlur: 'boolean',
   maxItems: '(number|null)',
   separator: '(string|null)',
@@ -102,8 +112,10 @@ const DefaultType = {
   offset: '(array|string|function)',
   placeholder: 'string',
   placement: 'string',
+  removeText: '(string|function)',
   search: 'boolean',
-  searchNormalize: 'boolean'
+  searchNormalize: 'boolean',
+  selectedText: '(string|function)'
 }
 
 /**
@@ -451,7 +463,7 @@ class Combobox extends BaseComponent {
       const selected = this._selectedChips.has(chip)
       chip.classList.toggle('active', selected)
       if (selected) {
-        chip.setAttribute('aria-description', 'Selected for removal')
+        chip.setAttribute('aria-description', this._config.chipDescription)
       } else {
         chip.removeAttribute('aria-description')
       }
@@ -463,7 +475,7 @@ class Combobox extends BaseComponent {
     const items = this._getSelectedItems().filter(item => this._selectedChips.has(this._chips.get(item)!))
     const selected = items.map(item => item.dataset.bsValue ?? '')
     if (this._status) {
-      this._status.textContent = selected.length ? `${selected.length} chip${selected.length === 1 ? '' : 's'} selected for removal` : 'Chip selection cleared'
+      this._status.textContent = this._formatText(this._config.chipSelectionText, selected.length)
     }
 
     EventHandler.trigger(this._element, `select${EVENT_KEY}`, { selected, items })
@@ -601,6 +613,11 @@ class Combobox extends BaseComponent {
     this._menu.after(this._status)
   }
 
+  protected _formatText<T extends string | number>(text: string | ((value: T) => string), value: T): string {
+    // A replacer function keeps `$` patterns in the label as written.
+    return typeof text === 'function' ? text(value) : text.replace(/{(?:count|label)}/g, () => String(value))
+  }
+
   protected _getItemLabel(item: HTMLElement): string {
     const label = SelectorEngine.findOne('.menu-item-content > span:first-child', item)
     return label?.textContent ?? item.textContent!.trim()
@@ -677,7 +694,7 @@ class Combobox extends BaseComponent {
   protected _updateChipState(item: HTMLElement, chip: HTMLElement, label: string): void {
     chip.firstElementChild!.textContent = label
     const button = chip.lastElementChild as HTMLButtonElement
-    button.setAttribute('aria-label', `Remove ${label}`)
+    button.setAttribute('aria-label', this._formatText(this._config.removeText, label))
     button.disabled = this._isDisabled() || isDisabled(item)
     chip.setAttribute('role', 'group')
     chip.setAttribute('aria-label', label)
@@ -1258,7 +1275,7 @@ class Combobox extends BaseComponent {
       this._setActiveItem(null)
       this._filterItems('')
       if (this._status) {
-        this._status.textContent = `${values.length} selected`
+        this._status.textContent = this._formatText(this._config.selectedText, values.length)
       }
     }
 
@@ -1284,7 +1301,7 @@ class Combobox extends BaseComponent {
     this._valueDisplay.classList.remove(CLASS_NAME_PLACEHOLDER)
 
     if (this._config.multiple && selectedItems.length > 1) {
-      this._valueDisplay.textContent = `${selectedItems.length} selected`
+      this._valueDisplay.textContent = this._formatText(this._config.selectedText, selectedItems.length)
     } else {
       const item = selectedItems[0]
       const label = SelectorEngine.findOne('.menu-item-content > span:first-child', item)
