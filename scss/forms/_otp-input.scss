@@ -19,7 +19,7 @@ $otp-tokens: defaults(
     --otp-slot-fg: var(--btn-input-fg),
     --otp-slot-bg: var(--btn-input-bg),
     --otp-slot-border-width: var(--border-width),
-    --otp-slot-border-color: var(--border-color),
+    --otp-slot-border-color: var(--btn-input-border-color),
     --otp-slot-border-radius: var(--radius-5),
   ),
   $otp-tokens

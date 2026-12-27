@@ -20,7 +20,7 @@ $combobox-control-tokens: defaults(
     --control-fg: var(--btn-input-fg),
     --control-bg: var(--btn-input-bg),
     --control-border-width: var(--border-width),
-    --control-border-color: var(--border-color),
+    --control-border-color: var(--btn-input-border-color),
     --control-border-radius: var(--radius-5),
   ),
   $combobox-control-tokens
