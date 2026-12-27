@@ -1,3 +1,4 @@
+import { userEvent } from 'vitest/browser'
 import Combobox from '../../src/combobox.js'
 import Menu from '../../src/menu.js'
 import { clearFixture, getFixture } from '../helpers/fixture.js'
@@ -226,6 +227,33 @@ describe('Combobox editor', () => {
     instance.add('science')
     expect(x.input.value).toEqual('Label 2')
     expect(values(x.form)).toEqual(['science'])
+  })
+
+  it('should keep the selected value when Enter confirms an unchanged label', async () => {
+    const x = make({ multiple: false, allowCustom: true })
+    x.input.focus()
+    key(x.input, 'ArrowDown')
+    await instance.show()
+    key(x.input, 'Enter')
+    expect(x.input.value).toEqual('Label 0')
+    expect(values(x.form)).toEqual(['design'])
+
+    expect(key(x.input, 'Enter').defaultPrevented).toBeTrue()
+    expect(values(x.form)).toEqual(['design'])
+    expect(x.menu.querySelectorAll('.menu-item').length).toEqual(x.items.length)
+  })
+
+  it('should let Tab leave a single selection without creating a value from its label', async () => {
+    const x = make({ multiple: false, allowCustom: true, createOnBlur: true }, { selected: [0] })
+    const next = document.createElement('button')
+    fixture.append(next)
+    const changed = jasmine.createSpy('changed')
+    x.root.addEventListener('change.bs.combobox', changed)
+    x.input.focus()
+    await userEvent.tab()
+    expect(values(x.form)).toEqual(['design'])
+    expect(changed).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(next)
   })
 
   it('should restore editor attributes and dispose its owned Menu', () => {
