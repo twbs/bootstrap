@@ -1870,6 +1870,36 @@ describe('Menu', () => {
       })
     })
 
+    for (const cycling of [true, false]) {
+      it(`should ${cycling ? 'go around' : 'stop'} at the first and last item when cycling is ${cycling}`, async () => {
+        fixtureEl.innerHTML = [
+          `<button class="btn" data-bs-toggle="menu"${cycling ? '' : ' data-bs-cycling="false"'}>Menu</button>`,
+          '<div class="menu">',
+          '  <a id="item1" class="menu-item" href="#">A link</a>',
+          '  <a class="menu-item disabled" href="#">Disabled link</a>',
+          '  <a id="item2" class="menu-item" href="#">Another link</a>',
+          '  <a class="menu-item disabled" href="#">Disabled link</a>',
+          '</div>'
+        ].join('')
+
+        const btnMenu = fixtureEl.querySelector('.btn')
+        const item1 = fixtureEl.querySelector('#item1')
+        const item2 = fixtureEl.querySelector('#item2')
+        const focusAfter = (element, key) => {
+          element.focus()
+          element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          return document.activeElement
+        }
+
+        await new Menu(btnMenu).show()
+
+        expect(focusAfter(item2, 'ArrowDown')).toEqual(cycling ? item1 : item2)
+        expect(focusAfter(item1, 'ArrowUp')).toEqual(cycling ? item2 : item1)
+        // The toggle is not an item, so ArrowUp always goes to the last one
+        expect(focusAfter(btnMenu, 'ArrowUp')).toEqual(item2)
+      })
+    }
+
     it('should open the menu and focus on the last item when using ArrowUp for the first time', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = [

@@ -1086,6 +1086,7 @@ class Combobox extends BaseComponent {
       reference: this._editor ? this._element : 'toggle',
       autoClose: this._config.multiple ? 'outside' : true,
       boundary: this._config.boundary,
+      cycling: false,
       offset: this._config.offset,
       placement: this._config.placement,
       floatingConfig: this._editor ?

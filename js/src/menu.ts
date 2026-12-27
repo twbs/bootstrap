@@ -112,6 +112,7 @@ type MenuConfig = {
   autoClose: boolean | 'inside' | 'outside'
   boundary: string | Element
   container: string | Element | boolean
+  cycling: boolean
   display: string
   offset: FloatingOffsetOption
   floatingConfig: FloatingConfigOption
@@ -127,6 +128,7 @@ const Default: MenuConfig = {
   autoClose: true,
   boundary: 'clippingParents',
   container: false,
+  cycling: true,
   display: 'dynamic',
   offset: [0, 2],
   floatingConfig: null,
@@ -142,6 +144,7 @@ const DefaultType = {
   autoClose: '(boolean|string)',
   boundary: '(string|element)',
   container: '(string|element|boolean)',
+  cycling: 'boolean',
   display: 'string',
   offset: '(array|string|function)',
   floatingConfig: '(null|object|function)',
@@ -1004,7 +1007,9 @@ class Menu extends BaseComponent {
       return
     }
 
-    const nextItem = getNextActiveElement(items, target as HTMLElement, key === ARROW_DOWN_KEY, !items.includes(target as HTMLElement))
+    // From the toggle, Arrow Up always goes to the last item
+    const isCycleAllowed = this._config.cycling || !items.includes(target as HTMLElement)
+    const nextItem = getNextActiveElement(items, target as HTMLElement, key === ARROW_DOWN_KEY, isCycleAllowed)
     nextItem.focus()
     this._closeUnrelatedSubmenus(currentMenu, nextItem)
   }

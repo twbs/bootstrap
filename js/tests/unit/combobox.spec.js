@@ -520,6 +520,9 @@ describe('Combobox', () => {
 
       keydown(items[1], 'ArrowUp')
       expect(document.activeElement).toEqual(items[0])
+
+      keydown(items[0], 'ArrowUp')
+      expect(document.activeElement).toEqual(items[0])
     })
 
     it('should reuse its menu instance across repeated arrow key presses', () => {
