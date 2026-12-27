@@ -53,6 +53,19 @@ const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
 class ComboboxMenu extends Menu {
+  protected override _handleEscape(event: BootstrapEvent): void {
+    const { target } = event
+    if (target instanceof HTMLInputElement && target.matches(SELECTOR_SEARCH_INPUT) && target.value) {
+      event.preventDefault()
+      event.stopPropagation()
+      target.value = ''
+      target.dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
+
+    super._handleEscape(event)
+  }
+
   override show(focus?: () => void): Promise<void> {
     return this._show(focus)
   }

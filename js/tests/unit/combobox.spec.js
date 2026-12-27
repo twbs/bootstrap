@@ -24,7 +24,7 @@ describe('Combobox', () => {
     '</div>'
   ].join('')
 
-  const SEARCH_HTML = '<div class="combobox-search"><input type="text" class="form-control combobox-search-input"></div>'
+  const SEARCH_HTML = '<div class="combobox-search"><input type="search" class="form-control combobox-search-input"></div>'
   const NO_RESULTS_HTML = '<div class="combobox-no-results d-none">No results found</div>'
 
   const makeCombobox = (config, html = markup()) => {
@@ -376,6 +376,27 @@ describe('Combobox', () => {
       searchEl.value = value
       searchEl.dispatchEvent(new Event('input', { bubbles: true }))
     }
+
+    it('should clear the query before closing the menu on Escape', async () => {
+      const { combobox, menuEl, toggleEl, items } = makeCombobox({ search: true }, searchMarkup())
+      const searchEl = menuEl.querySelector('.combobox-search-input')
+
+      await combobox.show()
+      searchEl.focus()
+      typeSearch(searchEl, 'nowhere')
+      keydown(searchEl, 'Escape')
+
+      expect(searchEl.value).toEqual('')
+      expect(document.activeElement).toBe(searchEl)
+      expect(menuEl).toHaveClass('show')
+      expect(items.every(item => item.style.display === '')).toBeTrue()
+      expect(menuEl.querySelector('.combobox-no-results')).toHaveClass('d-none')
+
+      keydown(searchEl, 'Escape')
+
+      expect(menuEl).not.toHaveClass('show')
+      expect(document.activeElement).toBe(toggleEl)
+    })
 
     it('should filter items by text', () => {
       const { menuEl, items } = makeCombobox({ search: true }, searchMarkup())

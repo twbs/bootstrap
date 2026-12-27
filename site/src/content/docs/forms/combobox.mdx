@@ -353,6 +353,8 @@ Add `data-bs-toggle="combobox"` to a `<button>` element, followed by a `.menu` w
 
 Enable filtering with `data-bs-search="true"` on the toggle. Add a search input and optional no-results message inside the `.menu`, before the items. Items are filtered by matching their `textContent` against the query.
 
+Press <kbd>Escape</kbd> in the search field to clear the query and show all options. If the field is empty, <kbd>Escape</kbd> closes the menu and returns focus to the button.
+
 <Example code={`<button class="form-control combobox-toggle" type="button"
         data-bs-toggle="combobox"
         aria-expanded="false" aria-controls="comboboxButtonCountries"
@@ -364,7 +366,7 @@ Enable filtering with `data-bs-search="true"` on the toggle. Add a search input 
   </button>
   <div class="menu" id="comboboxButtonCountries">
     <div class="combobox-search">
-      <input type="text" class="form-control combobox-search-input" placeholder="Search…" autocomplete="off" aria-label="Search…">
+      <input type="search" class="form-control combobox-search-input" placeholder="Search…" autocomplete="off" aria-label="Search…">
     </div>
     <button class="menu-item" type="button" data-bs-value="us">United States</button>
     <button class="menu-item" type="button" data-bs-value="uk">United Kingdom</button>
