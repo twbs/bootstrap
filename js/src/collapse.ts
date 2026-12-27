@@ -32,6 +32,7 @@ const EVENT_HIDDEN = `hidden${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 
 const CLASS_NAME_SHOW = 'show'
+const CLASS_NAME_SHOWING = 'showing'
 const CLASS_NAME_COLLAPSE = 'collapse'
 const CLASS_NAME_DEEPER_CHILDREN = `:scope .${CLASS_NAME_COLLAPSE} .${CLASS_NAME_COLLAPSE}`
 
@@ -131,7 +132,12 @@ class Collapse extends BaseComponent {
 
     // The CSS owns the animation: .show is the only state, and the browser
     // interpolates the size from 0 to the shown size on its own.
-    this._element.classList.add(CLASS_NAME_SHOW)
+    // .showing supplies the start size for this opening only. Each style read
+    // makes the browser apply the classes: first the closed state, then the start.
+    this._isAnimated()
+    this._element.classList.add(CLASS_NAME_SHOW, CLASS_NAME_SHOWING)
+    const isAnimated = this._isAnimated()
+    this._element.classList.remove(CLASS_NAME_SHOWING)
 
     this._setAriaExpanded(this._triggerArray, true)
     this._isTransitioning = true
@@ -141,7 +147,7 @@ class Collapse extends BaseComponent {
       EventHandler.trigger(this._element, EVENT_SHOWN)
     }
 
-    await this._queueCallback(complete, this._element, this._isAnimated())
+    await this._queueCallback(complete, this._element, isAnimated)
   }
 
   async hide(): Promise<void> {

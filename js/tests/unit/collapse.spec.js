@@ -1,3 +1,4 @@
+import styles from '../../../scss/bootstrap.scss?inline'
 import Collapse from '../../src/collapse.js'
 import EventHandler from '../../src/dom/event-handler.js'
 import { clearFixture, createEvent, getFixture } from '../helpers/fixture.js'
@@ -202,6 +203,39 @@ describe('Collapse', () => {
 
         collapse.show()
       })
+    })
+
+    it('should animate only the element that it opens', async () => {
+      fixtureEl.innerHTML = [
+        `<style>${styles}</style>`,
+        '<div class="collapse show"><div style="height: 20px"></div></div>',
+        '<div class="collapse"><div style="height: 20px"></div></div>'
+      ].join('')
+
+      const [openEl, closedEl] = fixtureEl.querySelectorAll('.collapse')
+      expect(openEl.getAnimations()).toHaveSize(0)
+      expect(openEl.offsetHeight).toEqual(20)
+
+      const collapse = new Collapse(closedEl)
+      const showing = collapse.show()
+      expect(closedEl.getAnimations().length).toBeGreaterThan(0)
+      expect(closedEl).not.toHaveClass('showing')
+      await showing
+
+      // An element that opens again in the next frame starts closed
+      await collapse.hide()
+      await new Promise(resolve => {
+        requestAnimationFrame(resolve)
+      })
+      const reopening = collapse.show()
+      expect(closedEl.offsetHeight).toBeLessThan(20)
+      await reopening
+
+      // The parent appears again, and the open element keeps its size
+      fixtureEl.hidden = true
+      expect(closedEl.offsetHeight).toEqual(0)
+      fixtureEl.hidden = false
+      expect(closedEl.offsetHeight).toEqual(20)
     })
 
     it('should show a collapsed element on width', () => {
