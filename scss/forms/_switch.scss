@@ -21,7 +21,7 @@ $switch-tokens: defaults(
     --switch-transition-timing: var(--control-transition-timing),
     --switch-bg: var(--bg-3),
     --switch-border-width: var(--border-width),
-    --switch-border-color: var(--border-color),
+    --switch-border-color: var(--btn-input-border-color),
     --switch-indicator-bg: var(--white),
     --switch-indicator-width: calc(var(--switch-height) - calc(var(--switch-padding) * 2) - var(--switch-border-width) * 2),
     --switch-indicator-height: calc(var(--switch-height) - calc(var(--switch-padding) * 2) - var(--switch-border-width) * 2),

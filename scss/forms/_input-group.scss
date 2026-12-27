@@ -14,7 +14,7 @@ $input-group-addon-tokens: defaults(
     --input-group-addon-line-height: var(--btn-input-line-height),
     --input-group-addon-color: var(--fg-body),
     --input-group-addon-bg: var(--bg-2),
-    --input-group-addon-border-color: var(--border-color),
+    --input-group-addon-border-color: var(--btn-input-border-color),
   ),
   $input-group-addon-tokens
 );

@@ -109,7 +109,7 @@ Neutral surfaces don't live in `$theme-colors`. Three separate maps in `scss/_th
 - `$theme-fgs` → `--fg-body`, `--fg-1` through `--fg-4` (decreasing emphasis).
 - `$theme-borders` → `--border-body`, `--border-subtle`, `--border-muted`, `--border-emphasized`.
 
-Use these as the *unthemed* fallbacks in component tokens: `var(--theme-bg-subtle, var(--bg-1))`, `var(--theme-border, var(--border-color))`. Note that `--border-color` is a separate global token in `$root-tokens` — the default border color for components — distinct from this `--border-*` family.
+Use these as the *unthemed* fallbacks in component tokens: `var(--theme-bg-subtle, var(--bg-1))`, `var(--theme-border, var(--border-color))`. Note that `--border-color` is a separate global token in `$root-tokens` — the default border color for components — distinct from this `--border-*` family. Form controls use `--btn-input-border-color` instead, which has a stronger contrast.
 
 Unlike `$theme-colors`, these are flat maps, which makes them easy to extend with an extra surface step. All four maps merge through `defaults()`, so pass only the keys you are changing.
 

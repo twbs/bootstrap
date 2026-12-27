@@ -83,6 +83,7 @@ $root-tokens: defaults(
 
     --btn-input-fg: var(--fg-body),
     --btn-input-bg: var(--bg-body),
+    --btn-input-border-color: light-dark(color-mix(in oklch, var(--gray-400), var(--gray-500)), var(--gray-600)),
 
     --btn-input-gap: .375rem,
     --btn-input-min-height: 2.375rem,

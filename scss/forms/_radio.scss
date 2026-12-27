@@ -14,7 +14,7 @@ $radio-tokens: defaults(
     --radio-size: 1.25rem,
     --radio-margin-block: .125rem,
     --radio-bg: var(--bg-body),
-    --radio-border-color: var(--border-color),
+    --radio-border-color: var(--btn-input-border-color),
     --radio-checked-bg: var(--control-checked-bg),
     --radio-checked-border-color: var(--control-checked-border-color),
     --radio-disabled-bg: var(--control-disabled-bg),

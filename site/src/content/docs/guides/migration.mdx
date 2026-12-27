@@ -189,6 +189,7 @@ Review these changes when you upgrade from v6.0.0-alpha.2 to alpha 3.
 Token names below use the unprefixed Sass source names. In Bootstrap’s compiled CSS, they use the `--bs-` prefix.
 
 - **Inverse and secondary base colors follow the color mode.** `--inverse-base` and `--secondary-base` now use `light-dark()`, like the other roles of these colors. In dark mode, `--inverse-base` is light and `--secondary-base` is dark. If you override `--inverse-bg` or `--secondary-bg` at run time, override `--inverse-base` or `--secondary-base` too. Otherwise `.shadow-inverse`, `.shadow-secondary`, and your own CSS that reads `--theme-base` keep the default color. See [Theme]([[docsref:/customize/theme]]).
+- **Form controls have their own border color.** Form controls and input group text now use the new `--btn-input-border-color` token in place of `--border-color`. The new color is stronger, so that the borders reach a 3:1 contrast on the page background. If you override `--border-color` to change your form controls, override `--btn-input-border-color` too.
 
 ## Changelog
 
