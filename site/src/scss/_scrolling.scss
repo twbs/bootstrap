@@ -15,5 +15,10 @@
       scroll-margin-block-start: var(--bd-navbar-offset);
       scroll-margin-block-end: 100px;
     }
+
+    // The offset for the sticky header is too large for a scrollable example
+    .bd-example [data-bs-spy="scroll"] h4 {
+      scroll-margin-block: 0;
+    }
   }
 }

@@ -394,7 +394,7 @@ const scrollSpy = new bootstrap.ScrollSpy(document.body, {
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `rootMargin` | string, null | `null` | Advanced override for the IntersectionObserver [rootMargin](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/rootMargin). When set it **takes precedence over `topMargin`** and is passed straight to the observer (for example `0px 0px -40%`). Leave `null` to derive the activation line from `topMargin`. |
-| `smoothScroll` | boolean | `false` | Enables smooth scrolling when a user clicks on a link that refers to ScrollSpy observables. Once the scroll settles, the URL hash and focus are moved to the target section. |
+| `smoothScroll` | boolean | `false` | Enables smooth scrolling when a user clicks on a link that refers to ScrollSpy observables. Once the scroll settles, the URL hash and focus are moved to the target section. The scroll leaves room for the `scroll-margin` of the section and the `scroll-padding` of the scroll root. Keep the [activation line](#detection) below that room, so the clicked link becomes active. |
 | `target` | string, DOM element | `null` | Specifies element to apply Scrollspy plugin. |
 | `threshold` | array | `[0]` | `IntersectionObserver` [threshold](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver#threshold) valid input, when calculating scroll position. |
 | `topMargin` | string | `12%` | Position of the [activation line](#detection), measured from the top of the scroll root. Accepts a percentage (`12%`) or pixels (`96px`, e.g. to sit below a sticky navbar). Ignored when `rootMargin` is set. |

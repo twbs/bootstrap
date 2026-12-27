@@ -386,7 +386,7 @@ class ScrollSpy extends BaseComponent {
       event.preventDefault()
 
       const root: any = this._rootElement || window
-      const height = section.offsetTop - this._element.offsetTop
+      const height = this._getScrollTop(section)
       const currentTop = this._rootElement ?
         this._rootElement.scrollTop :
         (window.scrollY ?? window.pageYOffset)
@@ -418,6 +418,28 @@ class ScrollSpy extends BaseComponent {
         root.scrollTop = height
       }
     })
+  }
+
+  // Leave room for `scroll-margin` and `scroll-padding`, because `scrollTo()` ignores them.
+  protected _getScrollTop(section: HTMLElement): number {
+    const top = section.offsetTop - this._element.offsetTop
+    const scroller = this._rootElement || document.documentElement
+    const { scrollPaddingTop } = getComputedStyle(scroller)
+    const paddingUnit = scrollPaddingTop.endsWith('%') ? scroller.clientHeight / 100 : 1
+    const padding = (Number.parseFloat(scrollPaddingTop) || 0) * paddingUnit
+    const offset = padding + (Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0)
+
+    if (!offset) {
+      return top
+    }
+
+    const contentTop = this._rootElement ?
+      scroller.getBoundingClientRect().top + scroller.clientTop - scroller.scrollTop :
+      -window.scrollY
+    const offsetTop = section.getBoundingClientRect().top - contentTop - offset
+
+    // `top` already leaves room when the spied element starts below a sticky navbar.
+    return Math.max(Math.min(top, offsetTop), 0)
   }
 
   // Arm a one-shot settle for the in-flight smooth scroll. `scrollend` is the

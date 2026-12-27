@@ -1215,6 +1215,85 @@ describe('ScrollSpy', () => {
       })
     })
 
+    for (const [description, contentStyle, sectionStyle, top] of [
+      ['scroll-margin', '', 'scroll-margin-top: 30px', 270],
+      ['scroll-padding', 'scroll-padding-top: 20px', '', 280],
+      ['scroll-padding in percent', 'scroll-padding-top: 10%', '', 290],
+      ['scroll-margin and scroll-padding', 'scroll-padding-top: 20px', 'scroll-margin-top: 30px', 250]
+    ]) {
+      it(`should leave room for ${description} on smoothScroll`, () => {
+        fixtureEl.innerHTML = [
+          '<nav id="navBar" class="navbar">',
+          '  <a class="nav-link" href="#div-jsm-1">div 1</a>',
+          '</nav>',
+          `<div class="content" data-bs-target="#navBar" style="overflow-y: auto; height: 100px; ${contentStyle}">`,
+          '  <div style="height: 300px">spacer</div>',
+          `  <div id="div-jsm-1" style="height: 300px; ${sectionStyle}">div 1</div>`,
+          '</div>'
+        ].join('')
+
+        const div = fixtureEl.querySelector('.content')
+        const link = fixtureEl.querySelector('[href="#div-jsm-1"]')
+        // eslint-disable-next-line no-new
+        new ScrollSpy(div, { smoothScroll: true })
+
+        div.scrollTop = 50
+        const scrollSpy = spyOn(div, 'scrollTo')
+        link.click()
+
+        expect(scrollSpy).toHaveBeenCalledWith({ top, behavior: 'smooth' })
+      })
+    }
+
+    it('should settle on the first section when its scroll-margin is larger than the space above it', () => {
+      fixtureEl.innerHTML = [
+        '<nav id="navBar" class="navbar">',
+        '  <a class="nav-link" href="#div-jsm-1">div 1</a>',
+        '</nav>',
+        '<div class="content" data-bs-target="#navBar" style="overflow-y: auto; height: 100px">',
+        '  <div style="height: 10px">spacer</div>',
+        '  <div id="div-jsm-1" style="height: 300px; scroll-margin-top: 30px">div 1</div>',
+        '</div>'
+      ].join('')
+
+      const div = fixtureEl.querySelector('.content')
+      const link = fixtureEl.querySelector('[href="#div-jsm-1"]')
+      const scrollSpy = new ScrollSpy(div, { smoothScroll: true })
+      const scrollToSpy = spyOn(div, 'scrollTo')
+      const replaceStateSpy = spyOn(window.history, 'replaceState')
+      link.click()
+
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', '#div-jsm-1')
+      expect(document.activeElement).toEqual(fixtureEl.querySelector('#div-jsm-1'))
+      expect(scrollSpy._pendingNavigation).toBeNull()
+    })
+
+    it('should not add scroll-margin to the room that a sticky navbar already has on smoothScroll', () => {
+      // The fixture is outside the page, so window positions need an element inside it
+      const wrapperEl = document.createElement('div')
+      wrapperEl.innerHTML = [
+        '<nav id="navBar" class="navbar" style="position: sticky; top: 0; height: 56px">',
+        '  <a class="nav-link" href="#div-jsm-1">div 1</a>',
+        '</nav>',
+        '<div class="content">',
+        '  <div style="height: 300px">spacer</div>',
+        '  <div id="div-jsm-1" style="height: 3000px; scroll-margin-top: 16px">div 1</div>',
+        '</div>'
+      ].join('')
+      document.body.prepend(wrapperEl)
+
+      const link = wrapperEl.querySelector('[href="#div-jsm-1"]')
+      const scrollSpy = new ScrollSpy(wrapperEl.querySelector('.content'), { target: '#navBar', smoothScroll: true })
+      const scrollToSpy = spyOn(window, 'scrollTo')
+      link.click()
+
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 300, behavior: 'smooth' })
+
+      scrollSpy.dispose()
+      wrapperEl.remove()
+    })
+
     it('should settle immediately (no smooth scroll) when already at the destination', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = getDummyFixture()
