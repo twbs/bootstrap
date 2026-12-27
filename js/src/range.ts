@@ -43,6 +43,12 @@ const CLASS_NAME_TICK_LABEL = 'form-range-tick-label'
 // plugin must write the prefixed names to interoperate with the rendered CSS.
 const PROPERTY_FILL = '--bs-range-fill'
 
+// A range bound must be a complete HTML floating-point number.
+const parseBound = (value: string, fallback: number): number => {
+  const bound = /^-?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/i.test(value) ? Number(value) : Number.NaN
+  return Number.isFinite(bound) ? bound : fallback
+}
+
 type RangeConfig = {
   bubble: boolean | null
   formatter: ((value: number) => string) | null
@@ -196,13 +202,11 @@ class Range extends BaseComponent {
   }
 
   protected _min(): number {
-    const min = Number.parseFloat(this._input!.min)
-    return Number.isFinite(min) ? min : 0
+    return parseBound(this._input!.min, 0)
   }
 
   protected _max(): number {
-    const max = Number.parseFloat(this._input!.max)
-    return Number.isFinite(max) ? max : 100
+    return parseBound(this._input!.max, 100)
   }
 
   protected _value(): number {

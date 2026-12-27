@@ -81,7 +81,13 @@ describe('Range', () => {
       expect(input.valueAsNumber).toEqual(50)
       expect(wrapper.style.getPropertyValue('--bs-range-fill')).toEqual('0.5')
 
-      input.min = '-100'
+      input.min = '12abc'
+      input.max = '75%'
+      input.value = '50'
+      range.update()
+      expect(wrapper.style.getPropertyValue('--bs-range-fill')).toEqual('0.5')
+
+      input.min = '-1e2'
       input.max = '0'
       input.value = '-25'
       range.update()
