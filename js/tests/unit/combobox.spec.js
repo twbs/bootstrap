@@ -24,7 +24,7 @@ describe('Combobox', () => {
     '</div>'
   ].join('')
 
-  const SEARCH_HTML = '<div class="combobox-search"><input type="text" class="form-control combobox-search-input"></div>'
+  const SEARCH_HTML = '<div class="combobox-search"><input type="search" class="form-control combobox-search-input"></div>'
   const NO_RESULTS_HTML = '<div class="combobox-no-results d-none">No results found</div>'
 
   const makeCombobox = (config, html = markup()) => {
@@ -381,7 +381,6 @@ describe('Combobox', () => {
       const { combobox, menuEl, toggleEl, items } = makeCombobox({ search: true }, searchMarkup())
       const searchEl = menuEl.querySelector('.combobox-search-input')
 
-      searchEl.type = 'search'
       await combobox.show()
       searchEl.focus()
       typeSearch(searchEl, 'nowhere')
