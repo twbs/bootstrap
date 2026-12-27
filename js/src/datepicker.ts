@@ -539,7 +539,12 @@ class Datepicker extends BaseComponent {
     if (this._isInput && !this._isInline) {
       this._createBoundInput()
       this._bindInputForm()
-      EventHandler.on(this._element, `input${EVENT_KEY}`, () => this._parseInputValue())
+      EventHandler.on(this._element, `input${EVENT_KEY}`, () => {
+        this._parseInputValue()
+        if (this._displayElement) {
+          this._syncDisplay(this.getSelectedDates())
+        }
+      })
       this._onInvalid = () => this._showInputError()
       EventHandler.on(this._element, `blur${EVENT_KEY}`, this._onInvalid)
       this._element.addEventListener('invalid', this._onInvalid)

@@ -139,6 +139,19 @@ describe('Datepicker browser interactions', () => {
     }
   })
 
+  it('keeps the separate display in sync with manual input without reformatting the field', () => {
+    const { input } = make('<input value="2026-10-05"><span id="display"></span>', { displayElement: '#display' })
+    const display = host.querySelector('#display')
+    expect(display.textContent).toBe('05/10/2026')
+
+    for (const [value, expected] of [['2026-06-12', '12/06/2026'], ['2026-02-31', ''], ['06/12/2026', '06/12/2026'], ['', '']]) {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      expect(display.textContent).toBe(expected)
+      expect(input.value).toBe(value)
+    }
+  })
+
   it('does not normalize an impossible date through the public setter', () => {
     const { picker } = make()
     expect(() => picker.setSelectedDates(['2026-02-31'])).toThrow(TypeError)
