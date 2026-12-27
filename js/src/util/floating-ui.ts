@@ -166,6 +166,109 @@ export const toFloatingOffset = (value: FloatingOffsetInput): FloatingOffsetValu
   return Array.isArray(value) ? { mainAxis: value[1] || 0, crossAxis: value[0] || 0 } : value
 }
 
+/**
+ * Space that fixed and sticky bars take from the top and bottom of the viewport
+ */
+type BarInsets = {
+  top: number
+  bottom: number
+  isCovered: boolean // The reference is behind a bar
+  isGone: boolean // The reference has left the viewport
+}
+
+/**
+ * Get the topmost element at a height of the viewport, in the column of the reference
+ */
+const getElementAt = (reference: HTMLElement, floating: HTMLElement, y: number): Element | null => {
+  const { ownerDocument } = reference
+  const { left, width } = reference.getBoundingClientRect()
+  const x = left + (width / 2)
+  // jsdom has no layout, so it has no `elementFromPoint()`
+  const element = ownerDocument.elementFromPoint?.(x, y) ?? null
+
+  return floating.contains(element) ?
+    ownerDocument.elementsFromPoint(x, y).find(hit => !floating.contains(hit)) ?? null :
+    element
+}
+
+/**
+ * Get the closest fixed or sticky element, also outside of a shadow root
+ */
+const getFixedLayer = (element: Element | null): Element | null => {
+  while (element) {
+    if (['fixed', 'sticky'].includes(getComputedStyle(element).position)) {
+      return element
+    }
+
+    const root = element.getRootNode()
+    element = element.parentElement ?? (root instanceof ShadowRoot ? root.host : null)
+  }
+
+  return null
+}
+
+/**
+ * Get the height that bars take from one edge of the viewport, in the column of the reference.
+ * Bars can be stacked, so look again at the edge of each bar.
+ */
+const getBarHeight = (reference: HTMLElement, floating: HTMLElement, side: 'top' | 'bottom'): number => {
+  const { clientWidth, clientHeight } = reference.ownerDocument.documentElement
+  const layer = getFixedLayer(reference)
+  let height: number
+  let next = 0
+
+  do {
+    height = next
+    const bar = getFixedLayer(getElementAt(reference, floating, side === 'top' ? height : clientHeight - height - 1))
+    const rect = bar?.getBoundingClientRect()
+
+    // A panel or the sticky column of a table is not a bar, and a reference in its own layer can be above the bar
+    if (bar && rect && rect.width > clientWidth / 2 && getComputedStyle(bar)[side] !== 'auto' &&
+        (!layer || (layer !== bar && layer.contains(bar)))) {
+      next = side === 'top' ? rect.bottom : clientHeight - rect.top
+    }
+  } while (next > height)
+
+  return height
+}
+
+/**
+ * Get the space that bars take near a reference, so its floating element can stay off them
+ *
+ * @param reference - The element that the floating element belongs to
+ * @param floating - The floating element
+ * @param distance - Space between the two elements
+ * @returns The insets, or null when no bar is near or the floating element does not fit next to it
+ */
+export const getBarInsets = (reference: HTMLElement, floating: HTMLElement, distance: number): BarInsets | null => {
+  const { clientHeight } = reference.ownerDocument.documentElement
+  const rect = reference.getBoundingClientRect()
+  const middle = (rect.top + rect.bottom) / 2
+  const reach = floating.offsetHeight + distance
+  const top = getBarHeight(reference, floating, 'top')
+  const bottom = getBarHeight(reference, floating, 'bottom')
+  const isNear = (top > 0 && rect.top - reach < top) || (bottom > 0 && rect.bottom + reach > clientHeight - bottom)
+
+  if (!isNear || Math.max(rect.top - top, clientHeight - bottom - rect.bottom) < reach) {
+    return null
+  }
+
+  const isGone = middle < 0 || middle >= clientHeight
+  const isCovered = !isGone && (middle < top || middle > clientHeight - bottom)
+
+  // Content can also scroll over a fixed or sticky element
+  if (isCovered && getFixedLayer(getElementAt(reference, floating, middle)) === getFixedLayer(reference)) {
+    return null
+  }
+
+  // Keep the usual space to a bar that pushes the floating element away
+  const gap = isCovered ? distance : 0
+
+  return {
+    top: top + gap, bottom: bottom + gap, isCovered, isGone
+  }
+}
+
 export type {
-  BreakpointListener, ResponsivePlacements, FloatingOffsetValue, FloatingOffsetOption, FloatingConfigOption
+  BarInsets, BreakpointListener, ResponsivePlacements, FloatingOffsetValue, FloatingOffsetOption, FloatingConfigOption
 }

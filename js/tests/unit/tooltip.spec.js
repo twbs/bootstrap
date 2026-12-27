@@ -1363,6 +1363,158 @@ describe('Tooltip', () => {
     })
   })
 
+  describe('fixed and sticky bars', () => {
+    const BAR_HEIGHT = 50
+    let pageEl
+
+    // A page that scrolls, with a bar and a trigger at 300px from the top
+    const showTooltip = async (barStyle, config) => {
+      pageEl.innerHTML = [
+        '<button type="button" title="Another tooltip" style="position: absolute; top: 300px; left: 200px; height: 20px">Trigger</button>',
+        `<div class="bar" style="position: fixed; top: 0; left: 0; right: 0; height: ${BAR_HEIGHT}px; ${barStyle}"></div>`
+      ].join('')
+
+      const tooltip = new Tooltip(pageEl.querySelector('button'), { trigger: 'manual', ...config })
+      await tooltip.show()
+
+      return tooltip
+    }
+
+    const scrollTriggerTo = async (tooltip, top) => {
+      window.scrollTo(0, 300 - top)
+      await tooltip._updateFloatingPosition()
+
+      return tooltip.tip.getBoundingClientRect()
+    }
+
+    beforeEach(() => {
+      pageEl = document.createElement('div')
+      pageEl.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%; height: 5000px'
+      document.body.append(pageEl)
+    })
+
+    afterEach(() => {
+      Tooltip.getInstance(pageEl.querySelector('button')).dispose()
+      pageEl.remove()
+      window.scrollTo(0, 0)
+    })
+
+    for (const position of ['fixed', 'sticky']) {
+      it(`should not cover a ${position} bar while the page scrolls`, async () => {
+        const tooltip = await showTooltip(`position: ${position}`)
+
+        expect(tooltip.tip.dataset.bsPlacement).toEqual('top')
+
+        // Leave room for all placements
+        tooltip.tip.style.width = '80px'
+
+        for (let top = 100; top > -10; top -= 5) {
+          // eslint-disable-next-line no-await-in-loop
+          const tipRect = await scrollTriggerTo(tooltip, top)
+
+          expect(Math.round(tipRect.top)).toBeGreaterThanOrEqual(BAR_HEIGHT)
+          // The opposite side comes first, so the tip does not cover what is next to the trigger
+          expect(tooltip.tip.dataset.bsPlacement).toMatch(/top|bottom/)
+          expect(tooltip.tip.style.clipPath).toEqual('')
+        }
+      })
+    }
+
+    it('should respect custom fallback placements next to a bar', async () => {
+      const tooltip = await showTooltip('', { fallbackPlacements: ['right', 'bottom'] })
+      tooltip.tip.style.width = '80px'
+      await scrollTriggerTo(tooltip, 60)
+
+      expect(tooltip.tip.dataset.bsPlacement).toEqual('right')
+    })
+
+    it('should respect a global default for the fallback placements next to a bar', async () => {
+      const { fallbackPlacements } = Tooltip.Default
+      Tooltip.Default.fallbackPlacements = ['right', 'left']
+
+      const tooltip = await showTooltip('')
+      tooltip.tip.style.width = '80px'
+      await scrollTriggerTo(tooltip, 60)
+      Tooltip.Default.fallbackPlacements = fallbackPlacements
+
+      expect(tooltip.tip.dataset.bsPlacement).toEqual('right')
+    })
+
+    it('should not cover a bar when the trigger is at the side of the page', async () => {
+      const tooltip = await showTooltip('', { placement: 'right' })
+      pageEl.querySelector('button').style.left = '0'
+      tooltip.tip.style.width = '150px'
+      tooltip.tip.style.height = '90px'
+
+      for (let top = 200; top > -5; top -= 5) {
+        // eslint-disable-next-line no-await-in-loop
+        const tipRect = await scrollTriggerTo(tooltip, top)
+
+        expect(Math.round(tipRect.top)).toBeGreaterThanOrEqual(BAR_HEIGHT)
+      }
+
+      // It does not stay next to the bar without its trigger
+      const { top } = await scrollTriggerTo(tooltip, -40)
+
+      expect(top).toBeLessThan(BAR_HEIGHT)
+    })
+
+    it('should not look for bars in a custom container', async () => {
+      const tooltip = await showTooltip('', { container: pageEl })
+      await scrollTriggerTo(tooltip, 60)
+
+      expect(tooltip.tip.dataset.bsPlacement).toEqual('top')
+    })
+
+    it('should not cover a bar at the bottom', async () => {
+      const tooltip = await showTooltip('top: auto; bottom: 0', { placement: 'bottom' })
+      const barTop = window.innerHeight - BAR_HEIGHT
+
+      window.scrollTo(0, 0)
+      pageEl.querySelector('button').style.top = `${barTop - 25}px`
+      await tooltip._updateFloatingPosition()
+
+      expect(tooltip.tip.dataset.bsPlacement).toEqual('top')
+      expect(Math.round(tooltip.tip.getBoundingClientRect().bottom)).toBeLessThanOrEqual(barTop)
+    })
+
+    it('should go behind the bar when the trigger has left the viewport', async () => {
+      const tooltip = await showTooltip('')
+      const { top, left, width } = await scrollTriggerTo(tooltip, -15)
+
+      expect(top).toBeLessThan(BAR_HEIGHT)
+      expect(document.elementFromPoint(left + (width / 2), top + 1)).toEqual(pageEl.querySelector('.bar'))
+
+      await scrollTriggerTo(tooltip, 100)
+
+      expect(tooltip.tip.style.clipPath).toEqual('')
+    })
+
+    it('should go behind a bar at the bottom when the trigger has left the viewport', async () => {
+      const tooltip = await showTooltip('top: auto; bottom: 0')
+      const { bottom, left, width } = await scrollTriggerTo(tooltip, 300)
+
+      expect(bottom).toBeLessThan(300)
+
+      pageEl.querySelector('button').style.top = `${window.scrollY + window.innerHeight - 5}px`
+      await tooltip._updateFloatingPosition()
+
+      expect(document.elementFromPoint(left + (width / 2), window.innerHeight - 15)).toEqual(pageEl.querySelector('.bar'))
+    })
+
+    it('should still cover the bar that holds the trigger', async () => {
+      const tooltip = await showTooltip('')
+
+      pageEl.querySelector('.bar').append(pageEl.querySelector('button'))
+      pageEl.querySelector('button').style.top = '30px'
+      await tooltip._updateFloatingPosition()
+
+      expect(tooltip.tip.dataset.bsPlacement).toEqual('top')
+      expect(tooltip.tip.getBoundingClientRect().top).toBeLessThan(BAR_HEIGHT)
+      expect(tooltip.tip.style.clipPath).toEqual('')
+    })
+  })
+
   describe('_isWithContent', () => {
     it('should return true if there is content', () => {
       fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Another tooltip"></a>'

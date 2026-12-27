@@ -30,7 +30,9 @@ import {
   getResponsivePlacement,
   createBreakpointListeners,
   disposeBreakpointListeners,
+  getBarInsets,
   toFloatingOffset,
+  type BarInsets,
   type BreakpointListener,
   type ResponsivePlacements,
   type FloatingOffsetOption,
@@ -102,6 +104,8 @@ type TooltipConfig = {
 // `manual`, so the real trigger is stored here for later reference.
 type TooltipInternalConfig = TooltipConfig & { _trigger: string }
 
+const FALLBACK_PLACEMENTS = ['top', 'right', 'bottom', 'left']
+
 const Default: TooltipConfig = {
   allowList: DefaultAllowlist,
   animation: true,
@@ -109,7 +113,7 @@ const Default: TooltipConfig = {
   container: false,
   customClass: '',
   delay: 0,
-  fallbackPlacements: ['top', 'right', 'bottom', 'left'],
+  fallbackPlacements: FALLBACK_PLACEMENTS,
   html: false,
   offset: [0, 6],
   placement: 'top',
@@ -538,7 +542,12 @@ class Tooltip extends BaseComponent {
       arrowElement = tip.querySelector<HTMLElement>(`.${this.constructor.NAME}-arrow`)
     }
 
-    const middleware = this._getFloatingMiddleware(arrowElement)
+    const offsetValue = this._getOffset()
+    // A custom container can clip the tip or put it in another layer, so the bars do not matter there
+    const barInsets = tip.parentElement === this._element.ownerDocument.body ?
+      getBarInsets(this._element, tip, (Array.isArray(offsetValue) && offsetValue[1]) || 0) :
+      null
+    const middleware = this._getFloatingMiddleware(arrowElement, barInsets)
     const floatingConfig = this._getFloatingConfig(placement, middleware)
 
     const { x, y, placement: finalPlacement, middlewareData } = await computePosition(
@@ -553,6 +562,14 @@ class Tooltip extends BaseComponent {
       left: `${x}px`,
       top: `${y}px`
     })
+
+    // Cut off the part that is over a bar when the trigger has left the viewport
+    tip.style.clipPath = ''
+    if (barInsets?.isGone) {
+      const { top, bottom } = tip.getBoundingClientRect()
+      const end = this._element.ownerDocument.documentElement.clientHeight - barInsets.bottom
+      tip.style.clipPath = `inset(${barInsets.top - top}px -100vw ${bottom - end}px)`
+    }
 
     // Ensure arrow is absolutely positioned within tooltip
     if (arrowElement) {
@@ -603,8 +620,15 @@ class Tooltip extends BaseComponent {
     return execute(arg, [this._element, this._element])
   }
 
-  protected _getFloatingMiddleware(arrowElement: HTMLElement | null): Middleware[] {
+  protected _getFloatingMiddleware(arrowElement: HTMLElement | null, barInsets: BarInsets | null = null): Middleware[] {
     const offsetValue = this._getOffset()
+    const barPadding = barInsets ? { top: barInsets.top, bottom: barInsets.bottom } : 0
+    let { fallbackPlacements } = this._config
+
+    // Near a bar, go above or below the trigger first, so the tip does not cover what is next to it
+    if (barInsets && fallbackPlacements === FALLBACK_PLACEMENTS) {
+      fallbackPlacements = ['top', 'bottom', 'right', 'left']
+    }
 
     const middleware = [
       // Offset middleware - handles distance from reference
@@ -615,11 +639,14 @@ class Tooltip extends BaseComponent {
       ),
       // Flip middleware - handles fallback placements
       flip({
-        fallbackPlacements: this._config.fallbackPlacements as Placement[]
+        fallbackPlacements: fallbackPlacements as Placement[],
+        padding: barPadding
       }),
-      // Shift middleware - prevents overflow
+      // Shift middleware - prevents overflow, and moves the tip out of a bar that covers its trigger
       shift({
-        boundary: (this._config.boundary === 'clippingParents' ? 'clippingAncestors' : this._config.boundary) as Boundary
+        boundary: (this._config.boundary === 'clippingParents' ? 'clippingAncestors' : this._config.boundary) as Boundary,
+        padding: barPadding,
+        crossAxis: barInsets?.isCovered
       })
     ]
 

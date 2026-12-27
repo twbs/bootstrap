@@ -4,7 +4,8 @@ import {
   parseResponsivePlacement,
   getResponsivePlacement,
   createBreakpointListeners,
-  disposeBreakpointListeners
+  disposeBreakpointListeners,
+  getBarInsets
 } from '../../../src/util/floating-ui.js'
 
 describe('FloatingUI Util', () => {
@@ -256,6 +257,157 @@ describe('FloatingUI Util', () => {
 
     it('should handle empty array', () => {
       expect(() => disposeBreakpointListeners([])).not.toThrow()
+    })
+  })
+
+  describe('getBarInsets', () => {
+    const DISTANCE = 6
+    let fixtureEl
+
+    const getInsets = (html, triggerStyle = 'top: 200px') => {
+      fixtureEl.innerHTML = [
+        `<button type="button" style="position: absolute; left: 100px; height: 20px; ${triggerStyle}">Trigger</button>`,
+        '<div class="floating" style="height: 200px"></div>',
+        html
+      ].join('')
+
+      return getBarInsets(fixtureEl.querySelector('button'), fixtureEl.querySelector('.floating'), DISTANCE)
+    }
+
+    const getBar = style => `<div style="position: fixed; left: 0; right: 0; z-index: 1; ${style}"></div>`
+
+    beforeAll(() => {
+      // Put the content at the top left of the page, so it is in the viewport
+      fixtureEl = document.createElement('div')
+      fixtureEl.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%; height: 100vh'
+      document.body.append(fixtureEl)
+    })
+
+    afterEach(() => {
+      fixtureEl.innerHTML = ''
+    })
+
+    afterAll(() => {
+      fixtureEl.remove()
+    })
+
+    it('should return null without a bar', () => {
+      expect(getInsets('')).toBeNull()
+    })
+
+    it('should return the height of a bar at the top', () => {
+      expect(getInsets(getBar('top: 0; height: 50px'))).toEqual({
+        top: 50, bottom: 0, isCovered: false, isGone: false
+      })
+    })
+
+    it('should return the height of a bar at the bottom', () => {
+      expect(getInsets(getBar('bottom: 0; height: 50px'), 'bottom: 200px')).toEqual({
+        top: 0, bottom: 50, isCovered: false, isGone: false
+      })
+    })
+
+    it('should add up stacked bars', () => {
+      const top = getBar('top: 0; height: 50px') + getBar('top: 50px; height: 30px')
+      const bottom = getBar('bottom: 0; height: 50px') + getBar('bottom: 50px; height: 30px')
+
+      expect(getInsets(top).top).toEqual(80)
+      expect(getInsets(bottom, 'bottom: 200px').bottom).toEqual(80)
+    })
+
+    for (const side of ['top', 'bottom']) {
+      it(`should tell when a bar at the ${side} covers the reference, and keep the distance to that bar`, () => {
+        const insets = getInsets(getBar(`${side}: 0; height: 50px`), `${side}: 10px`)
+
+        expect(insets.isCovered).toBeTrue()
+        expect(insets.isGone).toBeFalse()
+        expect(insets[side]).toEqual(50 + DISTANCE)
+      })
+
+      it(`should tell when the reference has left the viewport at the ${side}`, () => {
+        const insets = getInsets(getBar(`${side}: 0; height: 50px`), `${side}: -30px`)
+
+        expect(insets.isGone).toBeTrue()
+        expect(insets.isCovered).toBeFalse()
+        expect(insets[side]).toEqual(50)
+      })
+    }
+
+    it('should find a bar behind the floating element', () => {
+      const insets = getInsets(getBar('top: 0; height: 50px').replace('</div>', '</div><style>.floating { position: fixed; inset: 0 0 auto; z-index: 2 }</style>'))
+
+      expect(insets.top).toEqual(50)
+    })
+
+    it('should return null when the bar is not near', () => {
+      expect(getInsets(getBar('top: 0; height: 50px'), 'top: 300px')).toBeNull()
+      expect(getInsets(getBar('bottom: 0; height: 50px'), 'bottom: 300px')).toBeNull()
+    })
+
+    it('should return null when the floating element does not fit next to the bar', () => {
+      expect(getInsets(getBar('top: 0; height: 50px'), 'top: 100px; bottom: 100px; height: auto')).toBeNull()
+    })
+
+    it('should ignore a fixed element when the reference is painted over it', () => {
+      expect(getInsets(getBar('top: 0; height: 100px'), 'top: 40px; z-index: 2')).toBeNull()
+    })
+
+    it('should ignore an element that sticks to another side', () => {
+      const bar = getBar('position: sticky; height: 50px')
+
+      expect(getInsets(bar.replace('style="', 'style="margin-top: -200px; '), 'top: 60px')).toBeNull()
+    })
+
+    it('should not throw when the reference is a link outside of the document', () => {
+      getInsets(getBar('top: 0; height: 50px'))
+
+      const link = document.createElement('a')
+      link.href = 'https://getbootstrap.com/'
+
+      expect(() => getBarInsets(link, fixtureEl.querySelector('.floating'), DISTANCE)).not.toThrow()
+    })
+
+    it('should ignore a fixed panel that is not a bar', () => {
+      expect(getInsets(getBar('top: 0; height: 50px; right: auto; width: 40%'))).toBeNull()
+    })
+
+    it('should ignore an element that is not fixed or sticky', () => {
+      expect(getInsets(getBar('top: 0; height: 50px; position: absolute'))).toBeNull()
+    })
+
+    it('should ignore a bar when the reference is in its own fixed layer', () => {
+      expect(getInsets(getBar('top: 0; height: 50px'), 'top: 60px; position: fixed')).toBeNull()
+    })
+
+    it('should use a bar in the same fixed layer as the reference', () => {
+      fixtureEl.innerHTML = [
+        '<div style="position: fixed; inset: 0">',
+        `  ${getBar('position: sticky; top: 0; height: 50px')}`,
+        '  <button type="button">Trigger</button>',
+        '</div>',
+        '<div class="floating" style="height: 200px"></div>'
+      ].join('')
+
+      expect(getBarInsets(fixtureEl.querySelector('button'), fixtureEl.querySelector('.floating'), DISTANCE).top).toEqual(50)
+    })
+
+    it('should ignore the bar that holds the shadow root of the reference', () => {
+      fixtureEl.innerHTML = `${getBar('top: 0; height: 50px').replace('</div>', '<span></span></div>')}<div class="floating" style="height: 20px"></div>`
+
+      const root = fixtureEl.querySelector('span').attachShadow({ mode: 'open' })
+      root.innerHTML = '<button type="button">Trigger</button>'
+
+      expect(getBarInsets(root.querySelector('button'), fixtureEl.querySelector('.floating'), DISTANCE)).toBeNull()
+    })
+
+    it('should return null when the document cannot find elements at a point', () => {
+      const { elementFromPoint } = document
+      document.elementFromPoint = undefined
+
+      const insets = getInsets(getBar('top: 0; height: 50px'))
+
+      document.elementFromPoint = elementFromPoint
+      expect(insets).toBeNull()
     })
   })
 })
