@@ -493,7 +493,7 @@ class ScrollSpy extends BaseComponent {
     this._sectionByLink = new Map()
 
     const targetLinks = SelectorEngine.find<HTMLAnchorElement>(SELECTOR_TARGET_LINKS, this._config.target as HTMLElement)
-    const seen = new Set()
+    const sectionTops = new Map<HTMLElement, number>()
 
     for (const anchor of targetLinks) {
       if (!anchor.hash || isDisabled(anchor)) {
@@ -517,15 +517,15 @@ class ScrollSpy extends BaseComponent {
       this._sectionByLink.set(anchor, section)
       this._linkBySection.set(section, anchor) // last link wins for a section
 
-      if (!seen.has(section)) {
-        seen.add(section)
+      if (!sectionTops.has(section)) {
+        sectionTops.set(section, section.getBoundingClientRect().top)
         this._sections.push(section)
       }
     }
 
     // Keep sections in top-to-bottom order so "deepest" selection is
-    // well-defined. Read once here (refresh/resize), never on the hot path.
-    this._sections.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+    // well-defined. Use the positions from this refresh for all comparisons.
+    this._sections.sort((a, b) => sectionTops.get(a)! - sectionTops.get(b)!)
   }
 
   protected _process(target: HTMLElement): void {

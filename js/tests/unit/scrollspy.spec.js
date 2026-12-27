@@ -869,6 +869,27 @@ describe('ScrollSpy', () => {
   })
 
   describe('refresh', () => {
+    it('should measure each section once and update the order on refresh', () => {
+      fixtureEl.innerHTML = [
+        '<nav id="navBar"><a href="#c"></a><a href="#a"></a><a href="#b"></a><a href="#a"></a></nav>',
+        '<div class="content" data-bs-target="#navBar"><div id="a">A</div><div id="b">B</div><div id="c">C</div></div>'
+      ].join('')
+
+      const el = fixtureEl.querySelector('.content')
+      const [a, b, c] = el.children
+      const scrollSpy = new ScrollSpy(el)
+      expect(scrollSpy._sections).toEqual([a, b, c])
+
+      const measurements = [a, b, c].map(section => spyOn(section, 'getBoundingClientRect').and.callThrough())
+      el.prepend(c)
+      scrollSpy.refresh()
+
+      expect(scrollSpy._sections).toEqual([c, a, b])
+      for (const measurement of measurements) {
+        expect(measurement).toHaveBeenCalledTimes(1)
+      }
+    })
+
     it('should disconnect existing observer', () => {
       fixtureEl.innerHTML = getDummyFixture()
 
