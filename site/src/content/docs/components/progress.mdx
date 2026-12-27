@@ -76,6 +76,16 @@ Labels longer than the progress bar within may not be fully accessible using thi
 If the text can overlap the progress bar, we often recommend displaying the label outside of the progress bar for better accessibility.
 </Callout>
 
+For example, place the label above the progress bar and use `aria-labelledby` to name the progress bar. The text stays readable at any value, including 0%.
+
+<Example code={`<div class="d-flex justify-content-between gap-3 mb-1">
+    <span id="uploadLabel">Uploading photos</span>
+    <span>0%</span>
+  </div>
+  <div class="progress" role="progressbar" aria-labelledby="uploadLabel" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar" style="width: 0%"></div>
+  </div>`} />
+
 ## Backgrounds
 
 Use background utility classes to change the appearance of individual progress bars.
