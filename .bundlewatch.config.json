@@ -34,19 +34,19 @@
     },
     {
       "path": "./dist/js/bootstrap.bundle.js",
-      "maxSize": "89.75 kB"
+      "maxSize": "90.5 kB"
     },
     {
       "path": "./dist/js/bootstrap.bundle.min.js",
-      "maxSize": "70.75 kB"
+      "maxSize": "71.25 kB"
     },
     {
       "path": "./dist/js/bootstrap.js",
-      "maxSize": "60.25 kB"
+      "maxSize": "60.5 kB"
     },
     {
       "path": "./dist/js/bootstrap.min.js",
-      "maxSize": "46.5 kB"
+      "maxSize": "47.0 kB"
     }
   ],
   "ci": {

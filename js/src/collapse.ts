@@ -50,6 +50,127 @@ const DefaultType = {
   parent: '(null|element)'
 }
 
+type TriggerIndex = {
+  // Triggers by one lowercase `#id` or `.class` that their target needs
+  byName: Map<string, HTMLElement[]>
+  // Triggers with any other target, such as a list or a pseudo-class
+  others: HTMLElement[]
+  // True if a name can also be a class, or belong to an ancestor of the target
+  hasPaths: boolean
+}
+
+/**
+ * Trigger lookup
+ *
+ * The first instance of a task makes an index of the triggers on the page for itself. The next
+ * instances of that task share a second index. An observer reports pending changes synchronously,
+ * so the shared index is never used after a trigger was added, removed or changed. A microtask
+ * then removes the index and stops the observer.
+ */
+
+let isFirstInTask = true
+let triggerIndex: TriggerIndex | null = null
+let triggerObserver: MutationObserver | undefined
+
+// One `#id`. The selector engine escapes it, so it can contain any other character
+const REGEXP_ID = /^#[^\s,"'#]+$/
+// Types, classes and ids that are joined by a space or `>`, such as `.list > .item .text`.
+// The target, or an ancestor of it, has each of these names
+const REGEXP_PATH = /^(?:(?:^ *|(?!^) +(?:> +)?)(?=[^ ])(?:[a-z][\w-]*)?(?:\.-?[a-z_][\w-]*)*(?:#[^\s,"'#]+)?)+$/i
+const REGEXP_NAMES = /#[^ ]+|\.[\w-]+/g
+
+const createTriggerIndex = (): TriggerIndex => {
+  const index: TriggerIndex = { byName: new Map(), others: [], hasPaths: false }
+
+  for (const trigger of SelectorEngine.find(SELECTOR_DATA_TOGGLE)) {
+    const path = (trigger.getAttribute('data-bs-target') || '').toLowerCase()
+    const target = path || (trigger.getAttribute('href') || '').toLowerCase()
+    let names: string[] | null = null
+
+    if (REGEXP_ID.test(target)) {
+      names = [target]
+    } else if (REGEXP_PATH.test(path)) {
+      names = path.match(REGEXP_NAMES)
+      index.hasPaths = true
+    }
+
+    if (!names) {
+      index.others.push(trigger)
+      continue
+    }
+
+    // Many targets can share a name, such as `.collapse`, so use the name with the fewest triggers
+    const count = (name: string) => index.byName.get(name)?.length || 0
+    const [name] = names.sort((a, b) => count(a) - count(b))
+    const triggers = index.byName.get(name)
+    if (triggers) {
+      triggers.push(trigger)
+    } else {
+      index.byName.set(name, [trigger])
+    }
+  }
+
+  return index
+}
+
+const getTriggerIndex = (): TriggerIndex => {
+  if (isFirstInTask) {
+    isFirstInTask = false
+    queueMicrotask(() => {
+      triggerObserver?.disconnect()
+      triggerIndex = null
+      isFirstInTask = true
+    })
+
+    return createTriggerIndex()
+  }
+
+  if (!triggerIndex) {
+    triggerObserver ||= new MutationObserver(() => {})
+    triggerObserver.observe(document, {
+      attributeFilter: ['data-bs-toggle', 'data-bs-target', 'href'],
+      childList: true,
+      subtree: true
+    })
+  }
+
+  if (!triggerIndex || triggerObserver!.takeRecords().length) {
+    triggerIndex = createTriggerIndex()
+  }
+
+  return triggerIndex
+}
+
+// Returns the triggers that can target `element`, in document order. The index only skips the
+// triggers that need a name of another element, so test each result with `isTargetedBy()`.
+const findPossibleTriggers = (element: HTMLElement): HTMLElement[] => {
+  const { byName, others, hasPaths } = getTriggerIndex()
+  const lists = new Set<HTMLElement[]>()
+
+  for (let node: Element | null = element; node; node = hasPaths ? node.parentElement : null) {
+    const classes = hasPaths ? (node.getAttribute('class') || '').split(/\s+/) : []
+
+    for (const name of [`#${node.getAttribute('id')}`, ...classes.map(item => `.${item}`)]) {
+      const triggers = byName.get(name.toLowerCase())
+      if (triggers) {
+        lists.add(triggers)
+      }
+    }
+  }
+
+  if (others.length) {
+    lists.add(others)
+  }
+
+  const triggers = [...lists].flat()
+  if (lists.size > 1) {
+    // eslint-disable-next-line no-bitwise
+    triggers.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+  }
+
+  return triggers
+}
+
 /**
  * Class definition
  */
@@ -65,15 +186,9 @@ class Collapse extends BaseComponent {
     this._isTransitioning = false
     this._triggerArray = []
 
-    const toggleList = SelectorEngine.find(SELECTOR_DATA_TOGGLE)
-
-    for (const elem of toggleList) {
-      const selector = SelectorEngine.getSelectorFromElement(elem)
-      const filterElement = SelectorEngine.find(selector!)
-        .filter(foundElement => foundElement === this._element)
-
-      if (selector !== null && filterElement.length) {
-        this._triggerArray.push(elem)
+    for (const trigger of findPossibleTriggers(this._element)) {
+      if (SelectorEngine.isTargetedBy(this._element, trigger)) {
+        this._triggerArray.push(trigger)
       }
     }
 
@@ -189,7 +304,7 @@ class Collapse extends BaseComponent {
   // together, so a shared parent must not close them against each other.
   protected _sharesTrigger(element: HTMLElement): boolean {
     return this._triggerArray.some(
-      trigger => SelectorEngine.getMultipleElementsFromSelector(trigger).includes(element)
+      trigger => SelectorEngine.isTargetedBy(element, trigger)
     )
   }
 
@@ -249,15 +364,9 @@ EventHandler.on(document, EVENT_CLICK_DATA_API, SELECTOR_DATA_TOGGLE, function (
 /**
  * Find a trigger that targets this collapse.
  */
-const getCollapseTrigger = (collapseEl: HTMLElement): HTMLElement | null => {
-  for (const trigger of SelectorEngine.find(SELECTOR_DATA_TOGGLE)) {
-    if (SelectorEngine.getMultipleElementsFromSelector(trigger).includes(collapseEl)) {
-      return trigger
-    }
-  }
-
-  return null
-}
+const getCollapseTrigger = (collapseEl: HTMLElement): HTMLElement | null =>
+  SelectorEngine.find(SELECTOR_DATA_TOGGLE)
+    .find(trigger => SelectorEngine.isTargetedBy(collapseEl, trigger)) || null
 
 /**
  * Open opted-in collapses when the URL fragment matches their id.

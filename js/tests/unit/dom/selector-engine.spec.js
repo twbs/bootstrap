@@ -346,4 +346,61 @@ describe('SelectorEngine', () => {
       expect(SelectorEngine.getMultipleElementsFromSelector(testEl)).toHaveSize(0)
     })
   })
+
+  describe('isTargetedBy', () => {
+    const expectSameAsQuery = (element, trigger) => {
+      const expected = SelectorEngine.getMultipleElementsFromSelector(trigger).includes(element)
+
+      expect(SelectorEngine.isTargetedBy(element, trigger)).toEqual(expected)
+      return expected
+    }
+
+    it('should match the elements that a document query finds', () => {
+      fixtureEl.innerHTML = [
+        '<button data-bs-target="#one"></button>',
+        '<button data-bs-target=".item"></button>',
+        '<button data-bs-target="#none, #a:b/c"></button>',
+        '<button data-bs-target=".wrap > .item:last-child"></button>',
+        '<button data-bs-target=":scope .item"></button>',
+        '<button data-bs-target=":scope > .item"></button>',
+        '<a href="#one"></a>',
+        '<a href="https://example.com/#one"></a>',
+        '<a href="https://example.com/"></a>',
+        '<button data-bs-target="#"></button>',
+        '<button></button>',
+        '<div class="wrap"><p class="item" id="one"></p><p class="item" id="a:b/c"></p></div>'
+      ].join('')
+
+      const results = [...fixtureEl.querySelectorAll('button, a')].map(trigger =>
+        [...fixtureEl.querySelectorAll('.item')].map(element => expectSameAsQuery(element, trigger))
+      )
+
+      expect(results).toEqual([
+        [true, false],
+        [true, true],
+        [false, true],
+        [false, true],
+        [true, true],
+        [false, false],
+        [true, false],
+        [true, false],
+        [false, false],
+        [false, false],
+        [false, false]
+      ])
+    })
+
+    it('should ignore a detached element and the document root', () => {
+      fixtureEl.innerHTML = '<button data-bs-target=".shared"></button>'
+
+      const trigger = fixtureEl.querySelector('button')
+      const detached = document.createElement('div')
+      detached.classList.add('shared')
+      document.documentElement.classList.add('shared')
+
+      expect(expectSameAsQuery(detached, trigger)).toBeFalse()
+      expect(expectSameAsQuery(document.documentElement, trigger)).toBeFalse()
+      document.documentElement.classList.remove('shared')
+    })
+  })
 })
