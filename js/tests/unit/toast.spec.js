@@ -253,6 +253,25 @@ describe('Toast', () => {
       })
     })
 
+    it('should not hide while hovered if the mouse also crossed it during the show transition', async () => {
+      fixtureEl.innerHTML = '<div class="toast" data-bs-delay="50"></div>'
+
+      const toastEl = fixtureEl.querySelector('.toast')
+      const toast = new Toast(toastEl)
+      const shown = toast.show()
+
+      toastEl.dispatchEvent(createEvent('mouseover'))
+      toastEl.dispatchEvent(createEvent('mouseout'))
+      await shown
+
+      toastEl.dispatchEvent(createEvent('mouseover'))
+      await new Promise(resolve => {
+        setTimeout(resolve, 150)
+      })
+
+      expect(toastEl).toHaveClass('show')
+    })
+
     it('should clear timeout if toast is interacted with keyboard', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = [

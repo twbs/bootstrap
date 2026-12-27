@@ -146,6 +146,7 @@ class Toast extends BaseComponent {
       return
     }
 
+    this._clearTimeout()
     this._timeout = setTimeout(() => {
       this.hide()
     }, this._config.delay)
