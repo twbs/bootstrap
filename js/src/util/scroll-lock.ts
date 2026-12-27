@@ -33,6 +33,18 @@ const getStyleChange = (element: HTMLElement, property: string, offset: number):
   }
 }
 
+const applyStyleChange = ({ element, property, adjustedValue }: StyleChange): void => {
+  element.style.setProperty(property, adjustedValue, 'important')
+}
+
+const revertStyleChange = ({ element, property, value, priority }: StyleChange): void => {
+  if (value) {
+    element.style.setProperty(property, value, priority)
+  } else {
+    element.style.removeProperty(property)
+  }
+}
+
 const releaseUnusedLock = (): void => {
   // A removed or natively closed dialog must not keep a later lock alive.
   for (const [owner, onDetach] of owners) {
@@ -75,22 +87,47 @@ const lockScroll = (owner: HTMLDialogElement, onDetach?: () => void): void => {
     .filter(element => !element.closest('dialog') && getComputedStyle(element).position === 'fixed' &&
       element.clientWidth >= viewportWidth)
     .map(element => ({ element, width: element.offsetWidth }))
+  // A root that fills the viewport grows by the scrollbar. Set the padding together
+  // with the lock, so the content keeps its width. A measurement between the two lays
+  // out the whole page two times. Skip this when the gutter or the scrollbar can stay.
+  const { overflowY, scrollbarGutter } = getComputedStyle(root)
+  const canPredict = initialWidth === viewportWidth && overflowY !== 'scroll' && scrollbarGutter === 'auto'
+  const scrollbarWidth = canPredict ? window.innerWidth - viewportWidth : 0
+  const expectedSide = initialLeft >= scrollbarWidth ? 'left' : 'right'
+  let expected = scrollbarWidth > 0 ? getStyleChange(root, `padding-${expectedSide}`, scrollbarWidth) : null
 
   root.classList.add(CLASS_NAME_OPEN)
+  if (expected) {
+    applyStyleChange(expected)
+  }
 
-  // Use layout boxes: clientWidth can grow even when an application-owned
-  // stable gutter still reserves space in the root's box.
-  const width = Math.max(0, root.offsetWidth - initialWidth)
-  const lockedLeft = root.getBoundingClientRect().left + root.clientLeft + window.scrollX
-  // RTL scrollbars can be on either side, depending on the browser and OS.
-  const side = initialLeft > lockedLeft ? 'left' : 'right'
+  const measureRoot = (): { width: number, side: string } => ({
+    // Use layout boxes: clientWidth can grow even when an application-owned
+    // stable gutter still reserves space in the root's box.
+    width: Math.max(0, root.offsetWidth - initialWidth),
+    // RTL scrollbars can be on either side, depending on the browser and OS.
+    side: initialLeft > root.getBoundingClientRect().left + root.clientLeft + window.scrollX ? 'left' : 'right'
+  })
+  let size = measureRoot()
+
+  // The page did not grow as expected: remove the padding and measure without it.
+  if (expected && (size.width !== scrollbarWidth || size.side !== expectedSide)) {
+    revertStyleChange(expected)
+    expected = null
+    size = measureRoot()
+  }
+
+  const { width, side } = size
+
   const fixedChanges = fixed.map(item => ({
     element: item.element,
     width: Math.max(0, item.element.offsetWidth - item.width)
   }))
 
   // Finish geometry reads before applying spacing to avoid repeated layouts.
-  if (width > 0) {
+  if (expected) {
+    changes.push(expected)
+  } else if (width > 0) {
     changes.push(getStyleChange(root, `padding-${side}`, width))
   }
 
@@ -102,17 +139,13 @@ const lockScroll = (owner: HTMLDialogElement, onDetach?: () => void): void => {
     }
   }
 
-  for (const { element, property, adjustedValue } of changes) {
-    element.style.setProperty(property, adjustedValue, 'important')
+  for (const change of changes) {
+    applyStyleChange(change)
   }
 
   restore = () => {
-    for (const { element, property, value, priority } of changes) {
-      if (value) {
-        element.style.setProperty(property, value, priority)
-      } else {
-        element.style.removeProperty(property)
-      }
+    for (const change of changes) {
+      revertStyleChange(change)
     }
 
     if (!alreadyLocked) {
