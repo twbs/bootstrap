@@ -116,7 +116,7 @@ $popover-tokens: defaults(
 
   .bs-popover-top {
     > .popover-arrow {
-      bottom: calc(-1 * (var(--popover-arrow-height)) - var(--popover-border-width));
+      bottom: calc(-1 * var(--popover-arrow-height));
 
       &::before,
       &::after {
@@ -124,7 +124,7 @@ $popover-tokens: defaults(
       }
 
       &::before {
-        bottom: 0;
+        top: var(--popover-border-width);
         border-block-start-color: var(--popover-arrow-border);
 
         @include forced-colors() {
@@ -133,7 +133,7 @@ $popover-tokens: defaults(
       }
 
       &::after {
-        bottom: var(--popover-border-width);
+        top: 0;
         border-block-start-color: var(--popover-bg);
       }
     }
@@ -141,7 +141,7 @@ $popover-tokens: defaults(
 
   .bs-popover-end {
     > .popover-arrow {
-      left: calc(-1 * (var(--popover-arrow-height)) - var(--popover-border-width));
+      left: calc(-1 * var(--popover-arrow-height));
       width: var(--popover-arrow-height);
       height: var(--popover-arrow-width);
 
@@ -151,7 +151,7 @@ $popover-tokens: defaults(
       }
 
       &::before {
-        left: 0;
+        right: var(--popover-border-width);
         border-inline-end-color: var(--popover-arrow-border);
 
         @include forced-colors() {
@@ -160,7 +160,7 @@ $popover-tokens: defaults(
       }
 
       &::after {
-        left: var(--popover-border-width);
+        right: 0;
         border-inline-end-color: var(--popover-bg);
       }
     }
@@ -168,7 +168,7 @@ $popover-tokens: defaults(
 
   .bs-popover-bottom {
     > .popover-arrow {
-      top: calc(-1 * (var(--popover-arrow-height)) - var(--popover-border-width));
+      top: calc(-1 * var(--popover-arrow-height));
 
       &::before,
       &::after {
@@ -176,7 +176,7 @@ $popover-tokens: defaults(
       }
 
       &::before {
-        top: 0;
+        bottom: var(--popover-border-width);
         border-block-end-color: var(--popover-arrow-border);
 
         @include forced-colors() {
@@ -185,7 +185,7 @@ $popover-tokens: defaults(
       }
 
       &::after {
-        top: var(--popover-border-width);
+        bottom: 0;
         border-block-end-color: var(--popover-bg);
       }
 
@@ -211,7 +211,7 @@ $popover-tokens: defaults(
 
   .bs-popover-start {
     > .popover-arrow {
-      right: calc(-1 * (var(--popover-arrow-height)) - var(--popover-border-width));
+      right: calc(-1 * var(--popover-arrow-height));
       width: var(--popover-arrow-height);
       height: var(--popover-arrow-width);
 
@@ -221,7 +221,7 @@ $popover-tokens: defaults(
       }
 
       &::before {
-        right: 0;
+        left: var(--popover-border-width);
         border-inline-start-color: var(--popover-arrow-border);
 
         @include forced-colors() {
@@ -230,7 +230,7 @@ $popover-tokens: defaults(
       }
 
       &::after {
-        right: var(--popover-border-width);
+        left: 0;
         border-inline-start-color: var(--popover-bg);
       }
     }
