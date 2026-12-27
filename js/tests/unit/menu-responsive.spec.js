@@ -211,6 +211,50 @@ describe('Menu layout and focus', () => {
     }
   })
 
+  for (const stacked of ['data attribute', 'phone viewport']) {
+    it(`should hide sibling items around an open nested submenu in stacked mode (${stacked})`, async () => {
+      fixture.innerHTML = `
+        <div class="menu show" ${stacked === 'data attribute' ? 'data-bs-menu-stacked' : ''}>
+          <button class="menu-item" type="button" id="before">Before</button>
+          <div class="submenu show">
+            <button class="menu-item" type="button" id="trigger">More</button>
+            <div class="menu show">
+              <button class="menu-item" type="button" id="inside-before">Inside before</button>
+              <div class="submenu show">
+                <button class="menu-item" type="button" id="nested-trigger">Nested</button>
+                <div class="menu show"><button class="menu-item" type="button" id="leaf">Leaf</button></div>
+              </div>
+              <button class="menu-item" type="button" id="inside-after">Inside after</button>
+            </div>
+          </div>
+          <button class="menu-item" type="button" id="after">After</button>
+        </div>`
+
+      for (const id of ['before', 'trigger', 'inside-before', 'nested-trigger', 'inside-after', 'after']) {
+        expect(getComputedStyle(fixture.querySelector(`#${id}`)).display, id).toEqual('none')
+      }
+
+      expect(getComputedStyle(fixture.querySelector('#leaf')).display).not.toEqual('none')
+      expect(getComputedStyle(fixture.querySelector('.submenu > .menu')).display).not.toEqual('none')
+    })
+  }
+
+  it('should keep sibling items visible when a submenu is open without an open nested menu', async () => {
+    fixture.innerHTML = `
+      <div class="menu show" data-bs-menu-stacked>
+        <button class="menu-item" type="button" id="before">Before</button>
+        <div class="submenu show">
+          <button class="menu-item" type="button" id="trigger">More</button>
+          <div class="menu"><button class="menu-item" type="button" id="child">Child</button></div>
+        </div>
+        <button class="menu-item" type="button" id="after">After</button>
+      </div>`
+
+    for (const id of ['before', 'trigger', 'child', 'after']) {
+      expect(getComputedStyle(fixture.querySelector(`#${id}`)).display, id).not.toEqual('none')
+    }
+  })
+
   it('should wrap long labels and scroll a tall menu into view in a fixed toolbar', async () => {
     await page.viewport(320, 500)
     fixture.style.position = 'fixed'

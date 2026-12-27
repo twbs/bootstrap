@@ -14,6 +14,14 @@
       margin-bottom: 0;
     }
 
+    // Start from the child, not from the parent's :has(): a parent :has() with a
+    // descendant combinator makes Chrome restyle the whole page on any DOM change.
+    // Kept before the :has() block so the .form-label placement still wins.
+    > :not(.check, .radio, .switch):has(~ :is(.check, .radio, .switch)),
+    > :is(.check, .radio, .switch) ~ :not(.check, .radio, .switch) {
+      grid-column: 2;
+    }
+
     &:has(> .check, > .radio, > .switch) {
       grid-template-columns: auto 1fr;
       column-gap: .5rem;
@@ -23,10 +31,6 @@
       > .radio,
       > .switch {
         grid-column: 1;
-      }
-
-      > :not(.check, .radio, .switch) {
-        grid-column: 2;
       }
 
       > .form-label {
