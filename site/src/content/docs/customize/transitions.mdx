@@ -29,7 +29,8 @@ JavaScript adds and removes a small, fixed set of classes. Style these, and your
 <BsTable>
 | Class | Meaning |
 | --- | --- |
-| `.show` | The component is shown. Its absence is the hidden state. Used by collapse, menu, popover, toast, and tooltip. Collapse toggles nothing else. |
+| `.show` | The component is shown. Its absence is the hidden state. Used by collapse, menu, popover, toast, and tooltip. |
+| `.showing` | Present for one style update when the collapse plugin opens an element. It supplies the start size, so an element that is already open does not animate. |
 | `.active` | The shown state for tab panes, where it also marks the selected pane. |
 | `.hiding` | Present only while an exit transition plays. Bootstrap removes it after the transition ends. Used by alert, dialog, and drawer. |
 | `.{component}-instant` | Opts one element out of its transition, such as `.toast-instant` or `.dialog-instant`. |

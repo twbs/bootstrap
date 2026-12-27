@@ -62,8 +62,9 @@ $collapse-tokens: defaults(
   }
 
   // A closed collapse is not rendered, so the open side needs a start value of
-  // its own. Without it the element appears at full size at once.
-  &.show:not(.collapse-instant) {
+  // its own. The plugin adds .showing only while it opens the element, so a
+  // collapse that is already open appears at full size at once.
+  &.showing:not(.collapse-instant) {
     @starting-style {
       block-size: 0;
     }
@@ -84,7 +85,7 @@ $collapse-tokens: defaults(
       block-size: auto;
     }
 
-    &.show:not(.collapse-instant) {
+    &.showing:not(.collapse-instant) {
       @starting-style {
         inline-size: 0;
       }

@@ -8,7 +8,7 @@ js: required
 
 ## How it works
 
-The collapse JavaScript plugin is used to show and hide content. Buttons or anchors are used as triggers that are mapped to specific elements you toggle. The plugin only adds and removes `.show`—the CSS animates the size from `0` to the content size. Given how CSS handles animations, you cannot use `padding` on a `.collapse` element. Instead, use the class as an independent wrapping element.
+The collapse JavaScript plugin is used to show and hide content. Buttons or anchors are used as triggers that are mapped to specific elements you toggle. The plugin adds and removes `.show`—the CSS animates the size from `0` to the content size. Given how CSS handles animations, you cannot use `padding` on a `.collapse` element. Instead, use the class as an independent wrapping element.
 
 The animation needs [`interpolate-size`](https://developer.mozilla.org/en-US/docs/Web/CSS/interpolate-size). Browsers without it open and close the element at once. See [Transitions]([[docsref:/customize/transitions]]) to change the timing or to remove it.
 
@@ -133,6 +133,16 @@ The collapse plugin utilizes two classes to handle the heavy lifting:
 - `.collapse.show` shows the content
 
 These classes can be found in `_transitions.scss`. The plugin toggles `.show` and then waits for the CSS transition to finish before it fires `shown.bs.collapse` or `hidden.bs.collapse`. Add `.collapse-instant` to the collapsible element to skip all transitions and expand or collapse immediately.
+
+Only the plugin animates the opening. It adds `.showing` for a moment to supply the start size. An element that is open when the page loads, or that gets `.show` from your own code, appears at its full size at once. To animate the opening from your own code, call `show()`:
+
+```js
+// Opens at once
+collapseEl.classList.add('show')
+
+// Animates
+bootstrap.Collapse.getOrCreateInstance(collapseEl).show()
+```
 
 ### Via data attributes
 
