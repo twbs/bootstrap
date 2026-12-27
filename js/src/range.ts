@@ -256,7 +256,7 @@ class Range extends BaseComponent {
     const span = this._max() - min || 1
 
     const points = []
-    for (const option of SelectorEngine.find<HTMLOptionElement>('option', datalist)) {
+    for (const option of SelectorEngine.find<HTMLOptionElement>('option:enabled', datalist)) {
       const value = Number.parseFloat(option.value)
 
       if (!Number.isNaN(value)) {
