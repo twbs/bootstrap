@@ -155,6 +155,31 @@ When using `.input-group` and `.form-floating` along with form validation, place
     </div>
   </div>`} />
 
+## Form adornments
+
+Put `.form-floating` inside a [`.form-adorn`]([[docsref:/forms/form-adorn]]) wrapper to show an icon, text, or a button beside a floating label. Use `.form-ghost` for the control, because the wrapper draws the border and the focus ring.
+
+<Example addStackblitzJs class="vstack gap-3 tooltip-demo" code={`<div class="form-control form-adorn">
+    <div class="form-adorn-icon" aria-hidden="true">
+      <svg class="bi" width="16" height="16"><use href="#envelope" /></svg>
+    </div>
+    <div class="form-floating">
+      <label for="floatingAdornIcon">Email address</label>
+      <input type="email" class="form-ghost" id="floatingAdornIcon" placeholder="name@example.com">
+    </div>
+  </div>
+  <div class="form-control form-adorn">
+    <div class="form-floating">
+      <label for="floatingAdornButton">Security code</label>
+      <input type="text" class="form-ghost" id="floatingAdornButton" placeholder="123">
+    </div>
+    <button type="button" class="btn-icon" aria-label="Security code help" data-bs-toggle="tooltip" data-bs-title="The three digits on the back of your card">
+      <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#question-circle" /></svg>
+    </button>
+  </div>`} />
+
+Use a `<div>` for the wrapper, because a `<label>` cannot contain another `<label>`. A click on the icon or the text then does not focus the control. Keep the adornments outside the floating label, so they do not become part of the control’s accessible name.
+
 ## Always floating
 
 Add `.form-floating-always` to keep the label floated and show the placeholder. Use it on the `.form-floating` itself or as a wrapper around one.
