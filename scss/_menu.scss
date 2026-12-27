@@ -69,10 +69,24 @@ $menu-tokens: defaults(
 
     // Start from the child, not from the parent's :has(): a parent :has() with a
     // descendant combinator makes Chrome restyle the whole page on any DOM change.
-    > :not(.submenu.show):has(~ .submenu.show > .menu.show),
-    > .submenu.show:has(> .menu.show) ~ :not(.submenu.show),
-    .menu > :not(.submenu.show):has(~ .submenu.show > .menu.show),
-    .menu > .submenu.show:has(> .menu.show) ~ :not(.submenu.show),
+    // The child selectors are slower in WebKit, which does not have that problem,
+    // so use them only where scroll-state container queries are supported (Chromium).
+    @supports (container-type: scroll-state) {
+      > :not(.submenu.show):has(~ .submenu.show > .menu.show),
+      > .submenu.show:has(> .menu.show) ~ :not(.submenu.show),
+      .menu > :not(.submenu.show):has(~ .submenu.show > .menu.show),
+      .menu > .submenu.show:has(> .menu.show) ~ :not(.submenu.show) {
+        display: none;
+      }
+    }
+
+    @supports not (container-type: scroll-state) {
+      &:has(> .submenu.show > .menu.show) > :not(.submenu.show),
+      .menu:has(> .submenu.show > .menu.show) > :not(.submenu.show) {
+        display: none;
+      }
+    }
+
     .submenu.show:has(> .menu.show) > .menu-item {
       display: none;
     }
