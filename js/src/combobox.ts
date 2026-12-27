@@ -746,8 +746,9 @@ class Combobox extends BaseComponent {
       }
     })
     EventHandler.on(editor, `blur${EVENT_KEY}`, event => {
-      if (!this._composing && this._config.allowCustom && this._config.createOnBlur && !(event.relatedTarget as Element | null)?.closest('.chip, .menu')) {
-        this.add(editor.value.trim())
+      if (!this._composing && this._config.allowCustom && this._config.createOnBlur &&
+        this._query !== null && !(event.relatedTarget as Element | null)?.closest('.chip, .menu')) {
+        this.add(this._query.trim())
       }
     })
     EventHandler.on(editor, `focus${EVENT_KEY}`, () => this.clearSelection())
@@ -861,7 +862,10 @@ class Combobox extends BaseComponent {
         this._selectItem(this._activeItem)
       } else if (this._config.allowCustom && editor.value.trim()) {
         event.preventDefault()
-        this.add(editor.value.trim())
+        // A single selection shows its label when there is no pending query.
+        if (this._query !== null) {
+          this.add(this._query.trim())
+        }
       }
 
       return
