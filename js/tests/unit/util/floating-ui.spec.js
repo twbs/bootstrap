@@ -339,13 +339,24 @@ describe('FloatingUI Util', () => {
       expect(insets.top).toEqual(50)
     })
 
-    it('should return null when the bar is not near', () => {
-      expect(getInsets(getBar('top: 0; height: 50px'), 'top: 300px')).toBeNull()
-      expect(getInsets(getBar('bottom: 0; height: 50px'), 'bottom: 300px')).toBeNull()
-    })
-
     it('should return null when the floating element does not fit next to the bar', () => {
       expect(getInsets(getBar('top: 0; height: 50px'), 'top: 100px; bottom: 100px; height: auto')).toBeNull()
+    })
+
+    for (const side of ['top', 'bottom']) {
+      it(`should not count the space behind a bar at the ${side} that covers the reference`, () => {
+        const { clientHeight } = document.documentElement
+        // The floating element is 200px high, and it needs the distance to the bar too
+        const getInsetsWithSpace = space => getInsets(getBar(`${side}: 0; height: ${clientHeight - space}px`), `${side}: 10px`)
+
+        expect(getInsetsWithSpace(200 + DISTANCE)).not.toBeNull()
+        expect(getInsetsWithSpace(200 + DISTANCE - 1)).toBeNull()
+      })
+    }
+
+    it('should find a bar when the middle of the reference is beside the viewport', () => {
+      expect(getInsets(getBar('top: 0; height: 50px'), 'top: 60px; left: -30px; width: 50px').top).toEqual(50)
+      expect(getInsets(getBar('top: 0; height: 50px'), 'top: 60px; left: auto; right: -30px; width: 50px').top).toEqual(50)
     })
 
     it('should ignore a fixed element when the reference is painted over it', () => {

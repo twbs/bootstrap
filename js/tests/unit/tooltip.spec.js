@@ -1394,7 +1394,7 @@ describe('Tooltip', () => {
     })
 
     afterEach(() => {
-      Tooltip.getInstance(pageEl.querySelector('button')).dispose()
+      Tooltip.getInstance(pageEl.querySelector('button'))?.dispose()
       pageEl.remove()
       window.scrollTo(0, 0)
     })
@@ -1438,6 +1438,49 @@ describe('Tooltip', () => {
       Tooltip.Default.fallbackPlacements = fallbackPlacements
 
       expect(tooltip.tip.dataset.bsPlacement).toEqual('right')
+    })
+
+    it('should respect a global default that is changed in place', async () => {
+      Tooltip.Default.fallbackPlacements.unshift('right')
+
+      const tooltip = await showTooltip('')
+      tooltip.tip.style.width = '80px'
+      await scrollTriggerTo(tooltip, 60)
+      Tooltip.Default.fallbackPlacements.shift()
+
+      expect(tooltip.tip.dataset.bsPlacement).toEqual('right')
+    })
+
+    it('should not count a bar twice with a custom boundary', async () => {
+      const tooltip = await showTooltip('', { placement: 'right', boundary: pageEl })
+      tooltip.tip.style.width = '80px'
+      tooltip.tip.style.height = '30px'
+      window.scrollTo(0, 0)
+      pageEl.style.top = `${BAR_HEIGHT}px`
+      pageEl.querySelector('button').style.top = '10px'
+      await tooltip._updateFloatingPosition()
+
+      // Next to the middle of the trigger, 5px below the bar
+      expect(Math.round(tooltip.tip.getBoundingClientRect().top)).toEqual(BAR_HEIGHT + 5)
+    })
+
+    it('should not cover a bar with an offset function', async () => {
+      const tooltip = await showTooltip('', { offset: () => [0, 20] })
+      tooltip.tip.style.height = '30px'
+
+      const { top } = await scrollTriggerTo(tooltip, 90)
+
+      expect(Math.round(top)).toBeGreaterThanOrEqual(BAR_HEIGHT)
+    })
+
+    it('should not throw when the tooltip is disposed during an update', async () => {
+      const tooltip = await showTooltip('')
+      window.scrollTo(0, 400)
+
+      const update = tooltip._updateFloatingPosition()
+      tooltip.dispose()
+
+      await expect(update).resolves.toBeUndefined()
     })
 
     it('should not cover a bar when the trigger is at the side of the page', async () => {

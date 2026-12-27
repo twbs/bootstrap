@@ -113,7 +113,7 @@ const Default: TooltipConfig = {
   container: false,
   customClass: '',
   delay: 0,
-  fallbackPlacements: FALLBACK_PLACEMENTS,
+  fallbackPlacements: [...FALLBACK_PLACEMENTS],
   html: false,
   offset: [0, 6],
   placement: 'top',
@@ -567,7 +567,7 @@ class Tooltip extends BaseComponent {
     tip.style.clipPath = ''
     if (barInsets?.isGone) {
       const { top, bottom } = tip.getBoundingClientRect()
-      const end = this._element.ownerDocument.documentElement.clientHeight - barInsets.bottom
+      const end = tip.ownerDocument.documentElement.clientHeight - barInsets.bottom
       tip.style.clipPath = `inset(${barInsets.top - top}px -100vw ${bottom - end}px)`
     }
 
@@ -625,8 +625,9 @@ class Tooltip extends BaseComponent {
     const barPadding = barInsets ? { top: barInsets.top, bottom: barInsets.bottom } : 0
     let { fallbackPlacements } = this._config
 
-    // Near a bar, go above or below the trigger first, so the tip does not cover what is next to it
-    if (barInsets && fallbackPlacements === FALLBACK_PLACEMENTS) {
+    // The tip leaves a bar more often than the viewport. Go above or below the trigger first, so it does not
+    // cover what is next to the trigger, such as the next button of a toolbar.
+    if (barInsets && fallbackPlacements.join(',') === FALLBACK_PLACEMENTS.join(',')) {
       fallbackPlacements = ['top', 'bottom', 'right', 'left']
     }
 
@@ -642,13 +643,16 @@ class Tooltip extends BaseComponent {
         fallbackPlacements: fallbackPlacements as Placement[],
         padding: barPadding
       }),
-      // Shift middleware - prevents overflow, and moves the tip out of a bar that covers its trigger
+      // Shift middleware - prevents overflow
       shift({
-        boundary: (this._config.boundary === 'clippingParents' ? 'clippingAncestors' : this._config.boundary) as Boundary,
-        padding: barPadding,
-        crossAxis: barInsets?.isCovered
+        boundary: (this._config.boundary === 'clippingParents' ? 'clippingAncestors' : this._config.boundary) as Boundary
       })
     ]
+
+    // Move the tip off a bar. This is a separate step, because a custom `boundary` can already leave out the bar.
+    if (barInsets) {
+      middleware.push(shift({ padding: barPadding, crossAxis: barInsets.isCovered }))
+    }
 
     // Arrow middleware - positions the arrow element
     if (arrowElement) {

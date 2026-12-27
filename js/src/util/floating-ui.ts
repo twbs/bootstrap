@@ -182,7 +182,8 @@ type BarInsets = {
 const getElementAt = (reference: HTMLElement, floating: HTMLElement, y: number): Element | null => {
   const { ownerDocument } = reference
   const { left, width } = reference.getBoundingClientRect()
-  const x = left + (width / 2)
+  // The middle of the reference can be outside of the viewport, for example in a table that scrolls
+  const x = Math.min(Math.max(left + (width / 2), 0), ownerDocument.documentElement.clientWidth - 1)
   // jsdom has no layout, so it has no `elementFromPoint()`
   const element = ownerDocument.elementFromPoint?.(x, y) ?? null
 
@@ -195,16 +196,11 @@ const getElementAt = (reference: HTMLElement, floating: HTMLElement, y: number):
  * Get the closest fixed or sticky element, also outside of a shadow root
  */
 const getFixedLayer = (element: Element | null): Element | null => {
-  while (element) {
-    if (['fixed', 'sticky'].includes(getComputedStyle(element).position)) {
-      return element
-    }
-
-    const root = element.getRootNode()
-    element = element.parentElement ?? (root instanceof ShadowRoot ? root.host : null)
+  while (element && !['fixed', 'sticky'].includes(getComputedStyle(element).position)) {
+    element = element.parentNode instanceof ShadowRoot ? element.parentNode.host : element.parentElement
   }
 
-  return null
+  return element
 }
 
 /**
@@ -233,28 +229,28 @@ const getBarHeight = (reference: HTMLElement, floating: HTMLElement, side: 'top'
 }
 
 /**
- * Get the space that bars take near a reference, so its floating element can stay off them
+ * Get the space that bars take from the viewport, so a floating element can stay off them
  *
  * @param reference - The element that the floating element belongs to
  * @param floating - The floating element
  * @param distance - Space between the two elements
- * @returns The insets, or null when no bar is near or the floating element does not fit next to it
+ * @returns The insets, or null when there is no bar or the floating element does not fit between the bars
  */
 export const getBarInsets = (reference: HTMLElement, floating: HTMLElement, distance: number): BarInsets | null => {
   const { clientHeight } = reference.ownerDocument.documentElement
   const rect = reference.getBoundingClientRect()
   const middle = (rect.top + rect.bottom) / 2
-  const reach = floating.offsetHeight + distance
   const top = getBarHeight(reference, floating, 'top')
   const bottom = getBarHeight(reference, floating, 'bottom')
-  const isNear = (top > 0 && rect.top - reach < top) || (bottom > 0 && rect.bottom + reach > clientHeight - bottom)
+  const end = clientHeight - bottom
+  const isGone = middle < 0 || middle > clientHeight - 1
+  const isCovered = !isGone && (middle < top || middle > end)
+  // The larger free space, above or below the reference
+  const space = Math.max(Math.min(rect.top, end) - top, end - Math.max(rect.bottom, top))
 
-  if (!isNear || Math.max(rect.top - top, clientHeight - bottom - rect.bottom) < reach) {
+  if ((top === 0 && bottom === 0) || space < floating.offsetHeight + distance) {
     return null
   }
-
-  const isGone = middle < 0 || middle >= clientHeight
-  const isCovered = !isGone && (middle < top || middle > clientHeight - bottom)
 
   // Content can also scroll over a fixed or sticky element
   if (isCovered && getFixedLayer(getElementAt(reference, floating, middle)) === getFixedLayer(reference)) {
