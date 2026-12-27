@@ -77,7 +77,8 @@ $form-floating-tokens: defaults(
     }
 
     > .form-control,
-    > .form-control-plaintext {
+    > .form-control-plaintext,
+    > .form-ghost {
       height: var(--form-floating-height);
       min-height: var(--form-floating-height);
       padding: var(--form-floating-padding-y) var(--form-floating-padding-x);
@@ -116,12 +117,12 @@ $form-floating-tokens: defaults(
     // Date and time inputs (and `<select>`) do not support `:placeholder-shown`
     // the way textual inputs do, so keep their padding in the floated state.
     // See https://github.com/twbs/bootstrap/issues/39257.
-    > .form-control[type="date"],
-    > .form-control[type="month"],
-    > .form-control[type="week"],
-    > .form-control[type="time"],
-    > .form-control[type="datetime-local"],
-    > .form-control:is(select) {
+    > :is(.form-control, .form-ghost)[type="date"],
+    > :is(.form-control, .form-ghost)[type="month"],
+    > :is(.form-control, .form-ghost)[type="week"],
+    > :is(.form-control, .form-ghost)[type="time"],
+    > :is(.form-control, .form-ghost)[type="datetime-local"],
+    > :is(.form-control, .form-ghost):is(select) {
       padding-top: var(--form-floating-input-padding-t);
       padding-bottom: var(--form-floating-input-padding-b);
     }
@@ -129,20 +130,20 @@ $form-floating-tokens: defaults(
     // The label precedes the control in the DOM so screen readers announce it
     // before the field's value, so we look forward with `:has()` to react to the
     // control's state (focus, value, disabled, etc.).
-    > label:has(~ .form-control:focus),
-    > label:has(~ .form-control:not(:placeholder-shown)),
+    > label:has(~ :is(.form-control, .form-ghost):focus),
+    > label:has(~ :is(.form-control, .form-ghost):not(:placeholder-shown)),
     > label:has(~ .form-control-plaintext),
-    > label:has(~ .form-control[type="date"]),
-    > label:has(~ .form-control[type="month"]),
-    > label:has(~ .form-control[type="week"]),
-    > label:has(~ .form-control[type="time"]),
-    > label:has(~ .form-control[type="datetime-local"]),
-    > label:has(~ .form-control:is(select)) {
+    > label:has(~ :is(.form-control, .form-ghost)[type="date"]),
+    > label:has(~ :is(.form-control, .form-ghost)[type="month"]),
+    > label:has(~ :is(.form-control, .form-ghost)[type="week"]),
+    > label:has(~ :is(.form-control, .form-ghost)[type="time"]),
+    > label:has(~ :is(.form-control, .form-ghost)[type="datetime-local"]),
+    > label:has(~ :is(.form-control, .form-ghost):is(select)) {
       transform: var(--form-floating-label-transform);
     }
 
     // Duplicated because `:-webkit-autofill` invalidates other selectors when grouped
-    > label:has(~ .form-control:-webkit-autofill) {
+    > label:has(~ :is(.form-control, .form-ghost):-webkit-autofill) {
       transform: var(--form-floating-label-transform);
     }
 
@@ -182,7 +183,7 @@ $form-floating-tokens: defaults(
   .form-floating-always {
     &.form-floating,
     .form-floating {
-      > .form-control {
+      > :is(.form-control, .form-ghost) {
         padding-top: var(--form-floating-input-padding-t);
         padding-bottom: var(--form-floating-input-padding-b);
 
