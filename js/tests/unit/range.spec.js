@@ -398,6 +398,21 @@ describe('Range', () => {
       expect(ticks.length).toEqual(3)
     })
 
+    it('should skip disabled options and restore their ticks when enabled', () => {
+      fixtureEl.innerHTML = getTicksHtml()
+      const option = fixtureEl.querySelector('option[value="100"]')
+      option.disabled = true
+
+      const range = new Range(fixtureEl.querySelector('.form-range'))
+      expect(fixtureEl.querySelectorAll('.form-range-tick').length).toEqual(2)
+      expect(fixtureEl.querySelectorAll('.form-range-tick-label').length).toEqual(1)
+
+      option.disabled = false
+      range.update()
+      expect(fixtureEl.querySelectorAll('.form-range-tick').length).toEqual(3)
+      expect(fixtureEl.querySelectorAll('.form-range-tick-label')[1].textContent).toEqual('High')
+    })
+
     it('should place each tick on a grid line via grid-template-columns (handles uneven values)', () => {
       fixtureEl.innerHTML = getTicksHtml()
 
