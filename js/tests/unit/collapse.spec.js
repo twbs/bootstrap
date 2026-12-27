@@ -1,5 +1,6 @@
 import Collapse from '../../src/collapse.js'
 import EventHandler from '../../src/dom/event-handler.js'
+import SelectorEngine from '../../src/dom/selector-engine.js'
 import { clearFixture, createEvent, getFixture } from '../helpers/fixture.js'
 
 const setHash = hash => {
@@ -90,6 +91,253 @@ describe('Collapse', () => {
       })
 
       expect(collapse._config.parent).toEqual(myCollapseEl)
+    })
+  })
+
+  describe('trigger lookup', () => {
+    const SELECTOR_TRIGGER = '[data-bs-toggle="collapse"]'
+
+    // The plain definition of a trigger: a document query for its target finds the element
+    const queryTriggers = element => [...document.querySelectorAll(SELECTOR_TRIGGER)]
+      .filter(trigger => SelectorEngine.getMultipleElementsFromSelector(trigger).includes(element))
+
+    const expectTriggers = element => {
+      // The first instance of a task has its own index, the later ones share one
+      expect(new Collapse(element)._triggerArray).toEqual(queryTriggers(element))
+      const triggers = new Collapse(element)._triggerArray
+
+      expect(triggers).toEqual(queryTriggers(element))
+      return triggers.map(trigger => trigger.id)
+    }
+
+    it('should find the triggers for each type of target, in document order', () => {
+      fixtureEl.innerHTML = [
+        '<button id="t1" data-bs-toggle="collapse" data-bs-target=".item"></button>',
+        '<button id="t2" data-bs-toggle="collapse" data-bs-target="#one"></button>',
+        '<button id="t3" data-bs-toggle="collapse" data-bs-target="#one, #a:b/c"></button>',
+        '<a id="t4" data-bs-toggle="collapse" href="#one"></a>',
+        '<a id="t5" data-bs-toggle="collapse" href="https://example.com/#one"></a>',
+        '<a id="t6" data-bs-toggle="collapse" href="#one" data-bs-target="#"></a>',
+        '<a id="t7" data-bs-toggle="collapse" href="#one" data-bs-target="#a:b/c"></a>',
+        '<button id="t8" data-bs-toggle="collapse" data-bs-target=" #one "></button>',
+        '<button id="t9" data-bs-toggle="collapse" data-bs-target="#fixture #one"></button>',
+        '<button id="t10" data-bs-toggle="collapse" data-bs-target="#ONE"></button>',
+        '<button id="t11" data-bs-toggle="collapse" data-bs-target="#none"></button>',
+        '<button id="t12" data-bs-toggle="collapse"></button>',
+        '<button id="t13" data-bs-toggle="collapse" data-bs-target="#one"></button>',
+        '<div class="collapse item" id="one"></div>',
+        '<div class="collapse item" id="a:b/c"></div>',
+        '<div class="collapse item"></div>',
+        '<form class="collapse" id="form"><input name="id"></form>',
+        '<button id="t14" data-bs-toggle="collapse" data-bs-target="#form"></button>'
+      ].join('')
+
+      const [one, special, noId, form] = fixtureEl.querySelectorAll('.collapse')
+
+      expect(expectTriggers(one)).toEqual(['t1', 't2', 't3', 't4', 't5', 't6', 't8', 't9', 't13'])
+      expect(expectTriggers(special)).toEqual(['t1', 't3', 't7'])
+      expect(expectTriggers(noId)).toEqual(['t1'])
+      expect(expectTriggers(form)).toEqual(['t14'])
+    })
+
+    it('should see DOM changes between two instances of the same task', () => {
+      fixtureEl.innerHTML = [
+        '<button id="t1" data-bs-toggle="collapse" data-bs-target="#one"></button>',
+        '<button id="t2" data-bs-toggle="collapse" data-bs-target=".two"></button>',
+        '<a id="t3" data-bs-toggle="collapse" href="#one"></a>',
+        '<div class="collapse" id="one"></div>'
+      ].join('')
+
+      const element = fixtureEl.querySelector('.collapse')
+      const [t1, , t3] = fixtureEl.querySelectorAll(SELECTOR_TRIGGER)
+      expect(expectTriggers(element)).toEqual(['t1', 't3'])
+
+      t1.insertAdjacentHTML('afterend', '<button id="t4" data-bs-toggle="collapse" data-bs-target="#one"></button>')
+      expect(expectTriggers(element)).toEqual(['t1', 't4', 't3'])
+
+      t1.setAttribute('data-bs-target', '#two')
+      t3.setAttribute('href', '#two')
+      expect(expectTriggers(element)).toEqual(['t4'])
+
+      element.classList.add('two')
+      expect(expectTriggers(element)).toEqual(['t4', 't2'])
+
+      element.id = 'two'
+      expect(expectTriggers(element)).toEqual(['t1', 't2', 't3'])
+
+      t1.removeAttribute('data-bs-toggle')
+      t3.remove()
+      expect(expectTriggers(element)).toEqual(['t2'])
+
+      element.remove()
+      expect(expectTriggers(element)).toEqual([])
+    })
+
+    it('should see DOM changes from a later task', async () => {
+      fixtureEl.innerHTML = [
+        '<button id="t1" data-bs-toggle="collapse" data-bs-target="#one"></button>',
+        '<div class="collapse" id="one"></div>'
+      ].join('')
+
+      const element = fixtureEl.querySelector('.collapse')
+      const trigger = fixtureEl.querySelector('#t1')
+      expect(expectTriggers(element)).toEqual(['t1'])
+
+      await Promise.resolve()
+      trigger.setAttribute('data-bs-target', '#two')
+      expect(expectTriggers(element)).toEqual([])
+    })
+
+    it('should find triggers with a path of classes and ids, in document order', () => {
+      const targets = [
+        '.root .collapse',
+        '.root > .collapse',
+        '.outer .root > .item',
+        '  .outer   >   .root .item',
+        '#outer .item',
+        '.outer #one',
+        '#one',
+        'div.root .collapse',
+        '.ROOT .collapse',
+        '.root collapse',
+        '.root + .root .collapse',
+        '.root .item, #two',
+        '.root:not(.last) .item',
+        '.none .item',
+        '.item.collapse',
+        '.item.none',
+        '.item'
+      ]
+      fixtureEl.innerHTML = [
+        ...targets.map((target, index) => `<button id="t${index}" data-bs-toggle="collapse" data-bs-target="${target}"></button>`),
+        '<a id="h1" data-bs-toggle="collapse" href=".root .item"></a>',
+        '<a id="h2" data-bs-toggle="collapse" href=".none #one"></a>',
+        '<a id="h3" data-bs-toggle="collapse" href=".none #one" data-bs-target=".item"></a>',
+        '<div class="outer" id="outer">',
+        '  <div class="root"><div class="collapse item" id="one"><div class="collapse" id="nested"></div></div></div>',
+        '  <div class="root last"><form class="collapse item" id="two"><input name="id"></form></div>',
+        '</div>'
+      ].join('')
+
+      const [one, nested, two] = fixtureEl.querySelectorAll('.collapse')
+
+      expect(expectTriggers(one)).toEqual([
+        't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't11', 't12', 't14', 't16', 'h1', 'h2', 'h3'
+      ])
+      expect(expectTriggers(nested)).toEqual(['t0', 't7'])
+      expect(expectTriggers(two)).toEqual([
+        't0', 't1', 't2', 't3', 't4', 't7', 't10', 't11', 't14', 't16', 'h1', 'h3'
+      ])
+    })
+
+    it('should see changed names of the ancestors in the same task', () => {
+      fixtureEl.innerHTML = [
+        '<button id="t1" data-bs-toggle="collapse" data-bs-target=".one .collapse"></button>',
+        '<button id="t2" data-bs-toggle="collapse" data-bs-target="#two .collapse"></button>',
+        '<div class="one"><div class="collapse"></div></div>',
+        '<section></section>'
+      ].join('')
+
+      const element = fixtureEl.querySelector('.collapse')
+      const wrapper = fixtureEl.querySelector('.one')
+      expect(expectTriggers(element)).toEqual(['t1'])
+
+      wrapper.id = 'two'
+      expect(expectTriggers(element)).toEqual(['t1', 't2'])
+
+      wrapper.classList.remove('one')
+      expect(expectTriggers(element)).toEqual(['t2'])
+
+      fixtureEl.querySelector('section').append(element)
+      expect(expectTriggers(element)).toEqual([])
+
+      wrapper.attachShadow({ mode: 'open' }).append(element)
+      expect(expectTriggers(element)).toEqual([])
+    })
+
+    it('should throw for an invalid path', () => {
+      for (const target of ['> .item', '.root > > .item', '.root >', '.root .1a', '.root..item']) {
+        fixtureEl.innerHTML = [
+          `<button data-bs-toggle="collapse" data-bs-target="${target}"></button>`,
+          '<div class="collapse"></div>'
+        ].join('')
+
+        expect(() => new Collapse(fixtureEl.querySelector('.collapse'))).toThrow()
+        expect(() => new Collapse(fixtureEl.querySelector('.collapse'))).toThrow()
+      }
+    })
+
+    it('should test only the triggers that need a name of the element or its ancestors', () => {
+      fixtureEl.innerHTML = Array.from({ length: 5 }, (_, index) => [
+        `<div class="page"><div class="root-${index}">`,
+        `<button data-bs-toggle="collapse" data-bs-target=".page .root-${index} .collapse"></button>`,
+        '<div class="collapse"></div></div></div>'
+      ].join('')).join('')
+
+      const spy = spyOn(SelectorEngine, 'isTargetedBy').and.callThrough()
+
+      for (const element of fixtureEl.querySelectorAll('.collapse')) {
+        expect(new Collapse(element)._triggerArray).toEqual([element.previousElementSibling])
+      }
+
+      // The first trigger is in the list of the shared `.page`, so each element tests it too
+      expect(spy.calls.count()).toEqual(9)
+    })
+
+    it('should share the search between the instances of one task, then stop observing', async () => {
+      fixtureEl.innerHTML = Array.from({ length: 5 }, (_, index) => [
+        `<button data-bs-toggle="collapse" data-bs-target="#item${index}"></button>`,
+        `<div class="collapse" id="item${index}"></div>`
+      ].join('')).join('')
+
+      // Drop an index that an earlier spec left in this task
+      await Promise.resolve()
+
+      const spyFind = spyOn(SelectorEngine, 'find').and.callThrough()
+      const spyObserve = spyOn(MutationObserver.prototype, 'observe').and.callThrough()
+      const spyDisconnect = spyOn(MutationObserver.prototype, 'disconnect').and.callThrough()
+      const searches = () => spyFind.calls.all().filter(call => call.args[0] === SELECTOR_TRIGGER).length
+      const [first, ...others] = fixtureEl.querySelectorAll('.collapse')
+
+      expect(new Collapse(first)._triggerArray).toHaveSize(1)
+      expect(searches()).toEqual(1)
+      expect(spyObserve).not.toHaveBeenCalled()
+
+      for (const element of others) {
+        expect(new Collapse(element)._triggerArray).toHaveSize(1)
+      }
+
+      expect(searches()).toEqual(2)
+      expect(spyObserve).toHaveBeenCalledTimes(1)
+      expect(spyDisconnect).not.toHaveBeenCalled()
+
+      await Promise.resolve()
+      expect(spyDisconnect).toHaveBeenCalledTimes(1)
+
+      expect(new Collapse(first)._triggerArray).toHaveSize(1)
+      expect(searches()).toEqual(3)
+      expect(spyObserve).toHaveBeenCalledTimes(1)
+    })
+
+    it('should throw for an invalid target, and still open the collapse later', async () => {
+      fixtureEl.innerHTML = [
+        '<button id="t1" data-bs-toggle="collapse" data-bs-target="#one"></button>',
+        '<button id="t2" data-bs-toggle="collapse" data-bs-target="##one"></button>',
+        '<div class="collapse" id="one"></div>'
+      ].join('')
+
+      const element = fixtureEl.querySelector('.collapse')
+      const spyShown = jasmine.createSpy('shown')
+      element.addEventListener('shown.bs.collapse', spyShown)
+
+      expect(() => new Collapse(element)).toThrow()
+      expect(() => new Collapse(document.createElement('div'))).toThrow()
+
+      await Collapse.getInstance(element).show()
+
+      expect(element).toHaveClass('show')
+      expect(spyShown).toHaveBeenCalled()
+      expect(fixtureEl.querySelector('#t1').getAttribute('aria-expanded')).toEqual('true')
     })
   })
 

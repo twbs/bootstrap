@@ -101,6 +101,25 @@ const SelectorEngine = {
     return selector ? SelectorEngine.findOne(selector) : null
   },
 
+  // Checks if `trigger` targets `element`. It gives the same answer as a search for `element` in
+  // `getMultipleElementsFromSelector(trigger)`, but it does not query the document.
+  isTargetedBy(element: Element, trigger: Element): boolean {
+    const selector = getSelector(trigger)
+
+    if (!selector) {
+      return false
+    }
+
+    // `:scope` is the document root in a query, but the element itself in `matches()`
+    if (/:scope/i.test(selector)) {
+      return SelectorEngine.find(selector).includes(element as HTMLElement)
+    }
+
+    // Match first: an invalid selector must throw for each element, as a query does
+    const root = document.documentElement
+    return element.matches(selector) && element !== root && root.contains(element)
+  },
+
   getMultipleElementsFromSelector(element: Element): HTMLElement[] {
     const selector = getSelector(element)
 
