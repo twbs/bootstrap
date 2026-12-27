@@ -18,7 +18,7 @@ Key features of the native dialog:
 - **Modal or inline** via `showModal()` / `show()` — `modal: true` (default) promotes the dialog to the browser’s top layer with a backdrop and focus trapping; `modal: false` renders it inline.
 - **Built-in backdrop** using the `::backdrop` pseudo-element (modal only); set `backdrop: "static"` to lock clicks outside, or `backdrop: false` to hide it.
 - **Escape key handling** closes the dialog by default; set `keyboard: false` to disable.
-- **Accessibility** — focus is trapped inside modal dialogs and returned to the trigger on close, with native `<dialog>` ARIA semantics.
+- **Accessibility** — focus can’t reach the page behind a modal dialog and returns to the trigger on close, with native `<dialog>` ARIA semantics. See [Accessibility](#accessibility).
 - **Animated open and close** — circumvent browser restrictions by using a `.hiding` class to keep dialogs in the top layer during close so the exit transition (including `::backdrop`) are animated properly.
 
 Bootstrap prevents page scrolling while a modal dialog is open. JavaScript compensates for any scrollbar space that disappears and restores the original spacing when the last scroll-locking dialog or drawer closes. Full-width `.fixed-top`, `.fixed-bottom`, and `.is-fixed` elements are compensated too; normal-flow and sticky content follow the root padding.
@@ -478,6 +478,8 @@ Responsive fullscreen variants are also available. These make the dialog fullscr
 Give every dialog an accessible name. Set `aria-labelledby` to the ID of its visible title. Use `aria-label` when the dialog has no visible title.
 
 Keep a visible close button in the dialog. For a destructive action, use `autofocus` on the safer choice, such as Cancel. For long content, consider a heading with `tabindex="-1"` and `autofocus`.
+
+The browser traps focus in a modal dialog by making the page behind it inert. Unlike the v5 modal, Dialog doesn’t loop <kbd>Tab</kbd> from the last control to the first. Focus can move to the browser’s own controls, such as the address bar, and then back into the dialog. This is [expected for a native modal `<dialog>`](https://www.w3.org/WAI/WCAG22/Techniques/html/H102).
 
 ## CSS
 
