@@ -320,6 +320,42 @@ describe('Combobox', () => {
       expect([...fixtureEl.querySelectorAll('input[type="hidden"]')].map(input => input.value)).toEqual(['us', 'uk'])
     })
 
+    it('should describe the highlighted chips in English by default', () => {
+      const { chipSelectionText } = Combobox.Default
+
+      expect([0, 1, 2].map(count => chipSelectionText(count))).toEqual(['Chip selection cleared', '1 chip selected for removal', '2 chips selected for removal'])
+    })
+
+    it('should translate the count with a function', () => {
+      const { valueEl, items } = makeCombobox({ multiple: true, selectedText: count => `Wybrano <b>${count}</b>` })
+      items[0].click()
+      items[1].click()
+
+      expect(valueEl.textContent).toEqual('Wybrano <b>2</b>')
+    })
+
+    it('should translate the text of the chips with data attributes', () => {
+      fixtureEl.innerHTML = [
+        '<div class="combobox" data-bs-multiple="true" data-bs-selected-text="Wybrano: {count}" data-bs-remove-text="Usuń: {label}"',
+        '  data-bs-chip-description="Do usunięcia" data-bs-chip-selection-text="Do usunięcia: {count}">',
+        '  <input class="form-control combobox-input">',
+        '</div>',
+        '<div class="menu"><button class="menu-item" type="button" data-bs-value="cash">$&amp;</button></div>'
+      ].join('')
+      const combobox = new Combobox(fixtureEl.querySelector('.combobox'))
+      const chip = combobox.add('cash')
+      const statusEl = fixtureEl.querySelector('[role="status"]')
+      expect(statusEl.textContent).toEqual('Wybrano: 1')
+      expect(chip.querySelector('button').getAttribute('aria-label')).toEqual('Usuń: $&')
+
+      combobox.selectChip(chip)
+      expect(chip.getAttribute('aria-description')).toEqual('Do usunięcia')
+      expect(statusEl.textContent).toEqual('Do usunięcia: 1')
+
+      combobox.clearSelection()
+      expect(statusEl.textContent).toEqual('Do usunięcia: 0')
+    })
+
     it('should fire change with every selected value', () => {
       const { toggleEl, items } = makeCombobox({ multiple: true })
       const changeSpy = jasmine.createSpy('change')
