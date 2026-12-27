@@ -1143,6 +1143,161 @@ describe('NavOverflow', () => {
     })
   })
 
+  describe('tabs', () => {
+    const setup = ({ width = 200, fade = false } = {}) => {
+      const names = ['one', 'two', 'three']
+      fixtureEl.innerHTML = [
+        `<div class="nav-overflow" style="width: ${width}px;">`,
+        '  <ul class="nav" style="display: flex;">',
+        ...names.map((name, index) => `
+          <li class="nav-item" style="flex: 0 0 100px;">
+            <a class="nav-link${index ? '' : ' active'}" id="${name}" href="#pane-${name}" data-bs-toggle="tab">${name}</a>
+          </li>`),
+        '  </ul>',
+        '</div>',
+        ...names.map((name, index) => `<div class="tab-pane${index ? '' : ' active'}" id="pane-${name}"${fade ? ' style="transition: opacity .15s"' : ''}></div>`)
+      ].join('')
+
+      const wrapperEl = fixtureEl.querySelector('.nav-overflow')
+      const navOverflow = new NavOverflow(wrapperEl)
+      // Only the test decides when the next pass runs
+      navOverflow._resizeObserver.disconnect()
+
+      return {
+        navOverflow,
+        wrapperEl,
+        tab: name => fixtureEl.querySelector(`#${name}`),
+        item: name => wrapperEl.querySelector(`.nav-overflow-menu [href="#pane-${name}"]`),
+        toggle: wrapperEl.querySelector('.nav-overflow-toggle'),
+        activeTabs: () => [...wrapperEl.querySelectorAll('.active[data-bs-toggle="tab"]')].map(element => element.id),
+        resize(value) {
+          wrapperEl.style.width = `${value}px`
+          navOverflow.update()
+        }
+      }
+    }
+
+    const clickAndWait = (wrapperEl, element) => new Promise(resolve => {
+      EventHandler.one(wrapperEl, 'shown.bs.tab', resolve)
+      element.click()
+    })
+
+    it('should show the tab in the nav on a click on its menu item', async () => {
+      const { activeTabs, item, tab, toggle, wrapperEl } = setup({ fade: true })
+
+      const { target } = await clickAndWait(wrapperEl, item('three'))
+
+      expect(target).toEqual(tab('three'))
+      expect(activeTabs()).toEqual(['three'])
+      expect(fixtureEl.querySelector('#pane-three')).toHaveClass('active')
+      expect(item('three')).toHaveClass('active')
+      expect(item('three').getAttribute('aria-current')).toEqual('true')
+      expect(item('two').getAttribute('aria-current')).toEqual('false')
+      expect(toggle).toHaveClass('active')
+
+      // The mark goes at once, before the new pane is shown
+      tab('one').click()
+
+      expect(item('three')).not.toHaveClass('active')
+      expect(item('three').getAttribute('aria-current')).toEqual('false')
+      expect(toggle).not.toHaveClass('active')
+    })
+
+    it('should keep the active tab when the overflow is calculated again', async () => {
+      const { activeTabs, item, resize, tab, toggle, wrapperEl } = setup()
+
+      await clickAndWait(wrapperEl, item('three'))
+      resize(190)
+
+      expect(item('three')).toHaveClass('active')
+      expect(toggle).toHaveClass('active')
+
+      resize(1000)
+
+      expect(activeTabs()).toEqual(['three'])
+      expect(tab('three').getAttribute('aria-selected')).toEqual('true')
+      expect(tab('three').hasAttribute('tabindex')).toBeFalse()
+      expect(toggle).not.toHaveClass('active')
+
+      resize(200)
+
+      expect(item('three')).toHaveClass('active')
+      expect(toggle).toHaveClass('active')
+    })
+
+    it('should keep the active tab when the overflow is calculated during the fade', async () => {
+      const { activeTabs, item, resize, wrapperEl } = setup({ fade: true })
+
+      const shown = clickAndWait(wrapperEl, item('three'))
+      resize(190)
+      await shown
+
+      expect(activeTabs()).toEqual(['three'])
+      expect(item('three')).toHaveClass('active')
+    })
+
+    it('should not open the menu again after a click on a tab in it', async () => {
+      const { item, toggle, wrapperEl } = setup({ fade: true })
+
+      await new Menu(toggle).show()
+      await clickAndWait(wrapperEl, item('three'))
+
+      expect(wrapperEl.querySelector('.nav-overflow-menu')).not.toHaveClass('show')
+      expect(toggle.getAttribute('aria-expanded')).toEqual('false')
+    })
+
+    it('should let the keyboard reach a tab without href', () => {
+      const { navOverflow, tab, toggle } = setup()
+      const tabEl = tab('two')
+
+      tabEl.dataset.bsTarget = '#pane-two'
+      tabEl.removeAttribute('href')
+      navOverflow.update()
+      toggle.focus()
+      toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+
+      expect(document.activeElement.dataset.bsTarget).toEqual('#pane-two')
+      expect(document.activeElement.getAttribute('role')).toEqual('button')
+    })
+
+    it('should mark the toggle while a submenu holds the active tab', () => {
+      const { navOverflow, tab, toggle } = setup()
+
+      tab('one').classList.remove('active')
+      tab('three').parentElement.innerHTML = [
+        '<button type="button" class="nav-link" data-bs-toggle="menu">three</button>',
+        '<div class="menu"><a class="menu-item active" href="#pane-three" data-bs-toggle="tab">three</a></div>'
+      ].join('')
+      navOverflow.update()
+
+      expect(toggle).toHaveClass('active')
+    })
+
+    it('should not show a disabled tab', () => {
+      const { activeTabs, item, navOverflow, tab } = setup()
+
+      tab('three').classList.add('disabled')
+      navOverflow.update()
+      const isFollowed = item('three').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+      expect(isFollowed).toBeFalse()
+      expect(activeTabs()).toEqual(['one'])
+    })
+
+    it('should leave the toggle of a nav without tabs alone', () => {
+      const { navOverflow, tab, toggle } = setup()
+
+      for (const name of ['one', 'two', 'three']) {
+        tab(name).removeAttribute('data-bs-toggle')
+      }
+
+      toggle.classList.add('active')
+      navOverflow.update()
+
+      expect(toggle).toHaveClass('active')
+    })
+  })
+
   describe('dispose', () => {
     it('should dispose nav overflow and remove overflow menu', () => {
       fixtureEl.innerHTML = [
