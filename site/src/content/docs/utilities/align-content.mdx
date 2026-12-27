@@ -137,6 +137,17 @@ Use `align-content` utilities on flexbox containers to align flex items _togethe
     <div class="p-2">Flex item</div>
   </div>`} customMarkup={`<div class="d-flex align-content-stretch flex-wrap">...</div>`} />
 
+## Block containers
+
+You can also use `align-content` utilities on block containers, without `.d-flex`. The container must be taller than its content. The utilities move all of the content as one group.
+
+<Example code={`<div class="align-content-center" style="height: 120px">
+    <div>Block item</div>
+    <div>Block item</div>
+  </div>`} />
+
+The utilities do not add space between block items. `.align-content-between` has the same result as `.align-content-start`, and `.align-content-around` has the same result as `.align-content-center`.
+
 ## Responsive
 
 Responsive variations also exist for `align-content`.
