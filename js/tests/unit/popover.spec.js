@@ -125,6 +125,24 @@ describe('Popover', () => {
   })
 
   describe('show', () => {
+    it('should not cover a fixed bar next to the trigger', async () => {
+      fixtureEl.innerHTML = [
+        '<div style="position: absolute; top: 10000px; left: 10000px">',
+        '  <button type="button" title="Popover" data-bs-content="Some content" style="position: absolute; top: 90px; left: 200px">Popover</button>',
+        '  <div style="position: fixed; top: 0; left: 0; right: 0; height: 50px"></div>',
+        '</div>'
+      ].join('')
+
+      const popover = new Popover(fixtureEl.querySelector('button'), {
+        placement: 'top',
+        sanitize: false,
+        template: '<div class="popover" role="tooltip"><div class="popover-body" style="height: 60px"></div></div>'
+      })
+      await popover.show()
+
+      expect(Math.round(popover.tip.getBoundingClientRect().top)).toBeGreaterThanOrEqual(50)
+    })
+
     it('should toggle a popover after show', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = '<a href="#" title="Popover" data-bs-content="https://x.com/getbootstrap">BS X</a>'
