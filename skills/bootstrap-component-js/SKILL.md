@@ -315,7 +315,7 @@ class Widget extends BaseComponent {
 
 1. `npm run js-lint`
 2. `npm run js-typecheck` — `tsc --noEmit` over `js/src` and the type tests.
-3. `npm run js-test-unit`, or `npm run js-test` to add the two Rolldown integration bundles that prove the module is tree-shakeable. Playwright needs its browser once per machine (`npx playwright install chromium`), and `npm run js-debug` runs the specs in a visible browser.
+3. `npm run js-test-unit`, or `npm run js-test` to add the two Rolldown integration bundles that prove a consumer can bundle the full file and single plugins. Playwright needs its browser once per machine (`npx playwright install chromium`), and `npm run js-debug` runs the specs in a visible browser.
 4. `npm run js` — Rolldown compiles the sources to `dist/js` and `js/dist`, terser minifies, and `tsc` emits the `.d.ts` files. Check the bundle grew by roughly what you'd expect; `npm run bundlewatch` enforces size budgets.
 5. `npm start` and exercise the component on its docs page, with the keyboard as well as the mouse.
 

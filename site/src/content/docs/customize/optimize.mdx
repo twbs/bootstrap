@@ -49,18 +49,18 @@ For instance, assuming you’re using your own JavaScript bundler like Webpack, 
 ```js
 // Import just what we need
 
-// import 'bootstrap/js/dist/alert'
-// import 'bootstrap/js/dist/button'
-// import 'bootstrap/js/dist/carousel'
-// import 'bootstrap/js/dist/collapse'
-import 'bootstrap/js/dist/dialog'
-// import 'bootstrap/js/dist/menu'
-// import 'bootstrap/js/dist/drawer'
-// import 'bootstrap/js/dist/popover'
-// import 'bootstrap/js/dist/scrollspy'
-// import 'bootstrap/js/dist/tab'
-// import 'bootstrap/js/dist/toast'
-// import 'bootstrap/js/dist/tooltip'
+// import 'bootstrap/js/dist/alert.js'
+// import 'bootstrap/js/dist/button.js'
+// import 'bootstrap/js/dist/carousel.js'
+// import 'bootstrap/js/dist/collapse.js'
+import 'bootstrap/js/dist/dialog.js'
+// import 'bootstrap/js/dist/menu.js'
+// import 'bootstrap/js/dist/drawer.js'
+// import 'bootstrap/js/dist/popover.js'
+// import 'bootstrap/js/dist/scrollspy.js'
+// import 'bootstrap/js/dist/tab.js'
+// import 'bootstrap/js/dist/toast.js'
+// import 'bootstrap/js/dist/tooltip.js'
 ```
 
 Importing a file this way runs it for its side effects, which registers that component’s data attribute API—so `data-bs-toggle` and friends keep working without any extra code. This way, you’re not including any JavaScript you don’t intend to use for components like buttons, carousels, and tooltips. If you’re importing menus, tooltips or popovers, be sure to list the Floating UI dependency in your `package.json` file. If you’re using the datepicker, be sure to also list the Vanilla Calendar Pro dependency.
@@ -69,7 +69,7 @@ Importing a file this way runs it for its side effects, which registers that com
 **Heads up!** Files in `bootstrap/js/dist` use the **default export**. To use them, do the following:
 
 ```js
-import Dialog from 'bootstrap/js/dist/dialog'
+import Dialog from 'bootstrap/js/dist/dialog.js'
 const dialog = new Dialog(document.getElementById('myDialog'))
 ```
 </Callout>
