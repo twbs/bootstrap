@@ -551,9 +551,9 @@ Fixed navbars use `position: fixed`, meaning they’re pulled from the normal fl
 
 ## Responsive behaviors
 
-Navbars can use `.navbar-toggler`, and `.lg:navbar-expand{-sm|-md|-lg|-xl|-2xl}` classes to determine when their content appears in a drawer or inline. In combination with other utilities, you can easily choose when to show or hide particular elements.
+Use `.{breakpoint}:navbar-expand` to switch between a drawer and inline navigation based on the width of the navbar. For example, `.lg:navbar-expand` shows the toggler below `lg` and the navigation inline at `lg` and above.
 
-For navbars that never collapse, add the `.lg:navbar-expand` class on the navbar. For navbars that always show the drawer, don’t add any `.lg:navbar-expand` class.
+Use `.navbar-expand` to keep the navbar expanded at all widths. Omit the expand class to keep the toggler and drawer at all widths.
 
 ### Drawer
 
@@ -568,7 +568,7 @@ You can customize which side the drawer appears from using drawer placement clas
 - `.drawer-top` - slides in from the top
 - `.drawer-bottom` - slides in from the bottom
 
-These examples omit the `.lg:navbar-expand` class to always show the drawer behavior. Click the toggler to see the drawer slide in from different directions.
+Both examples use `.md:navbar-expand`. Make the navbar narrower than the `md` breakpoint, then click the toggler to see the drawer slide in.
 
 <ResizableExample code={`<nav class="navbar md:navbar-expand bg-1 fg-2">
     <div class="container-fluid">
@@ -618,7 +618,7 @@ These examples omit the `.lg:navbar-expand` class to always show the drawer beha
 
 Navbar togglers are left-aligned by default, but should they follow a sibling element like a `.navbar-brand`, they’ll automatically be aligned to the far right. Reversing your markup will reverse the placement of the toggler.
 
-These examples omit the `.lg:navbar-expand` class to always show the collapsed state with the toggler visible. Click the toggler to open the drawer.
+The first example uses `.md:navbar-expand`, so the toggler appears only below `md`. The other two examples keep the toggler visible at all widths.
 
 With no `.navbar-brand` shown (hidden inside the drawer):
 
