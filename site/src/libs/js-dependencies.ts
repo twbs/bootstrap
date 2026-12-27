@@ -16,6 +16,7 @@ const FILE_DESCRIPTIONS: Record<string, string> = {
   'base-component': 'Base component class',
   'dialog-base': 'Base dialog component',
   menu: 'Menu component',
+  tab: 'Tab component',
   tooltip: 'Tooltip component',
   'dom/data': 'Element data store',
   'dom/event-handler': 'Event handling utilities',

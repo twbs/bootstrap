@@ -9,7 +9,9 @@ import BaseComponent from './base-component.js'
 import EventHandler from './dom/event-handler.js'
 import SelectorEngine from './dom/selector-engine.js'
 import Menu from './menu.js'
+import Tab from './tab.js'
 import { onDocumentReady } from './util/component-functions.js'
+import { isDisabled, setAriaAttribute } from './util/index.js'
 import { DefaultIconAllowlist, sanitizeHtml } from './util/sanitizer.js'
 
 /**
@@ -23,7 +25,10 @@ const EVENT_KEY = `.${DATA_KEY}`
 const EVENT_UPDATE = `update${EVENT_KEY}`
 const EVENT_OVERFLOW = `overflow${EVENT_KEY}`
 const EVENT_RESIZE = `resize${EVENT_KEY}`
+const EVENT_TAB_HIDDEN = 'hidden.bs.tab'
+const EVENT_TAB_SHOWN = 'shown.bs.tab'
 
+const CLASS_NAME_ACTIVE = 'active'
 const CLASS_NAME_OVERFLOW = 'nav-overflow'
 const CLASS_NAME_OVERFLOW_MENU = 'nav-overflow-menu'
 const CLASS_NAME_HIDDEN = 'd-none'
@@ -40,6 +45,7 @@ const SELECTOR_OVERFLOW_MENU = '.nav-overflow-menu'
 const SELECTOR_CUSTOM_ICON = '[data-bs-overflow-icon]'
 const SELECTOR_MENU = '.menu'
 const SELECTOR_MENU_TOGGLE = '[data-bs-toggle="menu"]'
+const SELECTOR_TAB_TOGGLE = '[data-bs-toggle="tab"]'
 
 type NavOverflowConfig = {
   collapseBelow: number | string
@@ -88,6 +94,8 @@ class NavOverflow extends BaseComponent {
   protected declare _resizeObserver: ResizeObserver | null
   protected declare _resizeHandler: (() => void) | null
   protected declare _collapseBelow: number
+  protected declare _tabItems: Map<HTMLElement, HTMLElement>
+  protected declare _tabHandler: () => void
   protected declare _itemMenus: Map<HTMLElement, HTMLElement>
   protected declare _relocatedMenus: Map<HTMLElement, { menu: HTMLElement, parent: ParentNode, nextSibling: ChildNode | null }>
 
@@ -108,6 +116,8 @@ class NavOverflow extends BaseComponent {
     this._resizeObserver = null
     this._resizeHandler = null
     this._collapseBelow = 0
+    this._tabItems = new Map()
+    this._tabHandler = () => this._markActiveTab()
     this._itemMenus = new Map()
     this._relocatedMenus = new Map()
 
@@ -142,6 +152,9 @@ class NavOverflow extends BaseComponent {
     if (this._resizeHandler) {
       EventHandler.off(window, EVENT_RESIZE, this._resizeHandler)
     }
+
+    EventHandler.off(this._element, EVENT_TAB_HIDDEN, this._tabHandler)
+    EventHandler.off(this._element, EVENT_TAB_SHOWN, this._tabHandler)
 
     // Move items back to original positions
     this._restoreItems()
@@ -181,6 +194,9 @@ class NavOverflow extends BaseComponent {
 
     // Setup resize observer
     this._setupResizeObserver()
+
+    EventHandler.on(this._element, EVENT_TAB_HIDDEN, this._tabHandler)
+    EventHandler.on(this._element, EVENT_TAB_SHOWN, this._tabHandler)
 
     // Initial calculation
     this._calculateOverflow()
@@ -374,6 +390,7 @@ class NavOverflow extends BaseComponent {
 
   protected _applyOverflow(items: HTMLElement[], overflowItem: HTMLElement | null): void {
     this._moveToOverflow(items)
+    this._markActiveTab()
 
     overflowItem?.classList.toggle(CLASS_NAME_HIDDEN, items.length === 0)
 
@@ -403,6 +420,8 @@ class NavOverflow extends BaseComponent {
 
       if (menu && link.matches(SELECTOR_MENU_TOGGLE)) {
         this._overflowMenu.append(this._relocateAsSubmenu(item, link, menu))
+      } else if (link.matches(SELECTOR_TAB_TOGGLE)) {
+        this._overflowMenu.append(this._createTabItem(link))
       } else {
         this._overflowMenu.append(this._cloneAsMenuItem(link))
       }
@@ -470,6 +489,46 @@ class NavOverflow extends BaseComponent {
     return clonedLink
   }
 
+  // The next pass deletes the clones, so a clone must not hold the state of a
+  // tab. It is not a tab itself: it shows the tab in the nav.
+  protected _createTabItem(tab: HTMLElement): HTMLElement {
+    const item = this._cloneAsMenuItem(tab)
+    item.removeAttribute('aria-selected')
+    item.removeAttribute('data-bs-toggle')
+    item.setAttribute('role', 'button')
+    item.setAttribute('tabindex', '0')
+
+    item.addEventListener('click', event => {
+      event.preventDefault()
+
+      if (!isDisabled(item)) {
+        Tab.getOrCreateInstance(tab).show()
+      }
+    })
+
+    this._tabItems.set(tab, item)
+    return item
+  }
+
+  // Mark the menu item of the active tab, and the toggle while the menu holds it
+  protected _markActiveTab(): void {
+    if (!this._overflowMenu || !SelectorEngine.findOne(SELECTOR_TAB_TOGGLE, this._nav)) {
+      return
+    }
+
+    // A submenu holds real tabs
+    let hasActiveTab = Boolean(SelectorEngine.findOne(`.${CLASS_NAME_ACTIVE}${SELECTOR_TAB_TOGGLE}`, this._overflowMenu))
+
+    for (const [tab, item] of this._tabItems) {
+      const isActive = tab.classList.contains(CLASS_NAME_ACTIVE)
+      item.classList.toggle(CLASS_NAME_ACTIVE, isActive)
+      setAriaAttribute(item, 'aria-current', isActive)
+      hasActiveTab ||= isActive
+    }
+
+    this._overflowToggle?.classList.toggle(CLASS_NAME_ACTIVE, hasActiveTab)
+  }
+
   protected _findItemMenu(item: HTMLElement, link: HTMLElement): HTMLElement | null {
     const sibling = SelectorEngine.next(link, SELECTOR_MENU)[0] as HTMLElement | undefined
 
@@ -532,6 +591,7 @@ class NavOverflow extends BaseComponent {
 
     this._overflowMenu?.replaceChildren()
     this._overflowItems = []
+    this._tabItems.clear()
   }
 }
 
