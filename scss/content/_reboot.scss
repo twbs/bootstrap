@@ -666,9 +666,10 @@ $reboot-mark-tokens: defaults(
 
   // Hidden attribute
   //
-  // Always hide an element with the `hidden` HTML attribute.
+  // Always hide an element with the `hidden` HTML attribute. With `until-found`, the
+  // browser hides the content itself, so find in page and links can show it again.
 
-  [hidden] {
+  [hidden]:not([hidden="until-found" i]) {
     display: none !important;
   }
 }

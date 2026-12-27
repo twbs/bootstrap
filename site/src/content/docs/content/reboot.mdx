@@ -424,6 +424,8 @@ The default `cursor` on summary is `text`, so we reset that to `pointer` to conv
 
 HTML5 adds [a new global attribute named `[hidden]`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/hidden), which is styled as `display: none` by default. Borrowing an idea from [PureCSS](https://purecss.io/), we improve upon this default by making `[hidden] { display: none !important; }` to help prevent its `display` from getting accidentally overridden.
 
+This rule doesn’t apply to `hidden="until-found"`. The browser hides that content itself, and shows it again when find in page or a link to a fragment reaches it.
+
 ```html
 <input type="text" hidden>
 ```
