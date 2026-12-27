@@ -6,6 +6,8 @@ toc: false
 
 For longer content, you can add a `.text-truncate` class to truncate the text with an ellipsis. **Requires `display: inline-block` or `display: block`.**
 
+With `display: inline-block`, the hidden overflow moves the baseline of the element to its bottom edge. This raises the text and leaves extra space below it. Add the [`.align-bottom` utility]([[docsref:/utilities/vertical-align]]) to remove that space.
+
 <Example code={`<!-- Block level -->
   <div class="row">
     <div class="col-2 text-truncate">
@@ -14,6 +16,6 @@ For longer content, you can add a `.text-truncate` class to truncate the text wi
   </div>
 
   <!-- Inline level -->
-  <span class="d-inline-block text-truncate" style="max-width: 150px;">
+  <span class="d-inline-block text-truncate align-bottom" style="max-width: 150px;">
     This text is quite long, and will be truncated once displayed.
   </span>`} />
