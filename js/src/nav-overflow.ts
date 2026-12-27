@@ -38,6 +38,8 @@ const SELECTOR_NAV_LINK = '.nav-link'
 const SELECTOR_OVERFLOW_TOGGLE = '.nav-overflow-toggle'
 const SELECTOR_OVERFLOW_MENU = '.nav-overflow-menu'
 const SELECTOR_CUSTOM_ICON = '[data-bs-overflow-icon]'
+const SELECTOR_DIVIDER = '.vr'
+const SELECTOR_NOT_DIVIDER = ':not(.vr, hr, :has(.vr))'
 const SELECTOR_MENU = '.menu'
 const SELECTOR_MENU_TOGGLE = '[data-bs-toggle="menu"]'
 
@@ -378,6 +380,7 @@ class NavOverflow extends BaseComponent {
     overflowItem?.classList.toggle(CLASS_NAME_HIDDEN, items.length === 0)
 
     if (items.length > 0) {
+      this._hideDividers()
       EventHandler.trigger(this._element, EVENT_OVERFLOW, {
         overflowCount: items.length,
         visibleCount: this._items.length - items.length
@@ -393,11 +396,23 @@ class NavOverflow extends BaseComponent {
     this._overflowMenu.replaceChildren()
     this._overflowItems = []
 
+    let needsDivider = false
+
     for (const item of items) {
       const link = SelectorEngine.findOne(SELECTOR_NAV_LINK, item)
       if (!link) {
+        needsDivider ||= this._isDivider(item)
         continue
       }
+
+      // Only between two menu items: never first, last, or twice
+      if (needsDivider && this._overflowMenu.hasChildNodes()) {
+        const divider = document.createElement('hr')
+        divider.className = 'menu-divider'
+        this._overflowMenu.append(divider)
+      }
+
+      needsDivider = false
 
       const menu = this._findItemMenu(item, link)
 
@@ -407,11 +422,62 @@ class NavOverflow extends BaseComponent {
         this._overflowMenu.append(this._cloneAsMenuItem(link))
       }
 
-      item.classList.add(CLASS_NAME_HIDDEN)
-      item.dataset.bsNavOverflow = 'true'
+      this._hideItem(item)
 
       this._overflowItems.push(item)
     }
+  }
+
+  protected _hideItem(item: HTMLElement): void {
+    item.classList.add(CLASS_NAME_HIDDEN)
+    item.dataset.bsNavOverflow = 'true'
+  }
+
+  // An item that shows a vertical rule and nothing else. An `<hr>` next to it is
+  // the divider for a stacked nav.
+  protected _isDivider(item: HTMLElement): boolean {
+    const rule = item.matches(SELECTOR_DIVIDER) ? item : SelectorEngine.findOne(SELECTOR_DIVIDER, item)
+
+    return Boolean(rule?.checkVisibility()) && !item.classList.contains(CLASS_NAME_KEEP) &&
+      !SelectorEngine.findOne(SELECTOR_NOT_DIVIDER, item) && !item.textContent.trim()
+  }
+
+  // Hide each divider that has no item after it, or that has no room
+  protected _hideDividers(): void {
+    const dividers = new Set(this._items.filter(item => this._isDivider(item)))
+    let lastDivider: HTMLElement | null = null
+
+    for (const item of SelectorEngine.find(':scope > *', this._nav)) {
+      if (dividers.has(item)) {
+        if (lastDivider) {
+          this._hideItem(lastDivider)
+        }
+
+        lastDivider = item
+      } else if (item.checkVisibility() && !item.contains(this._overflowToggle)) {
+        lastDivider = null
+      }
+    }
+
+    if (lastDivider) {
+      this._hideItem(lastDivider)
+    }
+
+    for (const divider of dividers) {
+      if (this._isTooWide()) {
+        this._hideItem(divider)
+      }
+    }
+  }
+
+  // Measure the items, because `scrollWidth` also counts a badge on the toggle.
+  // Allow a pixel of slack for sub-pixel layout rounding.
+  protected _isTooWide(): boolean {
+    const items = SelectorEngine.find(':scope > *', this._nav).filter(item => item.offsetWidth > 0)
+    const start = Math.min(...items.map(item => item.offsetLeft))
+    const end = Math.max(...items.map(item => item.offsetLeft + item.offsetWidth))
+
+    return end - start > this._nav.clientWidth + 1
   }
 
   // A nav item that already hosts a Menu becomes a submenu of the overflow

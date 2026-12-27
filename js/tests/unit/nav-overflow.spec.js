@@ -593,6 +593,94 @@ describe('NavOverflow', () => {
       }).not.toThrow()
     })
 
+    describe('dividers', () => {
+      // `|` is a divider, `!` marks an item to keep, and markup stays as it is
+      const setup = (names, width) => {
+        const itemHtml = name => {
+          if (name.startsWith('<')) {
+            return name
+          }
+
+          return name === '|' ?
+            '<li class="nav-item" style="flex: 0 0 10px;"><div class="vr"></div></li>' :
+            `<li class="nav-item${name.endsWith('!') ? ' nav-overflow-keep' : ''}" style="flex: 0 0 100px;"><a class="nav-link" href="#">${name}</a></li>`
+        }
+
+        fixtureEl.innerHTML = [
+          '<style>[data-bs-nav-overflow], .d-none, .menu { display: none }</style>',
+          `<div class="nav-overflow" style="width: ${width}px;">`,
+          `  <ul class="nav" style="display: flex; padding: 0;">${names.map(name => itemHtml(name)).join('')}</ul>`,
+          '</div>'
+        ].join('')
+
+        const wrapperEl = fixtureEl.querySelector('.nav-overflow')
+        const navOverflow = new NavOverflow(wrapperEl)
+        const name = element => element.matches('.menu-divider') || element.querySelector('.vr') ? '|' : element.textContent
+
+        return {
+          navOverflow,
+          nav: () => navOverflow._items.filter(item => !item.dataset.bsNavOverflow).map(item => name(item)),
+          menu: () => [...wrapperEl.querySelector('.nav-overflow-menu').children].map(element => name(element))
+        }
+      }
+
+      it('should move a divider with the items around it', () => {
+        const { menu, nav, navOverflow } = setup(['One', '|', 'Two', '|', 'Three'], 200)
+
+        expect(nav()).toEqual(['One'])
+        expect(menu()).toEqual(['Two', '|', 'Three'])
+
+        navOverflow._element.style.width = '1000px'
+        navOverflow.update()
+
+        expect(nav()).toEqual(['One', '|', 'Two', '|', 'Three'])
+        expect(menu()).toEqual([])
+      })
+
+      it('should add a menu divider only between two menu items', () => {
+        const { menu, nav } = setup(['Keep!', '|', 'One', '|', '|', 'Two', '|'], 150)
+
+        expect(nav()).toEqual(['Keep!'])
+        expect(menu()).toEqual(['One', '|', 'Two'])
+      })
+
+      it('should keep one divider before an item that stays in the nav', () => {
+        const { menu, nav } = setup(['One', 'Two', '|', 'Three', '|', 'Keep!', '|', 'Stay!'], 430)
+
+        expect(nav()).toEqual(['One', '|', 'Keep!', '|', 'Stay!'])
+        expect(menu()).toEqual(['Two', '|', 'Three'])
+      })
+
+      it('should hide a divider that has no room', () => {
+        const { nav } = setup(['One', 'Two', 'Keep!', '|', 'Stay!'], 350)
+
+        expect(nav()).toEqual(['One', 'Keep!', 'Stay!'])
+      })
+
+      it('should find a divider by its content', () => {
+        const rule = '<div class="vr"></div>'
+        const cases = [
+          ['<li class="nav-item vr"></li>', true],
+          [`<li class="nav-item"><div>${rule}</div></li>`, true],
+          [`<li class="nav-item">${rule}<hr style="display: none;"></li>`, true],
+          [`<li class="nav-item nav-overflow-keep">${rule}</li>`, false],
+          [`<li class="nav-item">${rule}<input type="search" aria-label="Search"></li>`, false],
+          [`<li class="nav-item">${rule}Text</li>`, false],
+          ['<li class="nav-item"><div class="vr" style="display: none;"></div></li>', false]
+        ]
+
+        for (const [html, isDivider] of cases) {
+          const { navOverflow } = setup(['One', 'Two', html, 'Three'], 200)
+
+          expect(Boolean(navOverflow._items[2].dataset.bsNavOverflow)).withContext(html).toEqual(isDivider)
+          expect(Boolean(fixtureEl.querySelector('.menu-divider'))).withContext(html).toEqual(isDivider)
+
+          navOverflow.dispose()
+          expect(fixtureEl.querySelector('.d-none')).toBeNull()
+        }
+      })
+    })
+
     it('should fire overflow event on the wrapper with overflowCount and visibleCount', () => {
       fixtureEl.innerHTML = [
         '<div class="nav-overflow" style="width: 250px;" data-bs-toggle="nav-overflow">',
