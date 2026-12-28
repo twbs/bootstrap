@@ -1,3 +1,4 @@
+@use "sass:map";
 @use "../config" as *;
 @use "breakpoints" as *;
 
@@ -24,28 +25,32 @@
     }
 
     // Responsive containers that are 100% wide until a breakpoint
-    @each $breakpoint, $container-max-width in $container-max-widths {
-      .#{breakpoint-prefix($breakpoint, $breakpoints)}container {
-        @extend .container-fluid;
-      }
+    @each $breakpoint in map.keys($breakpoints) {
+      $container-max-width: map.get($container-max-widths, $breakpoint);
 
-      @include media-breakpoint-up($breakpoint, $breakpoints) {
-        // Extend each breakpoint which is smaller or equal to the current breakpoint
-        $extend-breakpoint: true;
-
-        %responsive-container-#{$breakpoint} {
-          max-width: $container-max-width;
+      @if $container-max-width {
+        .#{breakpoint-prefix($breakpoint, $breakpoints)}container {
+          @extend .container-fluid;
         }
 
-        @each $name, $width in $breakpoints {
-          @if ($extend-breakpoint) {
-            .#{breakpoint-prefix($name, $breakpoints)}container {
-              @extend %responsive-container-#{$breakpoint};
-            }
+        @include media-breakpoint-up($breakpoint, $breakpoints) {
+          // Extend each breakpoint which is smaller or equal to the current breakpoint
+          $extend-breakpoint: true;
 
-            // Once the current breakpoint is reached, stop extending
-            @if ($breakpoint == $name) {
-              $extend-breakpoint: false;
+          %responsive-container-#{$breakpoint} {
+            max-width: $container-max-width;
+          }
+
+          @each $name, $width in $breakpoints {
+            @if ($extend-breakpoint) {
+              .#{breakpoint-prefix($name, $breakpoints)}container {
+                @extend %responsive-container-#{$breakpoint};
+              }
+
+              // Once the current breakpoint is reached, stop extending
+              @if ($breakpoint == $name) {
+                $extend-breakpoint: false;
+              }
             }
           }
         }
