@@ -1161,6 +1161,11 @@ describe('Carousel', () => {
       // Bootstrap's EventHandler maps `mouseenter` listeners onto `mouseover`
       carouselEl.dispatchEvent(createEvent('mouseover'))
       expect(carousel._interval).toBeNull()
+      expect(carouselEl).not.toHaveClass('carousel-playing')
+
+      carouselEl.dispatchEvent(createEvent('mouseout'))
+      expect(carousel._interval).not.toBeNull()
+      expect(carouselEl).toHaveClass('carousel-playing')
     })
 
     it('should not pause on hover when `pause` is `false`', () => {
@@ -1204,14 +1209,14 @@ describe('Carousel', () => {
       const carouselEl = fixtureEl.querySelector('#myCarousel')
       const item = fixtureEl.querySelector('#item1')
       const carousel = new Carousel(carouselEl)
-      const pauseSpy = spyOn(carousel, 'pause')
+      const interval = carousel._interval
 
       item.dispatchEvent(new MouseEvent('mouseover', {
         bubbles: true,
         relatedTarget: carouselEl
       }))
 
-      expect(pauseSpy).not.toHaveBeenCalled()
+      expect(carousel._interval).toEqual(interval)
     })
 
     it('should toggle the playing class and expose the interval while cycling', () => {
@@ -1241,6 +1246,7 @@ describe('Carousel', () => {
         jasmine.clock().tick(1001)
 
         expect(carousel._interval).toBeNull()
+        expect(carousel._playing).toBeFalse()
       } finally {
         jasmine.clock().uninstall()
       }
@@ -1375,6 +1381,37 @@ describe('Carousel', () => {
       new Carousel('#myCarousel') // eslint-disable-line no-new
 
       expect(fixtureEl.querySelector('.carousel-control-play-pause')).toHaveClass('paused')
+    })
+
+    it('should let the control pause a carousel started with cycle()', () => {
+      fixtureEl.innerHTML = playPauseMarkup({ autoplay: false })
+
+      const carousel = new Carousel('#myCarousel')
+      const control = fixtureEl.querySelector('.carousel-control-play-pause')
+
+      carousel.cycle()
+      expect(carousel._interval).not.toBeNull()
+      expect(control).not.toHaveClass('paused')
+      expect(control.getAttribute('aria-label')).toEqual('Pause')
+
+      control.click()
+      expect(carousel._interval).toBeNull()
+    })
+
+    it('should stay paused on mouse leave after pause()', () => {
+      fixtureEl.innerHTML = playPauseMarkup()
+
+      const carouselEl = fixtureEl.querySelector('#myCarousel')
+      const carousel = new Carousel(carouselEl)
+      const control = fixtureEl.querySelector('.carousel-control-play-pause')
+
+      carouselEl.dispatchEvent(createEvent('mouseover'))
+      carousel.pause()
+      carouselEl.dispatchEvent(createEvent('mouseout'))
+
+      expect(carousel._interval).toBeNull()
+      expect(control).toHaveClass('paused')
+      expect(control.getAttribute('aria-label')).toEqual('Play')
     })
 
     it('should toggle autoplay, the class and the label when clicked', () => {
