@@ -271,7 +271,7 @@ $navbar-nav-tokens: defaults(
   @include loop-breakpoints-down($navbar-breakpoints) using ($breakpoint, $next, $prefix) {
     @if $next {
       .#{$prefix}navbar-expand {
-        @include container-breakpoint-up($next) {
+        @include container-breakpoint-up($next, $breakpoints: $navbar-breakpoints) {
           @include navbar-expanded();
         }
       }
