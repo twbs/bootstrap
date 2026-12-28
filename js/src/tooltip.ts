@@ -651,6 +651,13 @@ class Tooltip extends BaseComponent {
         EventHandler.on(this._element, this.constructor.eventName(EVENT_CLICK), this._config.selector as string, event => {
           const context = this._initializeOnDelegatedTarget(event)
           context._activeTrigger[TRIGGER_CLICK] = !(context._isShown() && context._activeTrigger[TRIGGER_CLICK])
+
+          // A click can leave focus on the element, so a second click must also end
+          // the focus trigger. A click inside a tip nested in the element must not.
+          if (!context._activeTrigger[TRIGGER_CLICK] && !context.tip?.contains(event.target as Node)) {
+            context._activeTrigger[TRIGGER_FOCUS] = false
+          }
+
           context.toggle()
         })
       } else if (trigger !== TRIGGER_MANUAL) {

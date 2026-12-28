@@ -426,6 +426,82 @@ describe('Popover', () => {
         popoverEl.click()
       })
     })
+
+    it('should toggle on each click with the "click focus" trigger while the element keeps focus', async () => {
+      fixtureEl.innerHTML = '<button type="button" data-bs-content="Popover content">Popover</button>'
+
+      const popoverEl = fixtureEl.querySelector('button')
+      new Popover(popoverEl, { animation: false, trigger: 'click focus' }) // eslint-disable-line no-new
+      const nextEvent = name => new Promise(resolve => {
+        popoverEl.addEventListener(`${name}.bs.popover`, resolve, { once: true })
+      })
+
+      // A mouse press moves focus to the button before the click
+      let shown = nextEvent('shown')
+      popoverEl.focus()
+      await shown
+      popoverEl.click()
+      await new Promise(resolve => {
+        setTimeout(resolve, 20)
+      })
+      expect(document.querySelector('.popover')).not.toBeNull()
+
+      const hidden = nextEvent('hidden')
+      popoverEl.click()
+      await hidden
+      expect(document.querySelector('.popover')).toBeNull()
+      expect(document.activeElement).toBe(popoverEl)
+
+      shown = nextEvent('shown')
+      popoverEl.click()
+      await shown
+      expect(document.querySelector('.popover')).not.toBeNull()
+    })
+
+    it('should stay open on a click inside a popover nested in the toggle with the "click focus" trigger', async () => {
+      fixtureEl.innerHTML = '<span tabindex="0" role="button" data-bs-content="Popover content">Popover</span>'
+
+      const popoverEl = fixtureEl.querySelector('span')
+      const popover = new Popover(popoverEl, { animation: false, container: popoverEl, trigger: 'click focus' })
+      const shown = new Promise(resolve => {
+        popoverEl.addEventListener('shown.bs.popover', resolve, { once: true })
+      })
+
+      popoverEl.focus()
+      await shown
+      popoverEl.click()
+      popover.tip.querySelector('.popover-body').click()
+      await new Promise(resolve => {
+        setTimeout(resolve, 20)
+      })
+      expect(document.querySelector('.popover')).not.toBeNull()
+    })
+
+    it('should stay open on a second click with the "hover click focus" trigger until the pointer leaves', async () => {
+      fixtureEl.innerHTML = '<button type="button" data-bs-content="Popover content">Popover</button>'
+
+      const popoverEl = fixtureEl.querySelector('button')
+      new Popover(popoverEl, { animation: false, trigger: 'hover click focus' }) // eslint-disable-line no-new
+      const nextEvent = name => new Promise(resolve => {
+        popoverEl.addEventListener(`${name}.bs.popover`, resolve, { once: true })
+      })
+
+      const shown = nextEvent('shown')
+      popoverEl.dispatchEvent(createEvent('mouseover'))
+      popoverEl.focus()
+      await shown
+      popoverEl.click()
+      popoverEl.click()
+      await new Promise(resolve => {
+        setTimeout(resolve, 20)
+      })
+      expect(document.querySelector('.popover')).not.toBeNull()
+
+      const hidden = nextEvent('hidden')
+      popoverEl.dispatchEvent(createEvent('mouseout'))
+      await hidden
+      expect(document.querySelector('.popover')).toBeNull()
+    })
   })
 
   describe('hide', () => {
