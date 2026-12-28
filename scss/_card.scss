@@ -246,11 +246,11 @@ $card-tokens: defaults(
       object-fit: cover;
     }
 
-    // Keep at least half of the row for the body next to an image, so that a large
+    // Keep at least half of the row for the body beside an image, so that a large
     // image shrinks instead of the text. Rows with several bodies size themselves.
     &:not(:has(> .card-body ~ .card-body)) {
-      > .card-img-start + .card-body,
-      > .card-body:has(+ .card-img-end) {
+      > .card-img-start ~ .card-body,
+      > .card-body:has(~ .card-img-end) {
         flex-basis: 0;
         min-width: 50%;
       }
