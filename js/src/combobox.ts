@@ -828,7 +828,7 @@ class Combobox extends BaseComponent {
 
     this._filterItems(query)
     this._setActiveItem(null)
-    if (openMenu && this._getVisibleItems().length) {
+    if (openMenu && this._hasVisibleItem()) {
       this.show()
     } else {
       this.hide()
@@ -1072,7 +1072,7 @@ class Combobox extends BaseComponent {
   }
 
   protected async _showMenu(focus?: () => void): Promise<void> {
-    if (this._isDisabled() || this._isShown() || (this._editor && !this._getVisibleItems().length)) {
+    if (this._isDisabled() || this._isShown() || (this._editor && !this._hasVisibleItem())) {
       return
     }
 
@@ -1370,21 +1370,32 @@ class Combobox extends BaseComponent {
   }
 
   protected _getVisibleItems(): HTMLElement[] {
-    return SelectorEngine.find(SELECTOR_VISIBLE_ITEMS, this._menu).filter(item => {
-      if (!this._editor) {
-        return isVisible(item)
-      }
+    return SelectorEngine.find(SELECTOR_VISIBLE_ITEMS, this._menu).filter(item => this._isItemVisible(item))
+  }
 
-      // A closed popup has no client rects; inspect the option and its groups.
-      for (let current: HTMLElement | null = item; current && current !== this._menu; current = current.parentElement) {
-        const style = getComputedStyle(current)
-        if (current.hidden || style.display === 'none' || style.visibility === 'hidden') {
-          return false
-        }
-      }
+  protected _hasVisibleItem(): boolean {
+    // A subclass can filter the full list before it returns suggestions.
+    if (this._getVisibleItems !== Combobox.prototype._getVisibleItems) {
+      return this._getVisibleItems().length > 0
+    }
 
-      return true
-    })
+    return SelectorEngine.find(SELECTOR_VISIBLE_ITEMS, this._menu).some(item => this._isItemVisible(item))
+  }
+
+  protected _isItemVisible(item: HTMLElement): boolean {
+    if (!this._editor) {
+      return isVisible(item)
+    }
+
+    // A closed popup has no client rects; inspect the option and its groups.
+    for (let current: HTMLElement | null = item; current && current !== this._menu; current = current.parentElement) {
+      const style = getComputedStyle(current)
+      if (current.hidden || style.display === 'none' || style.visibility === 'hidden') {
+        return false
+      }
+    }
+
+    return true
   }
 
   protected _filterItems(query: string): void {
