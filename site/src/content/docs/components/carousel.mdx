@@ -8,7 +8,7 @@ toc: true
 
 - The carousel is a slideshow for cycling through a series of content, built with CSS 3D transforms and a bit of JavaScript. It works with a series of images, text, or custom markup. It also includes support for previous/next controls and indicators.
 
-- For performance reasons, **carousels must be manually initialized** using the [carousel constructor method](#methods). Without initialization, some of the event listeners (specifically, the events needed touch/swipe support) will not be registered until a user has explicitly activated a control or indicator.
+- **Initialize a non-autoplaying carousel to enable touch and keyboard controls immediately.** If you skip this step, a click on a carousel control or indicator creates the instance and registers its listeners.
 
   The only exception are [autoplaying carousels](#autoplaying-carousels) with the `data-bs-ride="carousel"` attribute as these are initialized automatically on page load. If you’re using autoplaying carousels with the data attribute, **don’t explicitly initialize the same carousels with the constructor method.**
 
@@ -349,6 +349,10 @@ Call carousel manually with:
 const carousel = new bootstrap.Carousel('#myCarousel')
 ```
 
+<Callout type="info">
+`Carousel.getInstance('#myCarousel')` returns `null` until an instance exists. Bootstrap initializes carousels with `data-bs-ride="carousel"` on the window's `load` event. For other carousels, initialize them yourself or use `getOrCreateInstance` when you need the instance. Clicking a carousel control or indicator also creates the instance.
+</Callout>
+
 ### Options
 
 <JsDataAttributes />
@@ -410,6 +414,19 @@ All carousel events are fired at the carousel itself (i.e. at the `<div class="c
 | `slid.bs.carousel` | Fired when the carousel has completed its slide transition. |
 | `slide.bs.carousel` | Fires immediately when the `slide` instance method is invoked. |
 </BsTable>
+
+<Callout type="info">
+Call `event.preventDefault()` in a `slide.bs.carousel` handler to cancel that slide. To let a slide finish and then stop automatic cycling, call `pause()` after the `slid.bs.carousel` handlers return. This lets Bootstrap finish any restart of the timer triggered by the slide or its control.
+
+```js
+const carouselElement = document.getElementById('myCarousel')
+
+carouselElement.addEventListener('slid.bs.carousel', () => {
+  const carousel = bootstrap.Carousel.getInstance(carouselElement)
+  setTimeout(() => carousel.pause())
+})
+```
+</Callout>
 
 ```js
 const myCarousel = document.getElementById('myCarousel')
