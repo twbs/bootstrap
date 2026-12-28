@@ -169,9 +169,9 @@ class Carousel extends BaseComponent {
 
     if (this._playing) {
       this.cycle()
+    } else {
+      this._updatePlayPauseControl()
     }
-
-    this._updatePlayPauseControl()
   }
 
   // Getters
@@ -204,16 +204,17 @@ class Carousel extends BaseComponent {
   }
 
   pause(): void {
-    this._clearInterval()
-    // Freeze the indicator progress fill; it resets to empty until cycling
-    // resumes and `_scheduleAutoplay` restarts it from scratch.
-    this._element.classList.remove(CLASS_NAME_PLAYING)
+    this._playing = false
+    this._stopCycling()
+    this._updatePlayPauseControl()
   }
 
   cycle(): void {
+    this._playing = true
     this._clearInterval()
     this._scheduleAutoplay()
     this._element.classList.add(CLASS_NAME_PLAYING)
+    this._updatePlayPauseControl()
   }
 
   to(index: number | string): void {
@@ -323,7 +324,8 @@ class Carousel extends BaseComponent {
     }
 
     if (this._config.pause === 'hover') {
-      EventHandler.on(this._element, EVENT_MOUSEENTER, () => this.pause())
+      // Hover stops the timer and the progress fill, but keeps autoplay enabled.
+      EventHandler.on(this._element, EVENT_MOUSEENTER, () => this._stopCycling())
       EventHandler.on(this._element, EVENT_MOUSELEAVE, () => this._maybeEnableCycle())
     }
 
@@ -830,6 +832,11 @@ class Carousel extends BaseComponent {
     return Number.isNaN(interval) ? this._config.interval : interval
   }
 
+  protected _stopCycling(): void {
+    this._clearInterval()
+    this._element.classList.remove(CLASS_NAME_PLAYING)
+  }
+
   protected _maybeEnableCycle(): void {
     if (!this._playing) {
       return
@@ -840,9 +847,7 @@ class Carousel extends BaseComponent {
 
   // Turn autoplay off for good once the user interacts with the carousel
   _pauseFromInteraction(): void {
-    this._playing = false
     this.pause()
-    this._updatePlayPauseControl()
   }
 
   _togglePlayPause(): void {
@@ -851,9 +856,7 @@ class Carousel extends BaseComponent {
       return
     }
 
-    this._playing = true
     this.cycle()
-    this._updatePlayPauseControl()
   }
 
   protected _updatePlayPauseControl(): void {
