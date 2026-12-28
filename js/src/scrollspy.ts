@@ -145,6 +145,14 @@ class ScrollSpy extends BaseComponent {
   // Public
   refresh(): void {
     this._initializeTargetsAndObservables()
+
+    // Keep the active section across gaps only while we still track it.
+    if (this._lastActive && !this._linkBySection.has(this._lastActive)) {
+      this._lastActive = null
+      this._activeTarget = null
+      this._clearActiveClass(this._config.target as HTMLElement)
+    }
+
     this._maybeEnableSmoothScroll()
 
     // (Re)build the activation observer.
