@@ -239,6 +239,27 @@ $card-tokens: defaults(
       min-width: 0;
     }
 
+    // Let images with a `height` attribute stretch too, and crop them instead of
+    // distorting them.
+    > :is(.card-img-start, .card-img-end) {
+      height: auto;
+      object-fit: cover;
+    }
+
+    // Keep at least half of the row for the body next to an image, so that a large
+    // image shrinks instead of the text. Rows with several bodies size themselves.
+    &:not(:has(> .card-body ~ .card-body)) {
+      > .card-img-start + .card-body,
+      > .card-body:has(+ .card-img-end) {
+        flex-basis: 0;
+        min-width: 50%;
+      }
+
+      > :is(.card-img-start, .card-img-end) {
+        min-width: 0;
+      }
+    }
+
     > :is(.card-img-start, .card-img-end, .card-body, .list-group) {
       + :is(.card-body, .card-img-end, .list-group) {
         border-block-start: 0;
