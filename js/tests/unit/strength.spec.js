@@ -222,6 +222,30 @@ describe('Strength', () => {
       expect(strength.getStrength()).toEqual('good')
     })
 
+    it('should count lowercase and uppercase letters from any script', () => {
+      fixtureEl.innerHTML = getStrengthHtml()
+
+      const strengthEl = fixtureEl.querySelector('.strength')
+      const passwordInput = fixtureEl.querySelector('input[type="password"]')
+      const strength = new Strength(strengthEl, { thresholds: [0, 1, 2] })
+
+      for (const value of ['a', 'é', 'я', 'ω', 'A', 'É', 'Я', 'Ω']) {
+        passwordInput.value = value
+        passwordInput.dispatchEvent(createEvent('input'))
+
+        expect(strength.getStrength()).toEqual('fair')
+      }
+
+      passwordInput.value = 'яЯ'
+      passwordInput.dispatchEvent(createEvent('input'))
+      expect(strength.getStrength()).toEqual('good')
+
+      // These scripts have no letter case
+      passwordInput.value = '密碼עבר'
+      passwordInput.dispatchEvent(createEvent('input'))
+      expect(strength.getStrength()).toBeNull()
+    })
+
     it('should count punctuation, symbols, and spaces as special characters', () => {
       fixtureEl.innerHTML = getStrengthHtml()
 
