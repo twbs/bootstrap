@@ -427,6 +427,31 @@ describe('Tooltip', () => {
         tooltipEl.click()
       })
     })
+
+    it('should hide a delegated tooltip on the second click when trigger is "click focus"', () => {
+      return new Promise(resolve => {
+        fixtureEl.innerHTML = '<button type="button" title="Another tooltip">Button</button>'
+
+        const tooltipEl = fixtureEl.querySelector('button')
+        new Tooltip(fixtureEl, { // eslint-disable-line no-new
+          selector: 'button',
+          trigger: 'click focus'
+        })
+
+        tooltipEl.addEventListener('shown.bs.tooltip', () => {
+          tooltipEl.click()
+          tooltipEl.click()
+        })
+
+        tooltipEl.addEventListener('hidden.bs.tooltip', () => {
+          expect(document.activeElement).toBe(tooltipEl)
+          Tooltip.getInstance(fixtureEl).dispose()
+          resolve()
+        })
+
+        tooltipEl.focus()
+      })
+    })
   })
 
   describe('dispose', () => {
