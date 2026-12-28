@@ -68,6 +68,35 @@ describe('Combobox editor', () => {
     expect(document.activeElement).toBe(x.input)
   })
 
+  it('should stop checking styles after the first available suggestion when typing', () => {
+    const x = make()
+    const group = document.createElement('div')
+    group.hidden = true
+    x.items[0].before(group)
+    group.append(x.items[0])
+    const styles = spyOn(window, 'getComputedStyle').and.callThrough()
+
+    type(x.input, 'Label')
+
+    expect(x.menu).toHaveClass('show')
+    expect(styles).toHaveBeenCalledWith(x.items[1])
+    expect(styles).not.toHaveBeenCalledWith(x.items[2])
+  })
+
+  it('should respect custom suggestion filters when typing and opening the menu', async () => {
+    const x = make()
+    const getItems = instance._getVisibleItems.bind(instance)
+    instance._getVisibleItems = (...args) => getItems(...args).slice(1)
+
+    type(x.input, 'Label 0')
+    expect(x.menu).not.toHaveClass('show')
+    await instance.show()
+    expect(x.menu).not.toHaveClass('show')
+
+    type(x.input, 'Label')
+    expect(x.menu).toHaveClass('show')
+  })
+
   it('should filter from the visible editor and retain query through Menu transitions', async () => {
     const x = make()
     type(x.input, 'Label 1')
