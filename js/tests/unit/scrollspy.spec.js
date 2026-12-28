@@ -881,6 +881,48 @@ describe('ScrollSpy', () => {
 
       expect(spy).toHaveBeenCalled()
     })
+
+    it('should keep the active section across a gap only until it is removed', () => {
+      fixtureEl.innerHTML = [
+        '<nav><a href="#one">One</a><a href="#two">Two</a></nav>',
+        '<div class="content"><div id="one">One</div><div id="two">Two</div></div>'
+      ].join('')
+
+      const nav = fixtureEl.querySelector('nav')
+      const second = fixtureEl.querySelector('#two')
+      const scrollSpy = new ScrollSpy(fixtureEl.querySelector('.content'), { target: nav })
+
+      scrollSpy._intersecting.add(second)
+      scrollSpy._computeActive()
+      scrollSpy.refresh()
+      scrollSpy._computeActive()
+      expect(nav.querySelector('[href="#two"]')).toHaveClass('active')
+
+      second.remove()
+      scrollSpy.refresh()
+      scrollSpy._computeActive()
+      expect(nav.querySelector('[href="#one"]')).toHaveClass('active')
+      expect(nav.querySelector('[href="#two"]')).not.toHaveClass('active')
+    })
+
+    it('should clear the active link when the last section is hidden and reactivate it when shown', () => {
+      fixtureEl.innerHTML = getDummyFixture()
+
+      const section = fixtureEl.querySelector('#div-jsm-1')
+      const link = fixtureEl.querySelector('#li-jsm-1')
+      const scrollSpy = new ScrollSpy(fixtureEl.querySelector('.content'))
+      scrollSpy._computeActive()
+      expect(link).toHaveClass('active')
+
+      section.hidden = true
+      scrollSpy.refresh()
+      expect(link).not.toHaveClass('active')
+
+      section.hidden = false
+      scrollSpy.refresh()
+      scrollSpy._computeActive()
+      expect(link).toHaveClass('active')
+    })
   })
 
   describe('dispose', () => {
