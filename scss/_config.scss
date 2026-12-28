@@ -134,9 +134,6 @@ $breakpoints: (
 ) !default;
 // scss-docs-end breakpoints
 
-// @include _assert-ascending($breakpoints, "$breakpoints");
-// @include _assert-starts-at-zero($breakpoints, "$breakpoints");
-
 // Grid columns
 //
 // Set the number of columns and specify the width of the gutters.
