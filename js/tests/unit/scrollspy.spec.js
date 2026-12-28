@@ -1217,6 +1217,7 @@ describe('ScrollSpy', () => {
 
     for (const [description, containerStyle, wrapperStyle] of [
       ['a positioned container', 'position: relative', ''],
+      ['a positioned container with a border', 'position: relative; border-top: 8px solid', ''],
       ['a positioned wrapper', '', 'position: relative'],
       ['a positioned container and wrapper', 'position: relative', 'position: relative']
     ]) {

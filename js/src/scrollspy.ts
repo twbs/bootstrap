@@ -391,7 +391,9 @@ class ScrollSpy extends BaseComponent {
       // `offsetTop` counts from the nearest positioned ancestor, so measure the distance itself.
       // For `<body>`, measure from the top of the page, because `<body>` can have a margin.
       const start = this._element === document.body ? -window.scrollY : this._element.getBoundingClientRect().top
-      const height = section.getBoundingClientRect().top - start + (this._rootElement ? currentTop : 0)
+      // `scrollTop` counts from below the top border of the container (`clientTop`).
+      const offset = this._rootElement ? currentTop - scroller.clientTop : 0
+      const height = section.getBoundingClientRect().top - start + offset
       // The scroll can end before the section reaches the top, for example at a short last section.
       const endTop = Math.min(Math.max(height, 0), scroller.scrollHeight - scroller.clientHeight)
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
