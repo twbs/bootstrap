@@ -624,9 +624,11 @@ class Datepicker extends BaseComponent {
     }
 
     this._onReset = event => {
+      // The browser clears the event target after dispatch inside a shadow root.
+      const { target } = event
       const timeout = setTimeout(() => {
         this._resetTimeouts.delete(timeout)
-        if (!event.defaultPrevented && this._calendar && event.target === this._form) {
+        if (!event.defaultPrevented && this._calendar && target === this._form) {
           this.setSelectedDates(this._initialDates)
         }
       }, 0)
