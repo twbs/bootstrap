@@ -708,7 +708,7 @@ describe('ScrollSpy', () => {
       })
     })
 
-    it('updates the URL hash and moves focus to the section when a smooth-scroll settles', () => {
+    it('preserves history state when updating the hash and focus after a smooth scroll', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = [
           '<nav class="navbar"><ul class="nav">',
@@ -725,6 +725,8 @@ describe('ScrollSpy', () => {
         const section2 = fixtureEl.querySelector('#div-2')
         const scrollSpy = new ScrollSpy(contentEl, { target: '.navbar', smoothScroll: true })
 
+        const state = { key: 'reports', idx: 3 }
+        spyOnProperty(window.history, 'state', 'get').and.returnValue(state)
         const replaceSpy = spyOn(window.history, 'replaceState')
         const focusSpy = spyOn(section2, 'focus').and.callThrough()
 
@@ -733,7 +735,7 @@ describe('ScrollSpy', () => {
         scrollSpy._pendingNavigation = { hash: '#div-2', section: section2 }
         scrollSpy._onSettle()
 
-        expect(replaceSpy).toHaveBeenCalledWith(null, '', '#div-2')
+        expect(replaceSpy).toHaveBeenCalledWith(state, '', '#div-2')
         expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
         expect(section2.getAttribute('tabindex')).toEqual('-1')
         expect(scrollSpy._pendingNavigation).toBeNull()
