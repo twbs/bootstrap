@@ -475,7 +475,7 @@ class ScrollSpy extends BaseComponent {
     // Restore the URL hash (without adding a history entry) now that we've
     // arrived, and move focus to the section for keyboard/AT users.
     if (window.history?.replaceState) {
-      window.history.replaceState(null, '', hash)
+      window.history.replaceState(window.history.state, '', hash)
     }
 
     if (!section.hasAttribute('tabindex')) {
