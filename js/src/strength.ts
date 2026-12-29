@@ -176,12 +176,12 @@ class Strength extends BaseComponent {
       score += weights.extraLength
     }
 
-    // Character variety
-    if (/[a-z]/.test(password)) {
+    // Character variety. Count lowercase and uppercase letters from any script
+    if (/\p{Ll}/u.test(password)) {
       score += weights.lowercase
     }
 
-    if (/[A-Z]/.test(password)) {
+    if (/\p{Lu}/u.test(password)) {
       score += weights.uppercase
     }
 
