@@ -201,6 +201,21 @@ describe('Datepicker browser interactions', () => {
     expect(new FormData(host.querySelector('form')).get('date')).toBe('2026-06-10')
   })
 
+  it('resets the selection and submitted date in a shadow root', async () => {
+    const root = host.attachShadow({ mode: 'open' })
+    root.innerHTML = formHtml
+    const form = root.querySelector('form')
+    const input = form.querySelector('input')
+    const picker = new Datepicker(input, { locale: 'en-GB' })
+    pickers.push(picker)
+    picker.setSelectedDates(['2026-12-06'])
+
+    form.reset()
+    await vi.waitFor(() => expect(picker.getSelectedDates()).toEqual(['2026-10-05']))
+    expect(input.value).toBe('05/10/2026')
+    expect(new FormData(form).getAll('date')).toEqual(['2026-10-05', 'other'])
+  })
+
   it('opens a prefilled field on first keyboard focus with a visible calendar', async () => {
     const { input, picker, popup } = make('<input data-bs-toggle="datepicker" value="2026-10-05"><button>Next</button>')
     await userEvent.tab()
