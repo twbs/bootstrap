@@ -801,6 +801,23 @@ describe('Carousel', () => {
       expect(fixtureEl.querySelector('#next').disabled).toBeTrue()
     })
 
+    it('should keep focus on the enabled control when moving between two slides', () => {
+      fixtureEl.innerHTML = controlsMarkup({ slides: 2 })
+      const carouselEl = fixtureEl.querySelector('#myCarousel')
+      carouselEl.classList.add('carousel-fade')
+
+      const carousel = new Carousel(carouselEl, { ends: 'stop' })
+      const prev = fixtureEl.querySelector('#prev')
+      const next = fixtureEl.querySelector('#next')
+
+      next.focus()
+      carousel.next()
+      expect(document.activeElement).toEqual(prev)
+
+      carousel.prev()
+      expect(document.activeElement).toEqual(next)
+    })
+
     it('should move focus off a control that becomes disabled', () => {
       fixtureEl.innerHTML = controlsMarkup()
 
