@@ -160,6 +160,40 @@ describe('Dialog and Drawer scroll locking', () => {
     expect(root.style.paddingRight).toBe('')
   })
 
+  it('restores scrolling when a dialog is removed inside a shadow root', async () => {
+    const dialog = create()
+    const shadow = container.attachShadow({ mode: 'open' })
+    shadow.append(dialog._element)
+
+    await dialog.show()
+    expect(root.style.paddingRight).toBe('20px')
+    dialog._element.remove()
+
+    await vi.waitFor(() => expect(root.classList.contains('dialog-open')).toBe(false))
+    expect(root.style.paddingRight).toBe('')
+  })
+
+  it('cleans up a detached nested shadow host while another dialog holds the lock', async () => {
+    const dialog = create()
+    const drawer = create(Drawer)
+    const host = document.createElement('div')
+    const nested = document.createElement('div')
+    container.append(host)
+    host.attachShadow({ mode: 'open' }).append(nested)
+    nested.attachShadow({ mode: 'closed' }).append(drawer._element)
+    const hidden = vi.fn()
+    drawer._element.addEventListener('hidden.bs.drawer', hidden)
+
+    await dialog.show()
+    await drawer.show()
+    nested.remove()
+
+    await vi.waitFor(() => expect(hidden).toHaveBeenCalledOnce())
+    expect(root.classList.contains('dialog-open')).toBe(true)
+    await dialog.hide()
+    expect(root.classList.contains('dialog-open')).toBe(false)
+  })
+
   it('restores spacing when the dialog closes through its native API', async () => {
     const dialog = create()
     await dialog.show()
