@@ -10,6 +10,13 @@ import SelectorEngine from '../dom/selector-engine.js'
 const CLASS_NAME_OPEN = 'dialog-open'
 const SELECTOR_FIXED_CONTENT = '.fixed-top, .fixed-bottom, .is-fixed'
 
+const observerOptions = {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ['open']
+}
+
 const owners = new Map<HTMLDialogElement, (() => void) | undefined>()
 let restore: (() => void) | null = null
 let observer: MutationObserver | null = null
@@ -61,11 +68,25 @@ const lockScroll = (owner: HTMLDialogElement, onDetach?: () => void): void => {
   }
 
   owners.set(owner, onDetach)
+
+  // Native removal can end the modal without firing close.
+  const root = document.documentElement
+  if (!observer) {
+    observer = new MutationObserver(releaseUnusedLock)
+    observer.observe(root, observerOptions)
+  }
+
+  // A document observer cannot see a dialog or host removed inside a shadow tree.
+  let tree = owner.getRootNode()
+  while (tree instanceof ShadowRoot) {
+    observer.observe(tree, observerOptions)
+    tree = tree.host.getRootNode()
+  }
+
   if (owners.size > 1) {
     return
   }
 
-  const root = document.documentElement
   const alreadyLocked = root.classList.contains(CLASS_NAME_OPEN)
   const initialWidth = root.offsetWidth
   const viewportWidth = root.clientWidth
@@ -119,15 +140,6 @@ const lockScroll = (owner: HTMLDialogElement, onDetach?: () => void): void => {
       root.classList.remove(CLASS_NAME_OPEN)
     }
   }
-
-  // Native removal can end the modal without firing close.
-  observer = new MutationObserver(releaseUnusedLock)
-  observer.observe(root, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['open']
-  })
 }
 
 const unlockScroll = (owner: HTMLDialogElement): void => {
