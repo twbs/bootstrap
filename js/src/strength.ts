@@ -19,6 +19,8 @@ const DATA_KEY = 'bs.strength'
 const EVENT_KEY = `.${DATA_KEY}`
 const DATA_API_KEY = '.data-api'
 
+const EVENT_INPUT = `input${EVENT_KEY}`
+const EVENT_CHANGE = `change${EVENT_KEY}`
 const EVENT_STRENGTH_CHANGE = `strengthChange${EVENT_KEY}`
 
 const SELECTOR_DATA_STRENGTH = '[data-bs-strength]'
@@ -76,6 +78,7 @@ class Strength extends BaseComponent {
   protected declare _segments: HTMLElement[]
   protected declare _textElement: HTMLElement | null
   protected declare _currentStrength: string | null
+  protected declare _updateHandler: () => void
 
   constructor(element?: string | Element | null, config?: Partial<StrengthConfig> | null) {
     super(element, config)
@@ -115,7 +118,8 @@ class Strength extends BaseComponent {
   }
 
   override dispose(): void {
-    EventHandler.off(this._input, EVENT_KEY)
+    EventHandler.off(this._input, EVENT_INPUT, this._updateHandler)
+    EventHandler.off(this._input, EVENT_CHANGE, this._updateHandler)
     super.dispose()
   }
 
@@ -133,8 +137,9 @@ class Strength extends BaseComponent {
   }
 
   protected _addEventListeners(): void {
-    EventHandler.on(this._input, `input${EVENT_KEY}`, () => this._evaluate())
-    EventHandler.on(this._input, `change${EVENT_KEY}`, () => this._evaluate())
+    this._updateHandler = () => this._evaluate()
+    EventHandler.on(this._input, EVENT_INPUT, this._updateHandler)
+    EventHandler.on(this._input, EVENT_CHANGE, this._updateHandler)
   }
 
   protected _evaluate(): void {

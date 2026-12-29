@@ -511,6 +511,24 @@ describe('Strength', () => {
       expect(Strength.getInstance(strengthEl)).toBeNull()
     })
 
+    it('should keep another meter on the same input up to date', () => {
+      fixtureEl.innerHTML = `${getStrengthHtml()}<div class="strength-bar"></div>`
+
+      const input = fixtureEl.querySelector('input')
+      const meter = new Strength(fixtureEl.querySelector('.strength'))
+      const bar = new Strength(fixtureEl.querySelector('.strength-bar'), { input })
+
+      meter.dispose()
+
+      input.value = 'abc'
+      input.dispatchEvent(createEvent('input'))
+      expect(bar.getStrength()).toEqual('weak')
+
+      input.value = ''
+      input.dispatchEvent(createEvent('change'))
+      expect(bar.getStrength()).toBeNull()
+    })
+
     it('should remove component listeners and keep consumer listeners', () => {
       fixtureEl.innerHTML = getStrengthHtml()
 
