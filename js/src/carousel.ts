@@ -694,8 +694,14 @@ class Carousel extends BaseComponent {
       atEnd = this._activeIndex >= last
     }
 
-    this._setControlsDisabled(this._prevControls, atStart)
-    this._setControlsDisabled(this._nextControls, atEnd)
+    // Enable the opposite control before moving focus directly from one end to the other.
+    if (atStart) {
+      this._setControlsDisabled(this._nextControls, atEnd)
+      this._setControlsDisabled(this._prevControls, true)
+    } else {
+      this._setControlsDisabled(this._prevControls, false)
+      this._setControlsDisabled(this._nextControls, atEnd)
+    }
   }
 
   protected _setControlsDisabled(controls: HTMLButtonElement[], disabled: boolean): void {
