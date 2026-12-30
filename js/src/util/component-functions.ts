@@ -8,7 +8,7 @@
 import type BaseComponent from '../base-component.js'
 import EventHandler, { type BootstrapEvent } from '../dom/event-handler.js'
 import SelectorEngine from '../dom/selector-engine.js'
-import { isDisabled } from './index.js'
+import { callSafely, isDisabled } from './index.js'
 
 interface EventActionData {
   targets: HTMLElement[]
@@ -76,12 +76,13 @@ const eventAction = (onEvent: string, stringSelector: string, callback: (data: E
 // Data APIs start on `DOMContentLoaded`, which has already fired when Bootstrap loads after the
 // page (an `import()` once the page is shown, a playground like StackBlitz that runs its script
 // last), so the callback also runs right away once the document is parsed. A script deferred to
-// the end of parsing runs it both times: the callback must be safe to repeat.
+// the end of parsing runs it both times: the callback must be safe to repeat. The call made
+// right away runs while the module loads, so an error in it must not stop the module.
 const onDocumentReady = (eventName: string, callback: () => void): void => {
   EventHandler.on(document, eventName, callback)
 
   if (document.readyState !== 'loading') {
-    callback()
+    callSafely(callback)
   }
 }
 

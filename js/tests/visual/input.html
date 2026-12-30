@@ -71,6 +71,17 @@
           <input type="date" class="form-control">
         </div>
       </div>
+
+      <h2>Input group with a form adorn</h2>
+      <p>Tab into the amount field and check that its focus ring is visible along the shared edge with the unit field.</p>
+
+      <div class="input-group mb-3">
+        <label class="form-control form-adorn">
+          <span class="form-adorn-text" aria-hidden="true">$</span>
+          <input type="text" class="form-ghost" inputmode="decimal" aria-label="Amount">
+        </label>
+        <input type="text" class="form-control" value="USD" aria-label="Unit">
+      </div>
     </div>
 
     <script src="../../../dist/js/bootstrap.bundle.js" type="module"></script>

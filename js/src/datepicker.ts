@@ -746,7 +746,6 @@ class Datepicker extends BaseComponent {
   }
 
   protected _syncPopupState(self: Calendar): void {
-    this._normalizeRangeDates(self)
     const popup = self.context.mainElement
     if (!this._isInline) {
       popup.dataset.vcInput = ''
@@ -1227,13 +1226,6 @@ class Datepicker extends BaseComponent {
     return calendarOptions
   }
 
-  protected _normalizeRangeDates(self: Calendar): void {
-    // VCP can represent a cleared range as two undefined entries.
-    if (this._config.selectionMode === 'multiple-ranged' && self.context.selectedDates.length && !self.context.selectedDates[0]) {
-      self.context.selectedDates.length = 0
-    }
-  }
-
   protected _cancelPendingRange(): void {
     if (!this._pendingRange || !this._calendar) {
       return
@@ -1245,7 +1237,6 @@ class Datepicker extends BaseComponent {
   }
 
   protected _handleDateClick(self: Calendar, event: MouseEvent): void {
-    this._normalizeRangeDates(self)
     const selectedDates = [...self.context.selectedDates]
     if (this._config.selectionMode === 'multiple-ranged') {
       if (selectedDates.length === 1) {

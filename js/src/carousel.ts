@@ -792,13 +792,18 @@ class Carousel extends BaseComponent {
     const interval = this._itemInterval(index)
     // Expose the wait so the active indicator's CSS fill matches it.
     this._element.style.setProperty(PROPERTY_INTERVAL, `${interval}ms`)
-    this._interval = setTimeout(() => {
+    const timer = setTimeout(() => {
       // Capture the slide the advance lands on *before* navigating: the active
       // index only updates once the scroll settles (asynchronously), so reading
       // it after `nextWhenVisible()` would schedule the next wait from the slide
       // we're leaving — making per-item `data-bs-interval`s lag by one slide.
       const upcoming = this._upcomingIndex()
       this.nextWhenVisible()
+
+      // A `slide` listener may have called `pause()` or `cycle()`; respect that.
+      if (this._interval !== timer) {
+        return
+      }
 
       // Nothing comes after the last slide when `ends: 'stop'`; stop cycling
       // instead of re-arming a timer that can never advance.
@@ -809,6 +814,7 @@ class Carousel extends BaseComponent {
 
       this._scheduleAutoplay(upcoming)
     }, interval)
+    this._interval = timer
   }
 
   // The slide the next autoplay tick will rest on, derived from the live scroll

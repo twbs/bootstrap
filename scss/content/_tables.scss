@@ -243,6 +243,10 @@ $table-striped-columns-order: even !default;
           border: 0;
         }
 
+        > thead + tbody.table-group-divider {
+          border-block-start-width: 0;
+        }
+
         > tbody > tr {
           display: block;
           padding-block: var(--table-cell-padding-y);

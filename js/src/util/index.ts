@@ -208,6 +208,17 @@ const execute = <T = any>(possibleCallback: T | ((...functionArgs: any[]) => T),
   return typeof possibleCallback === 'function' ? (possibleCallback as any).call(...args) : (defaultValue as T)
 }
 
+// Calls a function and reports the error that it throws, as the browser does for an event
+// listener. Use it for a call that a module makes while it loads: an error thrown there stops
+// the module and each module that imports it.
+const callSafely = (callback: () => void): void => {
+  try {
+    callback()
+  } catch (error) {
+    reportError(error)
+  }
+}
+
 const executeAfterTransition = (callback: () => void, transitionElement: Element, waitForTransition = true): (() => void) | undefined => {
   if (!waitForTransition) {
     execute(callback)
@@ -265,6 +276,7 @@ const getNextActiveElement = <T>(list: T[], activeElement: T, shouldGetNext: boo
 }
 
 export {
+  callSafely,
   execute,
   executeAfterTransition,
   findShadowRoot,
