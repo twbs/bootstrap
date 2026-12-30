@@ -461,6 +461,41 @@ describe('Util', () => {
     })
   })
 
+  describe('callSafely', () => {
+    it('should call the function', () => {
+      const spy = jasmine.createSpy('spy')
+
+      Util.callSafely(spy)
+
+      expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should report the error that the function throws instead of throwing it', () => {
+      const error = new TypeError('failed')
+      const reportSpy = spyOn(window, 'reportError')
+
+      expect(() => Util.callSafely(() => {
+        throw error
+      })).not.toThrow()
+      expect(reportSpy).toHaveBeenCalledTimes(1)
+      expect(reportSpy).toHaveBeenCalledWith(error)
+    })
+
+    it('should send the error to the error event of window', () => {
+      const error = new TypeError('failed')
+      const listener = jasmine.createSpy('listener').and.callFake(event => event.preventDefault())
+      window.addEventListener('error', listener)
+
+      Util.callSafely(() => {
+        throw error
+      })
+      window.removeEventListener('error', listener)
+
+      expect(listener).toHaveBeenCalledTimes(1)
+      expect(listener.calls.argsFor(0)[0].error).toBe(error)
+    })
+  })
+
   describe('executeAfterTransition', () => {
     it('should immediately execute a function when waitForTransition parameter is false', () => {
       const el = document.createElement('div')

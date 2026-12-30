@@ -37,7 +37,7 @@ Add `.animation-none` to set `animation: none`, which stops any running keyframe
 
 Add `.animation-shake` to play a brief horizontal shake once. It pairs well with invalid form feedback—apply it to a field (or toggle it via JavaScript when validation fails) to draw attention to what needs fixing.
 
-<Example code={`<input type="text" class="form-control is-invalid animation-shake" id="motionShakeDemo" value="Not quite right">`}>
+<Example code={`<input type="text" class="form-control is-invalid animation-shake" id="motionShakeDemo" value="Not quite right" aria-label="Example invalid input">`}>
   <button type="button" class="btn btn-xs fg-secondary bg-transparent" data-bd-replay="#motionShakeDemo" slot="actions"><svg class="bi" aria-hidden="true"><use href="#arrow-counterclockwise" /></svg>Replay</button>
 </Example>
 

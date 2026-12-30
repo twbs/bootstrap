@@ -208,7 +208,18 @@ const execute = <T = any>(possibleCallback: T | ((...functionArgs: any[]) => T),
   return typeof possibleCallback === 'function' ? (possibleCallback as any).call(...args) : (defaultValue as T)
 }
 
-const executeAfterTransition = (callback: () => void, transitionElement: Element, waitForTransition = true): void => {
+// Calls a function and reports the error that it throws, as the browser does for an event
+// listener. Use it for a call that a module makes while it loads: an error thrown there stops
+// the module and each module that imports it.
+const callSafely = (callback: () => void): void => {
+  try {
+    callback()
+  } catch (error) {
+    reportError(error)
+  }
+}
+
+const executeAfterTransition = (callback: () => void, transitionElement: Element, waitForTransition = true): (() => void) | undefined => {
   if (!waitForTransition) {
     execute(callback)
     return
@@ -217,24 +228,23 @@ const executeAfterTransition = (callback: () => void, transitionElement: Element
   const durationPadding = 5
   const emulatedDuration = getTransitionDurationFromElement(transitionElement) + durationPadding
 
-  let called = false
-
   const handler = ({ target }: Event): void => {
     if (target !== transitionElement) {
       return
     }
 
-    called = true
-    transitionElement.removeEventListener(TRANSITION_END, handler)
+    cancel()
     execute(callback)
   }
 
   transitionElement.addEventListener(TRANSITION_END, handler)
-  setTimeout(() => {
-    if (!called) {
-      triggerTransitionEnd(transitionElement)
-    }
-  }, emulatedDuration)
+  const timeout = setTimeout(() => triggerTransitionEnd(transitionElement), emulatedDuration)
+  const cancel = () => {
+    clearTimeout(timeout)
+    transitionElement.removeEventListener(TRANSITION_END, handler)
+  }
+
+  return cancel
 }
 
 /**
@@ -266,6 +276,7 @@ const getNextActiveElement = <T>(list: T[], activeElement: T, shouldGetNext: boo
 }
 
 export {
+  callSafely,
   execute,
   executeAfterTransition,
   findShadowRoot,

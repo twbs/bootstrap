@@ -131,6 +131,24 @@ describe('Plugin functions', () => {
       expect(spy).toHaveBeenCalledTimes(1)
     })
 
+    it('should report an error from the callback that it runs right away', () => {
+      const error = new TypeError('failed to start')
+      const reportSpy = spyOn(window, 'reportError')
+      const spy = jasmine.createSpy('spy').and.callFake(() => {
+        if (spy.calls.count() === 1) {
+          throw error
+        }
+      })
+
+      expect(() => onDocumentReady('DOMContentLoaded.ready-test', spy)).not.toThrow()
+      expect(reportSpy).toHaveBeenCalledTimes(1)
+      expect(reportSpy).toHaveBeenCalledWith(error)
+
+      document.dispatchEvent(createEvent('DOMContentLoaded'))
+
+      expect(spy).toHaveBeenCalledTimes(2)
+    })
+
     it('should still run the callback on later events', () => {
       const spy = jasmine.createSpy('spy')
 
