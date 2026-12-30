@@ -493,10 +493,12 @@ class ScrollSpy extends BaseComponent {
     this._sectionByLink = new Map()
 
     const targetLinks = SelectorEngine.find<HTMLAnchorElement>(SELECTOR_TARGET_LINKS, this._config.target as HTMLElement)
+    const pageUrl = document.URL.split('#')[0]
     const seen = new Set()
 
     for (const anchor of targetLinks) {
-      if (!anchor.hash || isDisabled(anchor)) {
+      // Another page can use the same section ID. Compare the resolved URLs without the fragment.
+      if (!anchor.hash || anchor.href.split('#')[0] !== pageUrl || isDisabled(anchor)) {
         continue
       }
 

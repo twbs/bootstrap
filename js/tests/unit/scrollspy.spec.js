@@ -1098,6 +1098,41 @@ describe('ScrollSpy', () => {
       expect(onSpy).toHaveBeenCalledWith(target, 'click.bs.scrollspy', '[href]', jasmine.any(Function))
     })
 
+    it('should leave links to other documents alone when their fragments match a local section', () => {
+      fixtureEl.innerHTML = getDummyFixture()
+
+      const local = fixtureEl.querySelector('a')
+      const target = fixtureEl.querySelector('nav')
+      const section = fixtureEl.querySelector('#div-jsm-1')
+      const links = ['/other#div-jsm-1', '?page=other#div-jsm-1', 'https://example.com/#div-jsm-1'].map(href => {
+        const link = document.createElement('a')
+        link.href = href
+        target.append(link)
+        return link
+      })
+      const scrollSpy = new ScrollSpy(fixtureEl.querySelector('.content'), { smoothScroll: true })
+
+      for (const link of links) {
+        const click = new Event('click', { bubbles: true, cancelable: true })
+        link.dispatchEvent(click)
+        expect(click.defaultPrevented).toBeFalse()
+      }
+
+      expect(scrollSpy._linkBySection.get(section)).toBe(local)
+
+      const updatedLink = links[0]
+      const otherPage = updatedLink.href
+      updatedLink.href = local.href
+      scrollSpy.refresh()
+      expect(scrollSpy._linkBySection.get(section)).toBe(updatedLink)
+
+      updatedLink.href = otherPage
+      scrollSpy.refresh()
+      expect(scrollSpy._sectionByLink.has(updatedLink)).toBeFalse()
+      expect(scrollSpy._linkBySection.get(section)).toBe(local)
+      scrollSpy.dispose()
+    })
+
     it('should not smoothScroll to element if it not handles a scrollspy section', () => {
       fixtureEl.innerHTML = [
         '<nav id="navBar" class="navbar">',
