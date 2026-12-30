@@ -7,7 +7,7 @@ toc: true
 Utilize our source Sass files to take advantage of variables, maps, mixins, and more.
 
 <Callout type="warning">
-Sass deprecation warnings are shown when compiling source Sass files with the latest versions of Dart Sass. This does not prevent compilation or usage of Bootstrap. We’re [working on a long-term fix]([[config:repo]]/issues/40962), but in the meantime these deprecation notices can be ignored.
+Use Dart Sass 1.x to compile Bootstrap 5. Dart Sass 2 removed color functions that Bootstrap 5 uses. You can ignore the [deprecation warnings]([[config:repo]]/issues/40962) from Dart Sass 1.x.
 </Callout>
 
 ## File structure
@@ -98,7 +98,7 @@ We like to use the CLI to compile our Sass, but you can use whichever method you
 
 ```sh
 # Install Sass globally
-npm install -g sass
+npm install -g sass@1
 
 # Watch your custom Sass for changes and compile it to CSS
 sass --watch ./scss/custom.scss ./css/custom.css
