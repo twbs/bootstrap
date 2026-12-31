@@ -138,7 +138,11 @@ class Strength extends BaseComponent {
   }
 
   protected _evaluate(): void {
-    const password = this._input!.value
+    if (!this._input) {
+      return
+    }
+
+    const password = this._input.value
     const score = this._calculateScore(password)
     const strength = this._scoreToStrength(score)
 
