@@ -1136,11 +1136,11 @@ class Datepicker extends BaseComponent {
       direction = Math.sign(step)
     }
 
-    this._focusNavigationDate(date, direction, target)
+    this._focusNavigationDate(date, direction, target, week)
     return true
   }
 
-  protected _focusNavigationDate(date: Date, direction: number, target: HTMLElement): void {
+  protected _focusNavigationDate(date: Date, direction: number, target: HTMLElement, week = false): void {
     const calendar = this._calendar!
     const { displayDateMin, displayDateMax } = calendar.context
     let iso = this._toIsoDate(date)
@@ -1171,6 +1171,9 @@ class Datepicker extends BaseComponent {
 
     if (control) {
       this._focusDay(control)
+    } else if (week) {
+      // Home and End can skip disabled days back into the original month.
+      this._focusNavigationDate(date, direction, target)
     } else if (!target.isConnected) {
       this._focusCalendarDate()
     }

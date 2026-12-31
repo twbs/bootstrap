@@ -92,6 +92,23 @@ describe('Datepicker review regressions', () => {
     expect(picker._popup.querySelector('[data-vc-date="2026-06-18"]').hasAttribute('data-vc-date-selected')).toBe(true)
   })
 
+  for (const [key, selected, disabled, expected] of [
+    ['Home', '2026-09-03', '2026-08-31', '2026-09-01'],
+    ['End', '2026-01-28', '2026-02-01', '2026-01-31']
+  ]) {
+    it(`keeps ${key} in the same week when the week starts or ends on a disabled day in another month`, async () => {
+      host.innerHTML = '<button type="button">Choose date</button>'
+      picker = new Datepicker(host.firstElementChild, {
+        selectedDates: [selected],
+        vcpOptions: { disableDates: [disabled] }
+      })
+      await picker.show()
+      await userEvent.keyboard(`{${key}}`)
+      expect(document.activeElement.closest('[data-vc-date]')?.dataset.vcDate).toBe(expected)
+      expect(picker.getSelectedDates()).toEqual([selected])
+    })
+  }
+
   it('uses Page Down and Shift+Page Up to move by month and year', async () => {
     host.innerHTML = '<button type="button" aria-label="Departure date">Calendar</button>'
     picker = new Datepicker(host.firstElementChild, { selectedDates: ['2026-01-31'] })
