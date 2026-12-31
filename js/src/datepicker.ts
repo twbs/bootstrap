@@ -52,6 +52,7 @@ const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="datepicker"]'
 
 const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]'
+const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
 
 // Keep the existing VCP option types, including the public placement names.
 // Their literal unions reject unsupported values at compile time.
@@ -444,7 +445,7 @@ class Datepicker extends BaseComponent {
   setSelectedDates(dates: DatesArr): void {
     if (this._calendar) {
       for (const date of dates) {
-        if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && !this._parseIsoDate(date)) {
+        if (typeof date === 'string' && ISO_DATE_PATTERN.test(date) && !this._parseIsoDate(date)) {
           throw new TypeError('Invalid ISO date')
         }
       }
@@ -1288,7 +1289,7 @@ class Datepicker extends BaseComponent {
   }
 
   protected _parseIsoDate(value: string): Date | null {
-    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+    const parts = ISO_DATE_PATTERN.exec(value)
     if (!parts) {
       return null
     }
@@ -1398,7 +1399,7 @@ class Datepicker extends BaseComponent {
     let date = this._parseIsoDate(value)
     // Only recognize numeric strings that round-trip through our own formatter.
     // Intl is not a general parser, and custom formatters need canonical input.
-    if (!date && !/^\d{4}-/.test(value) && typeof this._config.dateFormat !== 'function') {
+    if (!date && !ISO_DATE_PATTERN.test(value) && typeof this._config.dateFormat !== 'function') {
       const numbers = value.match(/\d+/g)
       const locale = this._config.locale === 'default' ? undefined : this._config.locale
       const order = new Intl.DateTimeFormat(locale, this._config.dateFormat ?? undefined)

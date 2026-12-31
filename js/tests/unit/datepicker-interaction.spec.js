@@ -139,6 +139,30 @@ describe('Datepicker browser interactions', () => {
     }
   })
 
+  it('accepts edits to a year-first date with a single-digit day', () => {
+    const { picker, input, form } = make(formHtml, {
+      locale: 'sv-SE',
+      dateFormat: { year: 'numeric', month: '2-digit', day: 'numeric' }
+    })
+    expect(input.value).toBe('2026-10-5')
+    for (const [value, expected] of [['2026-10-6', '2026-10-06'], ['2026-02-0', ''], ['2026-02-03', '2026-02-03']]) {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      expect(input.validity.valid).toBe(Boolean(expected))
+      expect(picker.getSelectedDates()).toEqual(expected ? [expected] : [])
+      expect(new FormData(form).get('date')).toBe(expected)
+    }
+  })
+
+  it('submits a prefilled year-first date with a single-digit month as ISO', () => {
+    const { input, form } = make('<form><input name="date" value="2026-2-03"></form>', {
+      locale: 'sv-SE',
+      dateFormat: { year: 'numeric', month: 'numeric', day: '2-digit' }
+    })
+    expect(input.value).toBe('2026-2-03')
+    expect(new FormData(form).get('date')).toBe('2026-02-03')
+  })
+
   it('does not normalize an impossible date through the public setter', () => {
     const { picker } = make()
     expect(() => picker.setSelectedDates(['2026-02-31'])).toThrow(TypeError)
