@@ -215,10 +215,8 @@ $dialog-sizes: defaults(
   // A closed dialog uses display: none, so @starting-style supplies the
   // entry values for the dialog and its backdrop.
   @starting-style {
-    // A closed dialog is not rendered. Restate the animated starting values
-    // so the browser can transition them when [open] changes display to flex.
-    .dialog[open]:not(.dialog-instant) {
-      visibility: hidden;
+    // Match the open selector and keep the dialog visible for native focus.
+    .dialog:not(.dialog-instant)[open]:not(.hiding) {
       opacity: 0;
 
       &.dialog-slide-down {

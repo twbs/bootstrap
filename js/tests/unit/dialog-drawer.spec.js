@@ -288,6 +288,18 @@ describe('Dialog and Drawer regressions', () => {
     }
   }
 
+  it('should fade in a dialog without delaying initial focus', async () => {
+    fixture.innerHTML = '<dialog class="dialog"><input autofocus></dialog>'
+    const element = fixture.querySelector('dialog')
+    const dialog = new Dialog(element)
+    expect(getComputedStyle(element).display).toEqual('none')
+
+    const shown = dialog.show()
+    expect(element.getAnimations().some(animation => animation.transitionProperty === 'opacity')).toBeTrue()
+    expect(document.activeElement).toBe(element.querySelector('input'))
+    await shown
+  })
+
   it('should set initial focus synchronously when an animated drawer opens', async () => {
     fixture.innerHTML = [
       '<dialog class="drawer drawer-start">',
