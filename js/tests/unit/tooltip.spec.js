@@ -158,6 +158,109 @@ describe('Tooltip', () => {
       })
     })
 
+    it('should use the delegated options on a data-api trigger', async () => {
+      fixtureEl.innerHTML = '<div><button type="button" data-bs-toggle="tooltip" data-bs-title="Tip"></button></div>'
+
+      const containerEl = fixtureEl.querySelector('div')
+      const tooltipEl = fixtureEl.querySelector('button')
+      const tooltipContainer = new Tooltip(containerEl, {
+        selector: '[data-bs-toggle="tooltip"]',
+        customClass: 'delegated-class'
+      })
+
+      const shown = new Promise(resolve => {
+        tooltipEl.addEventListener('shown.bs.tooltip', resolve)
+      })
+      tooltipEl.dispatchEvent(createEvent('mouseover'))
+      await shown
+
+      expect(document.querySelector('.tooltip')).toHaveClass('delegated-class')
+      tooltipContainer.dispose()
+    })
+
+    it('should use the delegated trigger on a data-api trigger', async () => {
+      fixtureEl.innerHTML = '<div><button type="button" data-bs-toggle="tooltip" data-bs-title="Tip"></button></div>'
+
+      const containerEl = fixtureEl.querySelector('div')
+      const tooltipEl = fixtureEl.querySelector('button')
+      const tooltipContainer = new Tooltip(containerEl, {
+        selector: '[data-bs-toggle="tooltip"]',
+        trigger: 'click'
+      })
+
+      const showSpy = jasmine.createSpy('show')
+      tooltipEl.addEventListener('show.bs.tooltip', showSpy)
+
+      tooltipEl.dispatchEvent(createEvent('mouseover'))
+      await new Promise(resolve => {
+        setTimeout(resolve, 10)
+      })
+      expect(showSpy).not.toHaveBeenCalled()
+
+      tooltipEl.click()
+      await new Promise(resolve => {
+        setTimeout(resolve, 10)
+      })
+      expect(showSpy).toHaveBeenCalledTimes(1)
+      tooltipContainer.dispose()
+    })
+
+    it('should keep the data-bs-trigger of a data-api trigger when the delegated trigger is the default', async () => {
+      fixtureEl.innerHTML = '<div><button type="button" data-bs-toggle="tooltip" data-bs-trigger="click" data-bs-title="Tip"></button></div>'
+
+      const containerEl = fixtureEl.querySelector('div')
+      const tooltipEl = fixtureEl.querySelector('button')
+      const tooltipContainer = new Tooltip(containerEl, {
+        selector: '[data-bs-toggle="tooltip"]',
+        customClass: 'delegated-class'
+      })
+
+      const shown = new Promise(resolve => {
+        tooltipEl.addEventListener('shown.bs.tooltip', resolve)
+      })
+      tooltipEl.dispatchEvent(createEvent('focusin'))
+      tooltipEl.click()
+      await shown
+
+      const tooltip = Tooltip.getInstance(tooltipEl)
+      expect(tooltip._getTrigger()).toEqual('click')
+      expect(tooltip._config.customClass).toEqual('delegated-class')
+      tooltipContainer.dispose()
+    })
+
+    it('should keep the data-bs-delay and data-bs-container of a data-api trigger when the delegated options do not set them', () => {
+      fixtureEl.innerHTML = [
+        '<div>',
+        '  <button type="button" data-bs-toggle="tooltip" data-bs-title="Tip" data-bs-delay="500" data-bs-container="#tips"></button>',
+        '  <div id="tips"></div>',
+        '</div>'
+      ].join('')
+
+      const containerEl = fixtureEl.querySelector('div')
+      const tooltipEl = fixtureEl.querySelector('button')
+      const tooltipContainer = new Tooltip(containerEl, { selector: '[data-bs-toggle="tooltip"]' })
+
+      tooltipEl.dispatchEvent(createEvent('mouseover'))
+
+      const tooltip = Tooltip.getInstance(tooltipEl)
+      expect(tooltip._config.delay).toEqual({ show: 500, hide: 500 })
+      expect(tooltip._config.container).toEqual(fixtureEl.querySelector('#tips'))
+      tooltipContainer.dispose()
+    })
+
+    it('should initialize a data-api trigger that the delegated selector does not match', () => {
+      fixtureEl.innerHTML = '<div><button type="button" data-bs-toggle="tooltip" data-bs-title="Tip"></button></div>'
+
+      const containerEl = fixtureEl.querySelector('div')
+      const tooltipEl = fixtureEl.querySelector('button')
+      const tooltipContainer = new Tooltip(containerEl, { selector: 'a' })
+
+      tooltipEl.dispatchEvent(createEvent('mouseover'))
+
+      expect(Tooltip.getInstance(tooltipEl)).toBeInstanceOf(Tooltip)
+      tooltipContainer.dispose()
+    })
+
     it('should create offset modifier when offset is passed as a function', () => {
       return new Promise(resolve => {
         fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Offset from function"></a>'
