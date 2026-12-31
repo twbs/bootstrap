@@ -354,6 +354,10 @@ class OtpInput extends BaseComponent {
   }
 
   protected _handlePaste(event: BootstrapEvent): void {
+    if (event.defaultPrevented) {
+      return
+    }
+
     const pastedValue = event.clipboardData?.getData('text')
     if (!pastedValue || !this._isEditable()) {
       return
@@ -402,7 +406,7 @@ class OtpInput extends BaseComponent {
 
   protected _handleBeforeInput(event: BootstrapEvent): void {
     const { inputType, data, isComposing } = event as InputEvent
-    if (inputType !== 'insertText' || isComposing || data?.length !== 1 || !this._isEditable()) {
+    if (event.defaultPrevented || inputType !== 'insertText' || isComposing || data?.length !== 1 || !this._isEditable()) {
       return
     }
 

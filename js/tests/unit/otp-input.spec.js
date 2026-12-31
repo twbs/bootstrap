@@ -388,6 +388,20 @@ describe('OtpInput', () => {
       expect(input.value).toEqual('654321')
     })
 
+    it('should keep the value when a listener cancels a formatted paste', () => {
+      fixtureEl.innerHTML = getOtpHtml()
+
+      const otpEl = fixtureEl.querySelector('.otp')
+      const otp = new OtpInput(otpEl)
+      const input = otpEl.querySelector('input')
+      otp.setValue('123456')
+      otpEl.addEventListener('paste', event => event.preventDefault(), { capture: true })
+
+      pasteInto(input, '654-321')
+
+      expect(input.value).toEqual('123456')
+    })
+
     it('should not paste into a readonly input', () => {
       fixtureEl.innerHTML = getOtpHtml()
 
@@ -672,6 +686,22 @@ describe('OtpInput', () => {
       await userEvent.keyboard('{Delete}')
 
       expect(input.value).toEqual('123')
+    })
+
+    it('should keep the caret in place when a listener cancels beforeinput', () => {
+      fixtureEl.innerHTML = getOtpHtml()
+
+      const otpEl = fixtureEl.querySelector('.otp')
+      const otp = new OtpInput(otpEl)
+      const input = otpEl.querySelector('input')
+      otp.setValue('123456')
+      input.setSelectionRange(2, 2)
+      otpEl.addEventListener('beforeinput', event => event.preventDefault(), { capture: true })
+
+      beforeInput(input, { inputType: 'insertText', data: '9' })
+
+      expect(input.selectionStart).toEqual(2)
+      expect(input.selectionEnd).toEqual(2)
     })
 
     it('should leave a readonly input to the browser on beforeinput', () => {
