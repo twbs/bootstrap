@@ -978,6 +978,15 @@ class Tooltip extends BaseComponent {
       }
     }
 
+    // `_configAfterMerge()` rewrites these two, so their defaults look like options
+    if (config.container === document.body) {
+      delete config.container
+    }
+
+    if (!config.delay?.show && !config.delay?.hide) {
+      delete config.delay
+    }
+
     config.selector = false
     config.trigger = 'manual'
 

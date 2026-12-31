@@ -228,6 +228,26 @@ describe('Tooltip', () => {
       tooltipContainer.dispose()
     })
 
+    it('should keep the data-bs-delay and data-bs-container of a data-api trigger when the delegated options do not set them', () => {
+      fixtureEl.innerHTML = [
+        '<div>',
+        '  <button type="button" data-bs-toggle="tooltip" data-bs-title="Tip" data-bs-delay="500" data-bs-container="#tips"></button>',
+        '  <div id="tips"></div>',
+        '</div>'
+      ].join('')
+
+      const containerEl = fixtureEl.querySelector('div')
+      const tooltipEl = fixtureEl.querySelector('button')
+      const tooltipContainer = new Tooltip(containerEl, { selector: '[data-bs-toggle="tooltip"]' })
+
+      tooltipEl.dispatchEvent(createEvent('mouseover'))
+
+      const tooltip = Tooltip.getInstance(tooltipEl)
+      expect(tooltip._config.delay).toEqual({ show: 500, hide: 500 })
+      expect(tooltip._config.container).toEqual(fixtureEl.querySelector('#tips'))
+      tooltipContainer.dispose()
+    })
+
     it('should initialize a data-api trigger that the delegated selector does not match', () => {
       fixtureEl.innerHTML = '<div><button type="button" data-bs-toggle="tooltip" data-bs-title="Tip"></button></div>'
 
