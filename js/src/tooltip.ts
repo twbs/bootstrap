@@ -249,7 +249,6 @@ class Tooltip extends BaseComponent {
     }
 
     this._disposeFloating()
-    this._disposeMediaQueryListeners()
     super.dispose()
   }
 
@@ -294,6 +293,10 @@ class Tooltip extends BaseComponent {
     }
 
     await this._createFloating(tip)
+
+    if (!this._element || this.tip !== tip) {
+      return
+    }
 
     tip.classList.add(CLASS_NAME_SHOW)
 
@@ -490,10 +493,6 @@ class Tooltip extends BaseComponent {
     }
 
     this._responsivePlacements = parseResponsivePlacement(this._config.placement, 'top')
-
-    if (this._responsivePlacements) {
-      this._setupMediaQueryListeners()
-    }
   }
 
   protected _setupMediaQueryListeners(): void {
@@ -517,6 +516,14 @@ class Tooltip extends BaseComponent {
     // Initial position update
     await this._updateFloatingPosition(tip, placement, arrowElement)
 
+    if (!this._element || this.tip !== tip) {
+      return
+    }
+
+    if (this._responsivePlacements) {
+      this._setupMediaQueryListeners()
+    }
+
     // Set up auto-update for scroll/resize
     this._floatingCleanup = autoUpdate(
       this._element,
@@ -526,7 +533,7 @@ class Tooltip extends BaseComponent {
   }
 
   protected async _updateFloatingPosition(tip: HTMLElement | null = this.tip, placement: string | null = null, arrowElement: HTMLElement | null = null): Promise<void> {
-    if (!tip) {
+    if (!tip || !this._element) {
       return
     }
 
@@ -546,6 +553,10 @@ class Tooltip extends BaseComponent {
       tip,
       floatingConfig
     )
+
+    if (!this._element || this.tip !== tip) {
+      return
+    }
 
     // Apply position to tooltip
     Object.assign(tip.style, {
@@ -992,6 +1003,8 @@ class Tooltip extends BaseComponent {
       this._floatingCleanup()
       this._floatingCleanup = null
     }
+
+    this._disposeMediaQueryListeners()
 
     if (this.tip) {
       this._removeTipListeners(this.tip)

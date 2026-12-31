@@ -1094,6 +1094,92 @@ describe('Tooltip', () => {
         tooltip.show()
       })
     })
+
+    it('should defer responsive placement media query listeners until shown and remove them on hide', async () => {
+      fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Responsive tooltip"></a>'
+
+      const tooltipEl = fixtureEl.querySelector('a')
+      const matchMediaSpy = spyOn(window, 'matchMedia').and.callThrough()
+      const tooltip = new Tooltip(tooltipEl, {
+        placement: 'top md:right',
+        animation: false
+      })
+
+      expect(tooltip._responsivePlacements).toEqual({ xs: 'top', md: 'right' })
+      expect(matchMediaSpy).not.toHaveBeenCalled()
+      expect(tooltip._mediaQueryListeners).toHaveSize(0)
+
+      await tooltip.show()
+
+      expect(matchMediaSpy).toHaveBeenCalledTimes(5)
+      expect(tooltip._mediaQueryListeners).toHaveSize(5)
+
+      const removeSpies = tooltip._mediaQueryListeners.map(({ mql, handler }) => ({
+        spy: spyOn(mql, 'removeEventListener').and.callThrough(),
+        handler
+      }))
+
+      await tooltip.hide()
+
+      expect(tooltip._mediaQueryListeners).toHaveSize(0)
+      for (const { spy, handler } of removeSpies) {
+        expect(spy).toHaveBeenCalledWith('change', handler)
+      }
+
+      tooltip.dispose()
+    })
+
+    it('should not throw or leak listeners if disposed while positioning', async () => {
+      fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Another tooltip"></a>'
+
+      const tooltipEl = fixtureEl.querySelector('a')
+      const matchMediaSpy = spyOn(window, 'matchMedia').and.callThrough()
+      const tooltip = new Tooltip(tooltipEl, {
+        placement: 'top md:right',
+        animation: false
+      })
+      const shownSpy = jasmine.createSpy('shown')
+      tooltipEl.addEventListener('shown.bs.tooltip', shownSpy)
+
+      const showPromise = tooltip.show()
+      tooltip.dispose()
+
+      await showPromise
+
+      expect(shownSpy).not.toHaveBeenCalled()
+      expect(matchMediaSpy).not.toHaveBeenCalled()
+      expect(tooltip._floatingCleanup).toBeNull()
+      expect(document.querySelector('.tooltip')).toBeNull()
+    })
+
+    it('should ignore a stale show when show is called again while positioning', async () => {
+      fixtureEl.innerHTML = '<a href="#" rel="tooltip" title="Another tooltip"></a>'
+
+      const tooltipEl = fixtureEl.querySelector('a')
+      const matchMediaSpy = spyOn(window, 'matchMedia').and.callThrough()
+      const tooltip = new Tooltip(tooltipEl, {
+        placement: 'top md:right',
+        animation: false
+      })
+      const shownSpy = jasmine.createSpy('shown')
+      tooltipEl.addEventListener('shown.bs.tooltip', shownSpy)
+
+      const firstShow = tooltip.show()
+      const firstTip = tooltip.tip
+      const secondShow = tooltip.show()
+      const secondTip = tooltip.tip
+
+      await Promise.all([firstShow, secondShow])
+
+      expect(firstTip).not.toEqual(secondTip)
+      expect(firstTip).not.toHaveClass('show')
+      expect(secondTip).toHaveClass('show')
+      expect(shownSpy).toHaveBeenCalledTimes(1)
+      expect(matchMediaSpy).toHaveBeenCalledTimes(5)
+      expect(document.querySelectorAll('.tooltip')).toHaveSize(1)
+
+      tooltip.dispose()
+    })
   })
 
   describe('hide', () => {

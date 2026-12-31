@@ -5,6 +5,8 @@
  * --------------------------------------------------------------------------
  */
 
+const JSON_CANDIDATE_REGEX = /^[\s\d"[{-]|^(?:true|false|null)\s|%/
+
 function normalizeData(value: string | null | undefined): unknown {
   if (value === 'true') {
     return true
@@ -22,7 +24,7 @@ function normalizeData(value: string | null | undefined): unknown {
     return null
   }
 
-  if (typeof value !== 'string') {
+  if (typeof value !== 'string' || !JSON_CANDIDATE_REGEX.test(value)) {
     return value
   }
 
