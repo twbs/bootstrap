@@ -121,6 +121,7 @@ describe('Strength', () => {
       const strength = new Strength(strengthEl)
 
       expect(strength._input).toBeNull()
+      strength.evaluate()
       expect(strength.getStrength()).toBeNull()
     })
 
