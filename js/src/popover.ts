@@ -102,7 +102,7 @@ const initPopover = (event: BootstrapEvent): void => {
   // the appropriate listeners on the element for the configured triggers
   // (click/focus/hover), so we don't toggle or call `_enter` here — doing so
   // would duplicate handlers and leave stale state on `_activeTrigger`.
-  const popover: any = Popover.getOrCreateInstance(target)
+  const popover: any = Popover._getDataApiInstance(target)
 
   // Prevent default for click events to avoid navigation (e.g. <a href="#">),
   // but only when a click toggles the popover. A hover or focus popover must

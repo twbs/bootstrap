@@ -1000,6 +1000,30 @@ class Tooltip extends BaseComponent {
       this.tip = null
     }
   }
+
+  // Static
+
+  // An ancestor instance can own the trigger through its `selector`. Create the instance with the
+  // options of that ancestor, as the delegated listeners do.
+  static _getDataApiInstance<T extends typeof Tooltip>(this: T, trigger: Element): InstanceType<T> {
+    for (let parent = trigger.parentElement; parent; parent = parent.parentElement) {
+      const instance = this.getInstance(parent)
+
+      if (instance?._config.selector && trigger.matches(instance._config.selector as string)) {
+        const config = instance._getDelegateConfig()
+
+        // Keep the `data-bs-trigger` of the element when the ancestor has the default trigger
+        if (trigger.hasAttribute('data-bs-trigger') && instance._config.trigger === this.Default.trigger) {
+          delete config.trigger
+          delete config._trigger
+        }
+
+        return this.getOrCreateInstance(trigger, config)
+      }
+    }
+
+    return this.getOrCreateInstance(trigger)
+  }
 }
 
 /**
@@ -1019,7 +1043,7 @@ const initTooltip = (event: BootstrapEvent): void => {
   // opt into (e.g. `focusin` firing for click-focused buttons in Chromium,
   // even when `trigger="hover"` or `trigger="manual"`) and leave stale state
   // on `_activeTrigger`.
-  Tooltip.getOrCreateInstance(target)
+  Tooltip._getDataApiInstance(target)
 }
 
 // Auto-initialize tooltips on first interaction for hover and focus triggers

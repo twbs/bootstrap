@@ -759,6 +759,25 @@ describe('Popover', () => {
       expect(preventDefaultSpy).toHaveBeenCalled()
     })
 
+    it('should show delegated content and prevent default on click via data-api', () => {
+      fixtureEl.innerHTML = '<div><a href="#test" data-bs-toggle="popover" data-name="Ann">Click me</a></div>'
+
+      const containerEl = fixtureEl.querySelector('div')
+      const popoverEl = fixtureEl.querySelector('a')
+      const popoverContainer = new Popover(containerEl, {
+        selector: '[data-bs-toggle="popover"]',
+        content: element => `Hello ${element.dataset.name}`
+      })
+      const clickEvent = createEvent('click')
+      const preventDefaultSpy = spyOn(clickEvent, 'preventDefault').and.callThrough()
+
+      popoverEl.dispatchEvent(clickEvent)
+
+      expect(preventDefaultSpy).toHaveBeenCalled()
+      expect(Popover.getInstance(popoverEl)._getContent()).toEqual('Hello Ann')
+      popoverContainer.dispose()
+    })
+
     it('should not prevent default on click via data-api for a hover or focus popover', () => {
       fixtureEl.innerHTML = '<a href="#test" data-bs-toggle="popover" data-bs-trigger="hover focus" title="Popover Title" data-bs-content="Popover content">Profile</a>'
 
