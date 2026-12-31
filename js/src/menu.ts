@@ -311,7 +311,6 @@ class Menu extends BaseComponent {
     this._disposeFloating()
     this._clearSize()
     this._restoreMenuToOriginalParent()
-    this._disposeMediaQueryListeners()
     this._closeAllSubmenus()
     this._clearAllSubmenuTimeouts()
     Menu._openInstances.delete(this)
@@ -419,6 +418,10 @@ class Menu extends BaseComponent {
       referenceElement = this._config.reference as ReferenceElement
     }
 
+    if (this._responsivePlacements) {
+      this._setupMediaQueryListeners()
+    }
+
     this._floatingCleanup = autoUpdate(
       referenceElement,
       this._menu,
@@ -477,10 +480,6 @@ class Menu extends BaseComponent {
 
   protected _parseResponsivePlacements(): void {
     this._responsivePlacements = parseResponsivePlacement(this._config.placement, DEFAULT_PLACEMENT)
-
-    if (this._responsivePlacements) {
-      this._setupMediaQueryListeners()
-    }
   }
 
   protected _setupMediaQueryListeners(): void {
@@ -606,6 +605,8 @@ class Menu extends BaseComponent {
       this._floatingCleanup()
       this._floatingCleanup = null
     }
+
+    this._disposeMediaQueryListeners()
   }
 
   protected _getContainer(): HTMLElement | null {

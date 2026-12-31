@@ -2564,6 +2564,43 @@ describe('Menu', () => {
       // Non-responsive placement should not create responsive placements object
       expect(menu._responsivePlacements).toBeNull()
     })
+
+    it('should defer media query listeners until shown and remove them on hide', async () => {
+      fixtureEl.innerHTML = [
+        '<div>',
+        '  <button class="btn" data-bs-toggle="menu" data-bs-placement="bottom-start md:top-end">Menu</button>',
+        '  <div class="menu">',
+        '    <a class="menu-item" href="#">Link</a>',
+        '  </div>',
+        '</div>'
+      ].join('')
+
+      const btnMenu = fixtureEl.querySelector('[data-bs-toggle="menu"]')
+      const matchMediaSpy = spyOn(window, 'matchMedia').and.callThrough()
+      const menu = new Menu(btnMenu)
+
+      expect(matchMediaSpy).not.toHaveBeenCalled()
+      expect(menu._mediaQueryListeners).toHaveSize(0)
+
+      await menu.show()
+
+      expect(matchMediaSpy).toHaveBeenCalledTimes(5)
+      expect(menu._mediaQueryListeners).toHaveSize(5)
+
+      const removeSpies = menu._mediaQueryListeners.map(({ mql, handler }) => ({
+        spy: spyOn(mql, 'removeEventListener').and.callThrough(),
+        handler
+      }))
+
+      await menu.hide()
+
+      expect(menu._mediaQueryListeners).toHaveSize(0)
+      for (const { spy, handler } of removeSpies) {
+        expect(spy).toHaveBeenCalledWith('change', handler)
+      }
+
+      menu.dispose()
+    })
   })
 
   describe('virtual element reference', () => {

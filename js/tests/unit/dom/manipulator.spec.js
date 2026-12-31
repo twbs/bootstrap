@@ -131,5 +131,41 @@ describe('Manipulator', () => {
       div.setAttribute('data-bs-test', dataStr)
       expect(Manipulator.getDataAttribute(div, 'test')).toEqual(objectData)
     })
+
+    it('should not call JSON.parse for plain string values', () => {
+      fixtureEl.innerHTML = '<div data-bs-placement="top" data-bs-trigger="hover focus" data-bs-target="#element"></div>'
+
+      const div = fixtureEl.querySelector('div')
+      const parseSpy = spyOn(JSON, 'parse').and.callThrough()
+
+      expect(Manipulator.getDataAttribute(div, 'placement')).toEqual('top')
+      expect(Manipulator.getDataAttribute(div, 'trigger')).toEqual('hover focus')
+      expect(Manipulator.getDataAttribute(div, 'target')).toEqual('#element')
+      expect(parseSpy).not.toHaveBeenCalled()
+    })
+
+    it('should still normalize padded and percent-encoded JSON values', () => {
+      fixtureEl.innerHTML = '<div></div>'
+
+      const div = fixtureEl.querySelector('div')
+
+      div.setAttribute('data-bs-test', 'true ')
+      expect(Manipulator.getDataAttribute(div, 'test')).toBeTrue()
+
+      div.setAttribute('data-bs-test', ' false')
+      expect(Manipulator.getDataAttribute(div, 'test')).toBeFalse()
+
+      div.setAttribute('data-bs-test', 'null ')
+      expect(Manipulator.getDataAttribute(div, 'test')).toBeNull()
+
+      div.setAttribute('data-bs-test', '[1,2]')
+      expect(Manipulator.getDataAttribute(div, 'test')).toEqual([1, 2])
+
+      div.setAttribute('data-bs-test', '"quoted"')
+      expect(Manipulator.getDataAttribute(div, 'test')).toEqual('quoted')
+
+      div.setAttribute('data-bs-test', encodeURIComponent('{"a":1}'))
+      expect(Manipulator.getDataAttribute(div, 'test')).toEqual({ a: 1 })
+    })
   })
 })
