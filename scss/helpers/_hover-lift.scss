@@ -21,9 +21,11 @@ $hover-lift-tokens: defaults(
 @layer helpers {
   .hover-lift {
     @include tokens($hover-lift-tokens);
-    @include transition(
-      transform var(--hover-lift-transition-duration) var(--hover-lift-transition-timing),
-      box-shadow var(--hover-lift-transition-duration) var(--hover-lift-transition-timing)
+    // Buttons already include box-shadow in their transition list.
+    @include transition-props(
+      (transform, var(--btn-transition-property, box-shadow)),
+      var(--hover-lift-transition-duration),
+      var(--hover-lift-transition-timing)
     );
 
     &:hover,
