@@ -81,6 +81,24 @@ describe('Combobox', () => {
       expect(valueEl).toHaveClass('combobox-placeholder')
     })
 
+    for (const placeholder of ['111', 'false', 'null', '']) {
+      it(`should show the data attribute placeholder ${JSON.stringify(placeholder)} as text`, () => {
+        const { valueEl } = makeCombobox(undefined, markup({ toggleAttrs: `data-bs-placeholder="${placeholder}"` }))
+
+        expect(valueEl.textContent).toEqual(placeholder)
+      })
+    }
+
+    it('should let a JavaScript placeholder override the data attribute', () => {
+      const { valueEl } = makeCombobox({ placeholder: 'Pick one' }, markup({ toggleAttrs: 'data-bs-placeholder="111"' }))
+
+      expect(valueEl.textContent).toEqual('Pick one')
+    })
+
+    it('should reject a non-string JavaScript placeholder', () => {
+      expect(() => makeCombobox({ placeholder: 111 })).toThrowError(TypeError, /Option "placeholder"/)
+    })
+
     it('should not create a hidden input without a name', () => {
       const { toggleEl } = makeCombobox()
 

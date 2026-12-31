@@ -982,6 +982,13 @@ class Combobox extends BaseComponent {
     return this._menu.classList.contains(CLASS_NAME_SHOW)
   }
 
+  protected override _getConfig(config?: ComponentConfig | null): ComponentConfig {
+    const placeholder = this._element.getAttribute('data-bs-placeholder')
+
+    // Keep the attribute text before the shared config code normalizes data attributes.
+    return super._getConfig(placeholder === null ? config : { placeholder, ...config })
+  }
+
   protected override _configAfterMerge(config: ComponentConfig): ComponentConfig {
     if (config.maxItems !== null && (!Number.isSafeInteger(config.maxItems) || config.maxItems < 1)) {
       throw new TypeError('COMBOBOX: Option "maxItems" must be a positive integer or null.')
