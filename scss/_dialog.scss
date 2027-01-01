@@ -306,6 +306,9 @@ $dialog-sizes: defaults(
   // Dialog body
   .dialog-body {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--dialog-padding);
     @include dialog-body(var(--dialog-padding));
   }
 
