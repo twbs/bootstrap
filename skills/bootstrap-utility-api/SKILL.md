@@ -246,7 +246,7 @@ Utilities are the biggest slice of Bootstrap's CSS, and the map is the cheapest 
 3. Turn `responsive` off on groups you only use at one breakpoint — a responsive group costs six copies of itself.
 4. Narrow `values` maps instead of deleting whole groups when you only need a few steps.
 
-See [Optimize]([[docsref:/customize/optimize/]]) for the wider picture, including Lightning CSS and purging.
+See [Optimize](../../site/src/content/docs/customize/optimize.mdx) for the wider picture, including Lightning CSS and purging.
 
 ---
 
