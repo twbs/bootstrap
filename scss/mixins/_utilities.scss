@@ -244,7 +244,7 @@
       @each $state-variant in $state {
         $state-selector: ".#{$prefix}#{$state-variant}\\:#{$class-name}:#{$state-variant}";
         @if $child-sel {
-          $state-selector: ":where(#{$state-selector} #{$child-sel})";
+          $state-selector: ":where(#{$state-selector}) > :where(#{$child-sel})";
         }
 
         #{$state-selector} {
