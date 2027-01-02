@@ -425,7 +425,7 @@ $true-terminal-output: false;
           values: (1: .25rem, 2: .5rem)
         )
       ) {
-        :where(.space-x-1 > :not(:last-child)) {
+        :where(.space-x-1) > :where(:not(:last-child)) {
           margin-inline-end: .25rem;
         }
 
@@ -445,11 +445,11 @@ $true-terminal-output: false;
           values: (1: .25rem)
         )
       ) {
-        :where(.space-x-1 > :not(:last-child)) {
+        :where(.space-x-1) > :where(:not(:last-child)) {
           margin-inline-end: .25rem;
         }
 
-        :where(.hover\:space-x-1:hover > :not(:last-child)) {
+        :where(.hover\:space-x-1:hover) > :where(:not(:last-child)) {
           margin-inline-end: .25rem;
         }
       }
