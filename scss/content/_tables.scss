@@ -187,7 +187,12 @@ $table-striped-columns-order: even !default;
     @include border-radius(var(--radius-7));
 
     > .table,
-    > [class*="table-responsive"] > .table {
+    > .table-responsive > .table,
+    > .sm\:table-responsive > .table,
+    > .md\:table-responsive > .table,
+    > .lg\:table-responsive > .table,
+    > .xl\:table-responsive > .table,
+    > .\32 xl\:table-responsive > .table {
       margin-bottom: 0;
     }
 
@@ -196,7 +201,12 @@ $table-striped-columns-order: even !default;
     // nest pushes compound/combinator counts over the defaults.
     // stylelint-disable selector-max-compound-selectors, selector-max-universal, selector-max-combinators
     > .table > :not(caption):last-child > *:last-child > *,
-    > [class*="table-responsive"] > .table > :not(caption):last-child > *:last-child > * {
+    > .table-responsive > .table > :not(caption):last-child > *:last-child > *,
+    > .sm\:table-responsive > .table > :not(caption):last-child > *:last-child > *,
+    > .md\:table-responsive > .table > :not(caption):last-child > *:last-child > *,
+    > .lg\:table-responsive > .table > :not(caption):last-child > *:last-child > *,
+    > .xl\:table-responsive > .table > :not(caption):last-child > *:last-child > *,
+    > .\32 xl\:table-responsive > .table > :not(caption):last-child > *:last-child > * {
       border-block-end-width: 0;
     }
     // stylelint-enable selector-max-compound-selectors, selector-max-universal, selector-max-combinators
